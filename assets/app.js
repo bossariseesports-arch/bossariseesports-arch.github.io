@@ -601,6 +601,12 @@
         const uid = doc.exists ? doc.data().uid : null;
         await ref.delete();
         if (uid) { try { await fbDb.collection('partnerApplicationsByUid').doc(uid).delete(); } catch (e) {} }
+        try {
+          const teams = await fbDb.collection('partnerTeams').where('applicationId', '==', id).get();
+          const batch = fbDb.batch();
+          teams.docs.forEach(d => batch.delete(d.ref));
+          await batch.commit();
+        } catch (e) {}
         return;
       }
       LS.set('bsa_partner_apps', LS.get('bsa_partner_apps', []).filter(a => a.id !== id));
