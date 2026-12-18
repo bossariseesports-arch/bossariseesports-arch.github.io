@@ -20,17 +20,23 @@
  */
 
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const nodemailer = require('nodemailer');
 
 admin.initializeApp();
 
+/* The Gmail App Password lives in Google Secret Manager as
+   SMTP_PASS — it is never stored in code or env files. */
+const smtpPass = defineSecret('SMTP_PASS');
+
 const RECRUITMENT_EMAIL = process.env.RECRUITMENT_EMAIL || 'bossariseesports@gmail.com';
 
 function buildTransport() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER } = process.env;
+  const SMTP_PASS = smtpPass.value();
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    throw new Error('SMTP env vars missing (SMTP_HOST, SMTP_USER, SMTP_PASS). See SETUP.md.');
+    throw new Error('SMTP config missing (SMTP_HOST, SMTP_USER env vars and SMTP_PASS secret). See SETUP.md.');
   }
   const port = parseInt(SMTP_PORT || '465', 10);
   return nodemailer.createTransport({
@@ -46,7 +52,9 @@ function esc(v) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-exports.onNewApplication = onDocumentCreated('applications/{appId}', async (event) => {
+exports.onNewApplication = onDocumentCreated(
+  { document: 'applications/{appId}', secrets: [smtpPass] },
+  async (event) => {
   const snap = event.data;
   if (!snap) return;
   const app = snap.data();
