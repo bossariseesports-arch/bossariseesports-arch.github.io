@@ -386,9 +386,11 @@
 
     /* ----- players ----- */
     async listPlayers() {
-      const order = ['cheeta', 'falcon', 'rafter', 'bsa-secure', 'secure', 'prince'];
+      const order = ['BSA CHEETA', 'BSA FALCON', 'BSA RAFTER', 'BSA SECURE'];
       const sortPlayers = list => list.slice().sort((a, b) => {
-        const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+        const sa = a.sortOrder != null ? a.sortOrder : null, sb = b.sortOrder != null ? b.sortOrder : null;
+        if (sa != null && sb != null) return sa - sb;
+        const ia = order.indexOf(String(a.ign || '').toUpperCase()), ib = order.indexOf(String(b.ign || '').toUpperCase());
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
       });
       if (await initFirebase()) {

@@ -350,8 +350,20 @@
       <div class="field full"><label for="pBio">Bio</label><textarea id="pBio" rows="3"></textarea></div>
       <div class="field"><label for="pStat1n">Stat 1 value</label><input id="pStat1n" type="number"></div>
       <div class="field"><label for="pStat1l">Stat 1 label</label><input id="pStat1l" type="text" placeholder="e.g. IG Followers"></div>
+      <div class="field"><label for="pStat2n">Stat 2 value</label><input id="pStat2n" type="number"></div>
+      <div class="field"><label for="pStat2l">Stat 2 label</label><input id="pStat2l" type="text"></div>
+      <div class="field"><label for="pStat3n">Stat 3 value</label><input id="pStat3n" type="number"></div>
+      <div class="field"><label for="pStat3l">Stat 3 label</label><input id="pStat3l" type="text"></div>
       <div class="field"><label for="pSkill1n">Skill 1 name</label><input id="pSkill1n" type="text" placeholder="e.g. Sniping"></div>
       <div class="field"><label for="pSkill1v">Skill 1 value (0–100)</label><input id="pSkill1v" type="number" min="0" max="100"></div>
+      <div class="field"><label for="pSkill2n">Skill 2 name</label><input id="pSkill2n" type="text"></div>
+      <div class="field"><label for="pSkill2v">Skill 2 value (0–100)</label><input id="pSkill2v" type="number" min="0" max="100"></div>
+      <div class="field"><label for="pSkill3n">Skill 3 name</label><input id="pSkill3n" type="text"></div>
+      <div class="field"><label for="pSkill3v">Skill 3 value (0–100)</label><input id="pSkill3v" type="number" min="0" max="100"></div>
+      <div class="field"><label for="pYoutube">YouTube URL</label><input id="pYoutube" type="url" placeholder="https://www.youtube.com/@…"></div>
+      <div class="field"><label for="pSort">Roster order (1 = first)</label><input id="pSort" type="number" min="1"></div>
+      <div class="field full"><label for="pAch">Achievements (one per line)</label><textarea id="pAch" rows="3"></textarea></div>
+      <div class="field full"><label for="pChips">Chips (comma separated)</label><input id="pChips" type="text" placeholder="e.g. FFIC #217, Road to 1K"></div>
     </div>
     <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-sky btn-sm" id="pSave" type="button">Save Player</button>
@@ -787,10 +799,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#pIgn').value = p.ign || ''; $('#pName').value = p.name || ''; $('#pRole').value = p.role || '';
     $('#pBio').value = p.bio || '';
     $('#pInsta').value = ((p.socials || []).find(s => /instagram/i.test(s.url)) || {}).url || '';
-    $('#pStat1n').value = p.stats && p.stats[0] ? p.stats[0].num : '';
-    $('#pStat1l').value = p.stats && p.stats[0] ? p.stats[0].lbl : '';
-    $('#pSkill1n').value = p.skills && p.skills[0] ? p.skills[0].name : '';
-    $('#pSkill1v').value = p.skills && p.skills[0] ? p.skills[0].val : '';
+    $('#pYoutube').value = ((p.socials || []).find(s => /youtube/i.test(s.url)) || {}).url || '';
+    [1, 2, 3].forEach(i => {
+      const st = (p.stats || [])[i - 1], sk = (p.skills || [])[i - 1];
+      $('#pStat' + i + 'n').value = st ? st.num : '';
+      $('#pStat' + i + 'l').value = st ? st.lbl : '';
+      $('#pSkill' + i + 'n').value = sk ? sk.name : '';
+      $('#pSkill' + i + 'v').value = sk ? sk.val : '';
+    });
+    $('#pSort').value = p.sortOrder != null ? p.sortOrder : '';
+    $('#pAch').value = (p.achievements || []).join('\n');
+    $('#pChips').value = (p.chips || []).join(', ');
     $('#pDelete').style.display = id ? 'inline-block' : 'none';
     $('#playerModal').classList.add('open');
   }
@@ -801,13 +820,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     const id = editingPlayerId || ign.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const existing = players.find(p => p.id === id) || {};
     const insta = $('#pInsta').value.trim();
-    const socials = (existing.socials || []).filter(s => !/instagram/i.test(s.url));
-    if (insta) socials.unshift({ label: '@' + ign.toLowerCase().replace(/\s+/g, ''), url: insta });
-    const stats = (existing.stats || []).slice();
-    if ($('#pStat1l').value.trim()) stats[0] = { num: +$('#pStat1n').value || 0, lbl: $('#pStat1l').value.trim() };
-    const skills = (existing.skills || []).slice();
-    if ($('#pSkill1n').value.trim()) skills[0] = { name: $('#pSkill1n').value.trim(), val: Math.min(100, Math.max(0, +$('#pSkill1v').value || 0)) };
-    const updated = Object.assign({}, existing, { id: id, ign: ign, name: $('#pName').value.trim(), role: role, bio: $('#pBio').value.trim(), stats: stats, skills: skills, socials: socials, chips: existing.chips || [], achievements: existing.achievements || [] });
+    const yt = $('#pYoutube').value.trim();
+    const socials = [];
+    if (insta) socials.push({ label: '@' + (insta.split('/').filter(Boolean).pop() || ign.toLowerCase().replace(/\s+/g, '')), url: insta });
+    if (yt) socials.push({ label: 'YouTube @' + (yt.split('/').filter(Boolean).pop() || '').replace(/^@/, ''), url: yt });
+    const stats = [], skills = [];
+    [1, 2, 3].forEach(i => {
+      const lbl = $('#pStat' + i + 'l').value.trim();
+      if (lbl) stats.push({ num: +$('#pStat' + i + 'n').value || 0, lbl: lbl });
+      const sn = $('#pSkill' + i + 'n').value.trim();
+      if (sn) skills.push({ name: sn, val: Math.min(100, Math.max(0, +$('#pSkill' + i + 'v').value || 0)) });
+    });
+    const achievements = $('#pAch').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const chips = $('#pChips').value.split(',').map(s => s.trim()).filter(Boolean);
+    const updated = Object.assign({}, existing, { id: id, ign: ign, name: $('#pName').value.trim(), role: role, bio: $('#pBio').value.trim(), stats: stats, skills: skills, socials: socials, chips: chips, achievements: achievements, sortOrder: $('#pSort').value ? +$('#pSort').value : null });
     const i = players.findIndex(p => p.id === id);
     if (i >= 0) players[i] = updated; else players.push(updated);
     await Store.savePlayers(players);
