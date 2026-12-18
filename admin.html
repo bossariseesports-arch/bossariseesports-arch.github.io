@@ -834,13 +834,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#pSort').value = p.sortOrder != null ? p.sortOrder : '';
     $('#pPhoto').value = p.photoUrl || '';
     $('#pFfUid').value = '';
-    if (id) { Store.getPlayerProfileByIgn(p.ign).then(pr => { if (pr && editingPlayerId === id) $('#pFfUid').value = pr.ffUid || ''; }).catch(() => {}); }
+    $('#pFfUid').dataset.dirty = '';
+    if (id) { const myId = id; Store.getPlayerProfileByIgn(p.ign).then(pr => { if (pr && editingPlayerId === myId && !$('#pFfUid').dataset.dirty) $('#pFfUid').value = pr.ffUid || ''; }).catch(() => {}); }
     $('#pVerified').checked = !!p.verified;
     $('#pAch').value = (p.achievements || []).join('\n');
     $('#pChips').value = (p.chips || []).join(', ');
     $('#pDelete').style.display = id ? 'inline-block' : 'none';
     $('#playerModal').classList.add('open');
   }
+  $('#pFfUid').addEventListener('input', e => { e.target.dataset.dirty = '1'; });
   $('#addPlayerBtn').addEventListener('click', () => openPlayer(null));
   $('#pSave').addEventListener('click', async () => {
     const ign = $('#pIgn').value.trim(), role = $('#pRole').value.trim();
