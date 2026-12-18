@@ -297,17 +297,41 @@
     async findApplicationByEmail(email) {
       email = String(email || '').toLowerCase();
       if (await initFirebase()) {
-        const snap = await fbDb.collection('applications').where('emailLower', '==', email).limit(1).get();
-        return snap.empty ? null : Object.assign({ id: snap.docs[0].id }, snap.docs[0].data());
+        // Applicants cannot run list queries (rules allow list only
+        // for admins), so duplicate checks go through the caller's
+        // own applicationsByUid marker instead of a where() query.
+        return this.findMyApplication();
       }
       return LS.get('bsa_applications', []).find(a => (a.email || '').toLowerCase() === email) || null;
     },
+    async findMyApplication() {
+      if (await initFirebase()) {
+        const u = fbAuth && fbAuth.currentUser;
+        if (!u) return null;
+        const m = await fbDb.collection('applicationsByUid').doc(u.uid).get();
+        if (!m.exists) return null;
+        const appId = m.data() && m.data().appId;
+        if (!appId) return { id: null };
+        const doc = await fbDb.collection('applications').doc(appId).get();
+        return doc.exists ? Object.assign({ id: doc.id }, doc.data()) : { id: appId };
+      }
+      return null;
+    },
     async submitApplication(app) {
       if (await initFirebase()) {
-        await fbDb.collection('applications').doc(app.id).set(Object.assign({}, app, {
+        // Write the application and the duplicate-protection marker
+        // atomically, so one Google account can apply only once.
+        const batch = fbDb.batch();
+        batch.set(fbDb.collection('applications').doc(app.id), Object.assign({}, app, {
           emailLower: app.email.toLowerCase(),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         }));
+        batch.set(fbDb.collection('applicationsByUid').doc(app.uid), {
+          appId: app.id,
+          emailLower: app.email.toLowerCase(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await batch.commit();
         return app;
       }
       const all = LS.get('bsa_applications', []);

@@ -233,6 +233,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Submit
   $('#applyForm').addEventListener('submit', async ev => {
     ev.preventDefault();
+    if (window.BSA.FIREBASE_READY && !user) { toast('Please sign in with Google first (Step 1 above), then submit.'); return; }
     if (!validate()) { toast('Please fix the highlighted fields.'); return; }
     const btn = $('#submitBtn');
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Submitting…';
@@ -279,7 +280,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (e) {
       console.error(e);
       btn.disabled = false; btn.textContent = 'Submit Application';
-      toast('Submission failed. Please check your connection and try again.');
+      if (e && e.code === 'permission-denied') {
+        toast('Submission blocked: this Google account may have already applied, or a field does not meet the requirements. Check your status below.');
+        $('#statusCard').scrollIntoView({ behavior: 'smooth' });
+      } else if (e && (e.code === 'unavailable' || e.code === 'deadline-exceeded')) {
+        toast('Network problem reaching the server. Please check your connection and try again.');
+      } else {
+        toast('Submission failed (' + ((e && e.code) || 'unknown error') + '). Please try again.');
+      }
     }
   });
 
@@ -307,7 +315,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         (app.status === 'Pending' ? '<p style="color:var(--muted);font-size:.9rem;margin-top:8px">Your application is in the review queue. Keep grinding — we review every application.</p>' : '') +
         '</div>';
     } catch (e) {
-      out.innerHTML = '<p style="color:var(--red)">Could not check status right now. Please try again.</p>';
+      if (e && e.code === 'permission-denied') {
+        out.innerHTML = '<p style="color:var(--red)">No application found for that ID + Gmail combination. Make sure you are signed in with the same Google account you applied with, then check both and try again.</p>';
+      } else {
+        out.innerHTML = '<p style="color:var(--red)">Could not check status right now. Please try again.</p>';
+      }
     }
   });
 });

@@ -58,8 +58,11 @@ service cloud.firestore {
         // Duplicate protection: one application per auth account.
         && !exists(/databases/$(database)/documents/applicationsByUid/$(request.auth.uid));
 
+      // resource == null lets a status check on a wrong/deleted ID
+      // return "not found" instead of a permission error. Existing
+      // applications of other users stay unreadable (uid mismatch).
       allow get: if isAdmin()
-        || (isSignedIn() && resource.data.uid == request.auth.uid);
+        || (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid));
 
       allow list: if isAdmin();
 
@@ -73,13 +76,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Duplicate-protection marker, written by the Cloud Function
-    // (Admin SDK bypasses rules) or by the client right after a
-    // successful application create. Clients may only create
-    // their own marker; nobody can read/modify markers directly.
+    // Duplicate-protection marker, written by the client in the
+    // same batch as the application create (and by the Cloud
+    // Function via Admin SDK once deployed). The owner may read
+    // their own marker to check "have I already applied?" —
+    // applicants cannot run list queries on applications, so this
+    // marker get is their duplicate check. Nobody can list or
+    // modify markers.
     match /applicationsByUid/{uid} {
-      allow create: if isSignedIn() && uid == request.auth.uid;
-      allow read, update: if false;
+      allow get: if isSignedIn() && uid == request.auth.uid;
+      allow create: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasAll(['appId'])
+        && request.resource.data.appId is string
+        && request.resource.data.appId.size() >= 1;
+      allow list, update: if false;
       // Admins may delete the marker when deleting an application,
       // so a mistakenly deleted applicant can apply again.
       allow delete: if isAdmin();
