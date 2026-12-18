@@ -437,10 +437,10 @@
       if (await this._fb()) {
         const doc = await fbDb.collection('settings').doc('recruitment').get();
         const d = doc.exists ? doc.data() : {};
-        return { open: d.open !== false, scrimsText: d.scrimsText || '' };
+        return { open: d.open !== false, scrimsText: d.scrimsText || '', siteOpen: d.siteOpen !== false, closedMessage: d.closedMessage || 'Website is closed. Come tomorrow.' };
       }
       const s = LS.get('bsa_settings', {});
-      return { open: s.recruitmentOpen !== false, scrimsText: s.scrimsText || '' };
+      return { open: s.recruitmentOpen !== false, scrimsText: s.scrimsText || '', siteOpen: s.siteOpen !== false, closedMessage: s.closedMessage || 'Website is closed. Come tomorrow.' };
     },
     async setSettings(patch) {
       if (await this._fb()) {
@@ -450,6 +450,8 @@
       const s = LS.get('bsa_settings', {});
       if (patch.open != null) s.recruitmentOpen = !!patch.open;
       if (patch.scrimsText != null) s.scrimsText = patch.scrimsText;
+      if (patch.siteOpen != null) s.siteOpen = !!patch.siteOpen;
+      if (patch.closedMessage != null) s.closedMessage = patch.closedMessage;
       LS.set('bsa_settings', s);
     },
 
@@ -832,8 +834,28 @@
   };
   window.BSA.Store = Store;
 
+  /* ---------------- site on/off gate ---------------- */
+  async function applySiteGate() {
+    if (/admin\.html$/i.test(location.pathname)) return;
+    let s = null;
+    try { s = await Store.getSettings(); } catch (e) { return; }
+    if (!s || s.siteOpen !== false) return;
+    const msg = String(s.closedMessage || 'Website is closed. Come tomorrow.').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+    document.title = 'BOSS ARISE — Website Closed';
+    document.body.innerHTML =
+      '<div class="site-closed">' +
+      '<div class="sc-brand">BSA<span class="logo-dot">.</span>ESPORTS</div>' +
+      '<h1>Website is <span class="hero-red">closed</span></h1>' +
+      '<p class="sc-msg">' + msg + '</p>' +
+      '<p class="sc-tag">BUILD. COMPETE. DOMINATE.</p>' +
+      '<div class="btns" style="justify-content:center"><a class="btn btn-sky" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Follow @bsa_esports_</a></div>' +
+      '<p class="sc-admin"><a href="admin.html">Admin login</a></p>' +
+      '</div>';
+  }
+
   /* ---------------- boot ---------------- */
   document.addEventListener('DOMContentLoaded', () => {
+    applySiteGate();
     initLoader();
     injectLogo();
     initNav();

@@ -353,6 +353,8 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isSuperAdmin()
         && (!('open' in request.resource.data) || request.resource.data.open is bool)
+        && (!('siteOpen' in request.resource.data) || request.resource.data.siteOpen is bool)
+        && (!('closedMessage' in request.resource.data) || (request.resource.data.closedMessage is string && request.resource.data.closedMessage.size() <= 300))
         && (!('scrimsText' in request.resource.data) || (request.resource.data.scrimsText is string && request.resource.data.scrimsText.size() <= 2000));
     }
 

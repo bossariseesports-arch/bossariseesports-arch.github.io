@@ -357,3 +357,10 @@ footer{border-top:1px solid var(--line-soft);background:rgba(8,8,8,.9);padding:5
 .upi-id{font-family:'Anton',sans-serif;font-size:1.25rem;letter-spacing:.5px;margin:10px 0}
 .pay-steps{margin:12px 0 12px 20px;color:var(--muted)}
 .pay-steps li{margin-bottom:6px}
+.site-closed{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;background:radial-gradient(ellipse at 50% -10%,rgba(229,9,20,.16) 0%,transparent 60%)}
+.site-closed .sc-brand{font-family:'Anton',sans-serif;font-size:1.6rem;letter-spacing:.06em;margin-bottom:22px}
+.site-closed h1{font-family:'Anton',sans-serif;font-size:clamp(2.6rem,10vw,5.5rem);line-height:1;text-transform:uppercase}
+.site-closed .sc-msg{color:var(--muted);font-size:1.15rem;margin:18px 0 6px;max-width:46ch}
+.site-closed .sc-tag{font-family:'Anton',sans-serif;color:var(--red);letter-spacing:3px;margin:10px 0 26px}
+.site-closed .sc-admin{margin-top:34px;font-size:.85rem}
+.site-closed .sc-admin a{color:var(--muted);text-decoration:underline}

@@ -197,7 +197,7 @@
         <p class="sub" style="margin-bottom:18px">Manage the public player profiles shown on the Teams page. Personal contact details are never shown publicly.</p>
         <div class="toolbar"><button class="btn btn-sky btn-sm" id="addPlayerBtn" type="button">+ Add Player</button></div>
         <div class="table-wrap">
-          <table><thead><tr><th>IGN</th><th>Name</th><th>Role</th><th></th></tr></thead><tbody id="playersBody"></tbody></table>
+          <table><thead><tr><th>IGN</th><th>Name</th><th>Role</th><th>BSA Player ID</th><th></th></tr></thead><tbody id="playersBody"></tbody></table>
         </div>
       </div>
 
@@ -253,6 +253,14 @@
 
       <!-- Settings -->
       <div class="admin-section" id="tab-settings">
+        <div class="card mb">
+          <div class="toggle-row">
+            <div><h3 style="margin:0">Website ON / OFF</h3><p id="siteStateTxt" style="color:var(--muted);font-size:.92rem">Loading…</p></div>
+            <label class="switch"><input type="checkbox" id="siteToggle"><span class="track"></span></label>
+          </div>
+          <div class="field mt"><label for="closedMsgInput">Message shown when website is OFF</label><input id="closedMsgInput" type="text" placeholder="Website is closed. Come tomorrow."></div>
+          <div class="mt"><button class="btn btn-sky btn-sm" id="closedMsgSave" type="button">Save Closed Message</button></div>
+        </div>
         <div class="card mb">
           <div class="toggle-row">
             <div><h3 style="margin:0">Recruitment status</h3><p id="recruitStateTxt" style="color:var(--muted);font-size:.92rem">Loading…</p></div>
@@ -437,6 +445,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     messages = isSuper ? await safe(() => Store.listMessages(), []) : [];
     renderStats(); renderApps(); renderPartners(); renderSponsors(); renderAnnouncements(); renderTournaments(); renderPlayers(); renderRoles(); renderAttendance(); renderMessages();
     const settings = await Store.getSettings();
+    $('#siteToggle').checked = settings.siteOpen !== false;
+    $('#siteStateTxt').textContent = settings.siteOpen !== false ? 'Website is ON — all public pages are live.' : 'Website is OFF — visitors see the closed message. Admin page stays open.';
+    $('#closedMsgInput').value = settings.closedMessage || '';
     $('#recruitToggle').checked = settings.open;
     $('#recruitStateTxt').textContent = settings.open ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
     $('#scrimsInput').value = settings.scrimsText || '';
@@ -747,9 +758,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /* ---------- roster ---------- */
-  function renderPlayers() {
-    $('#playersBody').innerHTML = players.map(p => '<tr><td><b>' + esc(p.ign) + '</b></td><td>' + esc(p.name || '') + '</td><td>' + esc(p.role) + '</td><td><button class="btn btn-ghost btn-sm" data-edit="' + esc(p.id) + '">Edit</button></td></tr>').join('');
+  async function renderPlayers() {
+    const rows = [];
+    for (const p of players) {
+      let prof = null;
+      try { prof = await Store.getPlayerProfileByIgn(p.ign); } catch (e) { prof = null; }
+      const idCell = prof ? '<b>' + esc(prof.bsaId) + '</b>' : '<button class="btn btn-sky btn-sm" data-bsaid="' + esc(p.id) + '">Create BSA ID</button>';
+      rows.push('<tr><td><b>' + esc(p.ign) + '</b></td><td>' + esc(p.name || '') + '</td><td>' + esc(p.role) + '</td><td>' + idCell + '</td><td><button class="btn btn-ghost btn-sm" data-edit="' + esc(p.id) + '">Edit</button></td></tr>');
+    }
+    $('#playersBody').innerHTML = rows.join('');
     $$('#playersBody [data-edit]').forEach(b => b.addEventListener('click', () => openPlayer(b.dataset.edit)));
+    $$('#playersBody [data-bsaid]').forEach(b => b.addEventListener('click', async () => {
+      const p = players.find(x => x.id === b.dataset.bsaid);
+      if (!p) return;
+      b.disabled = true; b.textContent = 'Creating…';
+      try {
+        const bsaId = await Store.createRosterPlayerId(p);
+        await Store.logAudit('player.bsaId.create', p.ign + ' -> ' + bsaId);
+        toast('BSA ID created: ' + bsaId);
+        renderPlayers();
+      } catch (e) { toast('Could not create BSA ID. ' + (e && e.message ? e.message : '')); b.disabled = false; b.textContent = 'Create BSA ID'; }
+    }));
   }
   function openPlayer(id) {
     editingPlayerId = id;
@@ -860,6 +889,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* ---------- settings ---------- */
+  $('#siteToggle').addEventListener('change', async e => {
+    await Store.setSettings({ siteOpen: e.target.checked });
+    await Store.logAudit('settings.site', e.target.checked ? 'ON' : 'OFF');
+    $('#siteStateTxt').textContent = e.target.checked ? 'Website is ON — all public pages are live.' : 'Website is OFF — visitors see the closed message. Admin page stays open.';
+    toast(e.target.checked ? 'Website ON ✅' : 'Website OFF 🔒');
+  });
+  $('#closedMsgSave').addEventListener('click', async () => {
+    await Store.setSettings({ closedMessage: $('#closedMsgInput').value.trim() || 'Website is closed. Come tomorrow.' });
+    await Store.logAudit('settings.closedMessage', 'updated');
+    toast('Closed message saved ✅');
+  });
   $('#recruitToggle').addEventListener('change', async e => {
     await Store.setRecruitmentOpen(e.target.checked);
     await Store.logAudit('settings.recruitment', e.target.checked ? 'OPEN' : 'CLOSED');
