@@ -30,7 +30,7 @@ h2 .grad{background:var(--grad);background-size:300% 100%;-webkit-background-cli
 
 /* ---------- background FX ---------- */
 #particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
-.blob{position:fixed;border-radius:50%;filter:blur(100px);z-index:0;pointer-events:none;opacity:.32}
+.blob{display:none}
 .blob1{width:500px;height:500px;background:#e5322d;top:-170px;left:-130px;animation:drift 15s ease-in-out infinite alternate}
 .blob2{width:440px;height:440px;background:#b01f1f;bottom:-170px;right:-110px;animation:drift 19s ease-in-out infinite alternate-reverse}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,50px) scale(1.15)}}
