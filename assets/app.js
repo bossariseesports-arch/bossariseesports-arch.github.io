@@ -19,7 +19,7 @@
   /* ---------------- default real team data ---------------- */
   const DEFAULT_PLAYERS = [
     {
-      id: 'cheeta', ign: 'BSA CHEETA', name: 'Cheeta', role: 'Allrounder · Team Owner',
+      id: 'cheeta', ign: 'BSA CHEETA', verified: true, name: 'Cheeta', role: 'Allrounder · Team Owner',
       bio: 'Cheeta for a reason. The team owner and allrounder — sniper clutch specialist and in-game leader whose collab reels bring in 76% non-follower reach. 97 posts deep and still grinding toward 1K followers, one headshot at a time.',
       stats: [ { num: 256, lbl: 'IG Followers' }, { num: 97, lbl: 'Posts' }, { num: 1867, lbl: 'Best Reel Views' } ],
       skills: [ { name: 'Sniping', val: 94 }, { name: 'Clutch Play', val: 90 }, { name: 'Game Sense (IGL)', val: 89 } ],
@@ -31,7 +31,7 @@
       achievements: ['Team Owner — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)', 'Best collab reel: 1,867 views / 120 likes']
     },
     {
-      id: 'falcon', ign: 'BSA FALCON', name: 'Falcon', role: 'Sniper / Rusher',
+      id: 'falcon', ign: 'BSA FALCON', verified: true, name: 'Falcon', role: 'Sniper / Rusher',
       bio: 'Falcon on fire. The squad\u2019s headshot machine — his 296-damage headshot opened and closed the team\u2019s showcase edit. Fast, fearless, and always hunting the next knock. When Falcon\u2019s scope locks in, the lobby goes quiet.',
       stats: [ { num: 296, lbl: 'Signature Headshot' }, { num: 4, lbl: 'Showcase Cuts' } ],
       skills: [ { name: 'Headshots', val: 96 }, { name: 'Speed', val: 91 }, { name: 'Aggression', val: 93 } ],
@@ -40,7 +40,7 @@
       achievements: ['FFIC OPEN QLY #217 (team credential)', 'Signature 296-damage headshot']
     },
     {
-      id: 'rafter', ign: 'BSA RAFTER', name: 'Rafter', role: 'Rusher',
+      id: 'rafter', ign: 'BSA RAFTER', verified: true, name: 'Rafter', role: 'Rusher',
       bio: 'BSA Rafter \u2014 the squad\u2019s rusher. First man in, first knock down. When Rafter pushes, the whole squad moves with him.',
       stats: [],
       skills: [],
@@ -49,7 +49,7 @@
       achievements: ['FFIC OPEN QLY #217 (team credential)']
     },
     {
-      id: 'bsa-secure', ign: 'BSA SECURE', name: 'Ujjwal Kumar', role: 'Leader / Assaulter',
+      id: 'bsa-secure', ign: 'BSA SECURE', verified: true, name: 'Ujjwal Kumar', role: 'Leader / Assaulter',
       bio: 'BSA Secure — the squad\u2019s steady hand. His 18 Dec reel \u2018Bhai jaisa hai apna\u2019 pulled 95% of its views from non-followers in the first hour. Quiet grind, loud results.',
       stats: [ { num: 32, lbl: 'IG Followers' }, { num: 189, lbl: 'Reel Views (First Hour)' } ],
       skills: [ { name: 'Consistency', val: 88 } ],

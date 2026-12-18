@@ -13,10 +13,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261218c">
+<link rel="stylesheet" href="assets/styles.css?v=20261218d">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
-<script src="assets/app.js?v=20261218c" defer></script>
+<script src="assets/app.js?v=20261218d" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -208,9 +208,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Featured players (real data; admin edits flow through automatically)
   const players = await Store.listPlayers();
   $('#featuredPlayers').innerHTML = players.map((p, i) => `
-    <a class="roster-card reveal ${p.id === 'cheeta' ? 'owner' : ''}" href="players.html#${esc(p.id)}">
+    <a class="roster-card reveal ${String(p.ign || '').toUpperCase() === 'BSA CHEETA' ? 'owner' : ''}" href="players.html#${esc(p.id)}">
       <div class="rc-num">${String(i + 1).padStart(2, '0')}</div>
-      <div class="rc-ign">${esc(p.ign)}</div>
+      <div class="rc-ign">${esc(p.ign)}${p.verified ? `<span class="vbadge" title="BSA Verified team player"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#E50914" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>` : ''}</div>
       <div class="rc-role">${esc(p.role)}</div>
       ${(p.stats || []).length ? `<div class="rc-stat"><b>${(+p.stats[0].num || 0).toLocaleString('en-IN')}</b> ${esc(p.stats[0].lbl)}</div>` : ''}
     </a>`).join('');
