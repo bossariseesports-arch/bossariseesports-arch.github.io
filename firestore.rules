@@ -79,7 +79,10 @@ service cloud.firestore {
     // their own marker; nobody can read/modify markers directly.
     match /applicationsByUid/{uid} {
       allow create: if isSignedIn() && uid == request.auth.uid;
-      allow read, update, delete: if false;
+      allow read, update: if false;
+      // Admins may delete the marker when deleting an application,
+      // so a mistakenly deleted applicant can apply again.
+      allow delete: if isAdmin();
     }
 
     // Status lookup by Application ID + email is done by the

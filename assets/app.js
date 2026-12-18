@@ -338,6 +338,17 @@
       const i = all.findIndex(a => a.id === id);
       if (i >= 0) { all[i] = Object.assign({}, all[i], patch, { updatedAt: new Date().toISOString() }); LS.set('bsa_applications', all); }
     },
+    async deleteApplication(id) {
+      if (await initFirebase()) {
+        const ref = fbDb.collection('applications').doc(id);
+        const doc = await ref.get();
+        const uid = doc.exists ? doc.data().uid : null;
+        await ref.delete();
+        if (uid) { try { await fbDb.collection('applicationsByUid').doc(uid).delete(); } catch (e) { /* marker cleanup is best-effort */ } }
+        return;
+      }
+      LS.set('bsa_applications', LS.get('bsa_applications', []).filter(a => a.id !== id));
+    },
 
     /* ----- settings (recruitment toggle) ----- */
     async getRecruitmentOpen() {

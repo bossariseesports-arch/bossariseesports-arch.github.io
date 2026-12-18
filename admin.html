@@ -130,6 +130,7 @@
       <button class="btn btn-danger btn-sm" id="mReject" type="button">✕ Reject</button>
       <button class="btn btn-ghost btn-sm" id="mPending" type="button">↩ Back to Pending</button>
       <button class="btn btn-purple btn-sm" id="mSaveNotes" type="button">Save Notes</button>
+      <button class="btn btn-danger btn-sm" id="mDelete" type="button">🗑 Delete Application</button>
     </div>
   </div>
 </div>
@@ -277,6 +278,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     await Store.updateApplication(currentApp.id, { adminNotes: $('#mNotes').value });
     currentApp.adminNotes = $('#mNotes').value;
     toast('Admin notes saved ✅');
+  });
+  $('#mDelete').addEventListener('click', async () => {
+    if (!currentApp) return;
+    if (!confirm('Delete application ' + currentApp.id + ' (' + currentApp.fullName + ')? This cannot be undone.')) return;
+    await Store.deleteApplication(currentApp.id);
+    apps = apps.filter(a => a.id !== currentApp.id);
+    currentApp = null;
+    $('#appModal').classList.remove('open');
+    renderStats(); renderApps();
+    toast('Application deleted 🗑');
   });
   $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modal-bg').classList.remove('open')));
   $$('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
