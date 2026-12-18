@@ -19,17 +19,17 @@
   /* ---------------- default real team data ---------------- */
   const DEFAULT_PLAYERS = [
     {
-      id: 'prince', ign: 'PRINCE', name: 'Prince Yadav', role: 'Owner · Leader',
-      bio: 'The owner and leader of BOSS ARISE ESP. Prince built this team from daily lobbies to an official FFIC qualifier — leading the squad on and off the battlefield. His showcase reel pulled 1,283 views and the team\u2019s highest comment count.',
+      id: 'prince', ign: 'PRINCE', name: 'Prince Yadav', role: 'Leader',
+      bio: 'The leader of BOSS ARISE ESP. Prince built this team from daily lobbies to an official FFIC qualifier — leading the squad on and off the battlefield. His showcase reel pulled 1,283 views and the team\u2019s highest comment count.',
       stats: [ { num: 505, lbl: 'IG Followers' }, { num: 1283, lbl: 'Showcase Views' }, { num: 18, lbl: 'Top Reel Comments' } ],
       skills: [ { name: 'Leadership', val: 95 }, { name: 'Firepower', val: 88 }, { name: 'Team Building', val: 92 } ],
       chips: ['\u{1F4CD} Varanasi', '\u{1F451} Team Owner'],
       socials: [ { label: '@prince_krishnvanshi_up65', url: 'https://www.instagram.com/prince_krishnvanshi_up65/' } ],
-      achievements: ['Team Owner — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)']
+      achievements: ['Team Leader — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)']
     },
     {
-      id: 'cheeta', ign: 'BSA CHEETA', name: 'Cheeta', role: 'Allrounder · IGL',
-      bio: 'Cheeta for a reason. The team\u2019s allrounder and in-game leader — sniper clutch specialist whose collab reels bring in 76% non-follower reach. 97 posts deep and still grinding toward 1K followers, one headshot at a time.',
+      id: 'cheeta', ign: 'BSA CHEETA', name: 'Cheeta', role: 'Allrounder · Team Owner',
+      bio: 'Cheeta for a reason. The team owner and allrounder — sniper clutch specialist and in-game leader whose collab reels bring in 76% non-follower reach. 97 posts deep and still grinding toward 1K followers, one headshot at a time.',
       stats: [ { num: 256, lbl: 'IG Followers' }, { num: 97, lbl: 'Posts' }, { num: 1867, lbl: 'Best Reel Views' } ],
       skills: [ { name: 'Sniping', val: 94 }, { name: 'Clutch Play', val: 90 }, { name: 'Game Sense (IGL)', val: 89 } ],
       chips: ['\u{1F3AF} Road to 1K', '\u{1F480} Cheeta for a reason'],
@@ -37,7 +37,7 @@
         { label: '@bsa_cheeta', url: 'https://www.instagram.com/bsa_cheeta/' },
         { label: 'YouTube @bsacheeta', url: 'https://www.youtube.com/@bsacheeta' }
       ],
-      achievements: ['FFIC OPEN QLY #217 (team credential)', 'Best collab reel: 1,867 views / 120 likes']
+      achievements: ['Team Owner — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)', 'Best collab reel: 1,867 views / 120 likes']
     },
     {
       id: 'falcon', ign: 'FALCON', name: 'Falcon', role: 'Headshot Specialist',
@@ -402,7 +402,7 @@
 
     /* ----- players ----- */
     async listPlayers() {
-      const order = ['prince', 'cheeta', 'falcon', 'bsa-secure', 'secure'];
+      const order = ['cheeta', 'prince', 'falcon', 'bsa-secure', 'secure'];
       const sortPlayers = list => list.slice().sort((a, b) => {
         const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -410,10 +410,10 @@
       if (await initFirebase()) {
         const snap = await fbDb.collection('players').get();
         if (!snap.empty) return sortPlayers(snap.docs.map(d => Object.assign({ id: d.id }, d.data())));
-        return DEFAULT_PLAYERS;
+        return sortPlayers(DEFAULT_PLAYERS);
       }
       const saved = LS.get('bsa_players', null);
-      return saved && saved.length ? sortPlayers(saved) : DEFAULT_PLAYERS;
+      return saved && saved.length ? sortPlayers(saved) : sortPlayers(DEFAULT_PLAYERS);
     },
     async savePlayers(players) {
       if (await initFirebase()) {
