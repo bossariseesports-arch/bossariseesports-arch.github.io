@@ -28,7 +28,7 @@
       achievements: ['Team Owner — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)']
     },
     {
-      id: 'cheeta', ign: 'CHEETA', name: 'Cheeta', role: 'Allrounder · IGL',
+      id: 'cheeta', ign: 'BSA CHEETA', name: 'Cheeta', role: 'Allrounder · IGL',
       bio: 'Cheeta for a reason. The team\u2019s allrounder and in-game leader — sniper clutch specialist whose collab reels bring in 76% non-follower reach. 97 posts deep and still grinding toward 1K followers, one headshot at a time.',
       stats: [ { num: 256, lbl: 'IG Followers' }, { num: 97, lbl: 'Posts' }, { num: 1867, lbl: 'Best Reel Views' } ],
       skills: [ { name: 'Sniping', val: 94 }, { name: 'Clutch Play', val: 90 }, { name: 'Game Sense (IGL)', val: 89 } ],
@@ -47,6 +47,15 @@
       chips: ['\u{1F3AE} IGN: BSA FALCON', '\u{1F480} 296 Headshot', '\u26A1 Scope Kills'],
       socials: [],
       achievements: ['FFIC OPEN QLY #217 (team credential)', 'Signature 296-damage headshot']
+    },
+    {
+      id: 'bsa-secure', ign: 'BSA SECURE', name: 'Ujjwal Kumar', role: 'Secondary',
+      bio: 'BSA Secure — the squad\u2019s steady hand. His 18 Dec reel \u2018Bhai jaisa hai apna\u2019 pulled 95% of its views from non-followers in the first hour. Quiet grind, loud results.',
+      stats: [ { num: 32, lbl: 'IG Followers' }, { num: 189, lbl: 'Reel Views (First Hour)' } ],
+      skills: [ { name: 'Consistency', val: 88 } ],
+      chips: ['\u{1F981} BSA', '\u{1F525} 95% Non-Follower Reach'],
+      socials: [ { label: '@securee.01', url: 'https://www.instagram.com/securee.01/' } ],
+      achievements: ['FFIC OPEN QLY #217 (team credential)']
     }
   ];
   window.BSA.DEFAULT_PLAYERS = DEFAULT_PLAYERS;
@@ -393,13 +402,18 @@
 
     /* ----- players ----- */
     async listPlayers() {
+      const order = ['prince', 'cheeta', 'falcon', 'bsa-secure', 'secure'];
+      const sortPlayers = list => list.slice().sort((a, b) => {
+        const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
       if (await initFirebase()) {
         const snap = await fbDb.collection('players').get();
-        if (!snap.empty) return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        if (!snap.empty) return sortPlayers(snap.docs.map(d => Object.assign({ id: d.id }, d.data())));
         return DEFAULT_PLAYERS;
       }
       const saved = LS.get('bsa_players', null);
-      return saved && saved.length ? saved : DEFAULT_PLAYERS;
+      return saved && saved.length ? sortPlayers(saved) : DEFAULT_PLAYERS;
     },
     async savePlayers(players) {
       if (await initFirebase()) {
