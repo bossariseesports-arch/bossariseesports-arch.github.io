@@ -18,12 +18,12 @@
    ============================================================ */
 
 window.BSA_FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAGSECLiCe13GSbhZbOsrKEfx1s8xI2ms0",
+  authDomain: "boss-arise-esp.firebaseapp.com",
+  projectId: "boss-arise-esp",
+  storageBucket: "boss-arise-esp.firebasestorage.app",
+  messagingSenderId: "765790574225",
+  appId: "1:765790574225:web:72a02f1a2c303045729130"
 };
 
 /* Recruitment notification inbox.
