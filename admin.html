@@ -11,10 +11,10 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261218d">
+<link rel="stylesheet" href="assets/styles.css?v=20261218e">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
-<script src="assets/app.js?v=20261218d" defer></script>
+<script src="assets/app.js?v=20261218e" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -279,6 +279,17 @@
   </div>
 </section>
 
+<div class="modal-bg" id="confirmModal">
+  <div class="modal" style="max-width:440px">
+    <h2 style="font-size:1.2rem">Confirm</h2>
+    <p id="confirmText" style="margin:12px 0 20px"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-danger btn-sm" id="confirmYes" type="button">Yes, Delete</button>
+      <button class="btn btn-ghost btn-sm" id="confirmNo" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- Player application modal -->
 <div class="modal-bg" id="appModal">
   <div class="modal">
@@ -390,6 +401,16 @@
 </footer>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
+  function askConfirm(msg) {
+    return new Promise(resolve => {
+      $('#confirmText').textContent = msg;
+      const m = $('#confirmModal');
+      m.classList.add('open');
+      const done = v => { m.classList.remove('open'); $('#confirmYes').onclick = null; $('#confirmNo').onclick = null; resolve(v); };
+      $('#confirmYes').onclick = () => done(true);
+      $('#confirmNo').onclick = () => done(false);
+    });
+  }
   const { Store, $, $$, esc, toast } = window.BSA;
   let apps = [], players = [], partnerApps = [], partnerTeams = [], sponsorApps = [], sponsors = [], announcements = [], tournaments = [], roles = [], attendance = [], messages = [], audit = [];
   let currentApp = null, currentPartner = null, currentSponsor = null, editingPlayerId = null, editingAnnId = null, editingTourId = null;
@@ -548,7 +569,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   $('#mDelete').addEventListener('click', async () => {
     if (!currentApp) return;
-    if (!confirm('Delete application ' + currentApp.id + ' (' + currentApp.fullName + ')? This cannot be undone.')) return;
+    if (!(await askConfirm('Delete application ' + currentApp.id + ' (' + currentApp.fullName + ')? This cannot be undone.'))) return;
     await Store.deleteApplication(currentApp.id);
     await Store.logAudit('application.delete', currentApp.id);
     apps = apps.filter(a => a.id !== currentApp.id);
@@ -578,7 +599,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#partnerTeamsBody').innerHTML = partnerTeams.map(t => '<tr><td>' + esc(t.partnerTeamId) + '</td><td><b>' + esc(t.teamName) + '</b></td><td>' + esc(t.leaderName || '') + '</td><td>' + (isSuper ? '<button class="btn btn-danger btn-sm" data-ptdel="' + esc(t.partnerTeamId) + '">Remove</button>' : '') + '</td></tr>').join('');
     $('#partnerTeamsEmpty').style.display = partnerTeams.length ? 'none' : 'block';
     $$('#partnerTeamsBody [data-ptdel]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Remove partner team ' + b.dataset.ptdel + ' from the public directory?')) return;
+      if (!(await askConfirm('Remove partner team ' + b.dataset.ptdel + ' from the public directory?'))) return;
       await Store.deletePartnerTeam(b.dataset.ptdel);
       await Store.logAudit('partnerTeam.delete', b.dataset.ptdel);
       partnerTeams = partnerTeams.filter(t => t.partnerTeamId !== b.dataset.ptdel);
@@ -623,7 +644,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   $('#pmDelete').addEventListener('click', async () => {
     if (!currentPartner) return;
-    if (!confirm('Delete partner application ' + currentPartner.id + '?')) return;
+    if (!(await askConfirm('Delete partner application ' + currentPartner.id + '?'))) return;
     await Store.deletePartnerApplication(currentPartner.id);
     await Store.logAudit('partner.delete', currentPartner.id);
     partnerApps = partnerApps.filter(a => a.id !== currentPartner.id);
@@ -641,7 +662,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#activeSponsorsBody').innerHTML = sponsors.map(s => '<tr><td><b>' + esc(s.brandName) + '</b></td><td>' + esc(s.packageInterest || '') + '</td><td>' + (isSuper ? '<button class="btn btn-danger btn-sm" data-sdel="' + esc(s.id) + '">Remove</button>' : '') + '</td></tr>').join('');
     $('#activeSponsorsEmpty').style.display = sponsors.length ? 'none' : 'block';
     $$('#activeSponsorsBody [data-sdel]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Remove this sponsor from the public showcase?')) return;
+      if (!(await askConfirm('Remove this sponsor from the public showcase?'))) return;
       await Store.deleteSponsor(b.dataset.sdel);
       await Store.logAudit('sponsor.delete', b.dataset.sdel);
       sponsors = sponsors.filter(s => s.id !== b.dataset.sdel);
@@ -684,7 +705,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   $('#smDelete').addEventListener('click', async () => {
     if (!currentSponsor) return;
-    if (!confirm('Delete sponsor inquiry ' + currentSponsor.id + '?')) return;
+    if (!(await askConfirm('Delete sponsor inquiry ' + currentSponsor.id + '?'))) return;
     await Store.deleteSponsorApplication(currentSponsor.id);
     await Store.logAudit('sponsor.delete', currentSponsor.id);
     sponsorApps = sponsorApps.filter(a => a.id !== currentSponsor.id);
@@ -707,7 +728,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('#annCancel').classList.remove('hidden');
     }));
     $$('#annListBody [data-anndel]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete this announcement?')) return;
+      if (!(await askConfirm('Delete this announcement?'))) return;
       await Store.deleteAnnouncement(b.dataset.anndel);
       await Store.logAudit('announcement.delete', b.dataset.anndel);
       announcements = announcements.filter(a => a.id !== b.dataset.anndel);
@@ -745,7 +766,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('#tourCancel').classList.remove('hidden');
     }));
     $$('#toursBody [data-tourdel]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete this tournament?')) return;
+      if (!(await askConfirm('Delete this tournament?'))) return;
       await Store.deleteTournament(b.dataset.tourdel);
       await Store.logAudit('tournament.delete', b.dataset.tourdel);
       tournaments = tournaments.filter(t => t.id !== b.dataset.tourdel);
@@ -859,7 +880,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#rolesBody').innerHTML = roles.map(r => '<tr><td>' + esc(r.emailLower || r.id) + '</td><td>' + esc(r.role) + '</td><td><button class="btn btn-danger btn-sm" data-roledel="' + esc(r.emailLower || r.id) + '">Remove</button></td></tr>').join('');
     $('#rolesEmpty').style.display = roles.length ? 'none' : 'block';
     $$('#rolesBody [data-roledel]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Remove staff role for ' + b.dataset.roledel + '?')) return;
+      if (!(await askConfirm('Remove staff role for ' + b.dataset.roledel + '?'))) return;
       await Store.deleteUserRole(b.dataset.roledel);
       await Store.logAudit('role.delete', b.dataset.roledel);
       roles = roles.filter(r => (r.emailLower || r.id) !== b.dataset.roledel);
