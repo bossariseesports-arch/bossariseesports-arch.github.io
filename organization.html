@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organization — Partner Teams | BOSS ARISE</title>
+<meta name="description" content="Join BOSS ARISE ORGANIZATION: partner team applications, benefits, approved partner directory and organization announcements.">
+<meta property="og:title" content="Organization — Partner Teams | BOSS ARISE">
+<meta property="og:description" content="Join BOSS ARISE ORGANIZATION: partner team applications, benefits, approved partner directory and organization announcements.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="assets/app.js" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
+        <a href="contact.html">Contact</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <h1>BOSS ARISE <span class="grad">Organization</span></h1>
+    <p>One organization, many rising teams. Partner teams get structure, scrims, management support and a verified path into official tournaments.</p>
+    <div class="tagline-line">BUILD. COMPETE. DOMINATE.</div>
+  </div>
+</div>
+
+<section style="padding-top:36px">
+  <div class="wrap">
+    <h2 class="reveal">Why partner with <span class="grad">BSA</span></h2>
+    <div class="grid">
+      <div class="card tilt reveal"><div class="tag">Structure</div><h3>Managed like a pro org</h3><p>Approved partner teams receive a Partner Team ID, an assigned team manager and roster management through the BSA system.</p></div>
+      <div class="card tilt reveal"><div class="tag">Competition</div><h3>Scrims &amp; tournaments</h3><p>Regular custom-lobby scrims, internal tournaments and verified results — the reps your team needs to level up.</p></div>
+      <div class="card tilt reveal"><div class="tag">Visibility</div><h3>Official partner directory</h3><p>Approved teams are listed publicly as BOSS ARISE partners, with organization announcements and content support.</p></div>
+      <div class="card tilt reveal"><div class="tag">Trust</div><h3>Transparent &amp; verified</h3><p>Applications are reviewed by management, results are manually verified, and records stay transparent. No fake promises, no fake stats.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <h2 class="reveal">Partner <span class="grad">directory</span></h2>
+    <p class="sub reveal">Only approved partner teams appear here.</p>
+    <div class="grid" id="partnerList"><p style="color:var(--muted)"><span class="spinner"></span>Loading partners…</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="reveal">Organization <span class="grad">announcements</span></h2>
+    <div class="grid" id="orgNews"></div>
+  </div>
+</section>
+
+<section class="section-alt" id="apply">
+  <div class="wrap">
+    <h2 class="reveal">Partner team <span class="grad">application</span></h2>
+    <p class="sub reveal">Team leaders: apply once per Google account. Track your status anytime in your <a href="dashboard.html" style="color:var(--red);font-weight:700">dashboard</a>.</p>
+    <div class="form-card reveal">
+      <div class="demo-note" id="demoNote" style="display:none">⚙️ <b>Demo mode:</b> Firebase is not configured yet, so sign-in is simulated and data stays on this device only.</div>
+      <div class="google-box">
+        <div class="who" id="authWho">Step 1 — Sign in with Google so we can verify your Gmail.</div>
+        <div>
+          <button class="btn-google" id="googleBtn" type="button"><span style="font-weight:900;color:#4285F4">G</span> Sign in with Google</button>
+          <button class="btn btn-ghost btn-sm hidden" id="signOutBtn" type="button">Sign out</button>
+        </div>
+      </div>
+      <form id="partnerForm" novalidate>
+        <h2 style="font-size:1.3rem;margin-bottom:6px">Step 2 — Team details</h2>
+        <p style="color:var(--muted);font-size:.92rem;margin-bottom:22px">Fields marked <span style="color:var(--red)">*</span> are required. Use real details — rosters are verified in-game.</p>
+        <div class="form-grid">
+          <div class="field"><label for="fTeam">Team Name <span class="req">*</span></label><input id="fTeam" type="text" placeholder="e.g. Team Phoenix"><span class="err">Please enter your team name.</span></div>
+          <div class="field"><label for="fLogo">Team Logo URL <span class="opt">(optional)</span></label><input id="fLogo" type="url" placeholder="https://… (direct image link)"></div>
+          <div class="field"><label for="fGame">Game Title <span class="req">*</span></label><input id="fGame" type="text" value="Garena Free Fire"><span class="err">Please enter the game title.</span></div>
+          <div class="field"><label for="fSize">Team Size (players) <span class="req">*</span></label><input id="fSize" type="number" min="1" max="50" placeholder="e.g. 6"><span class="err">Enter a team size between 1 and 50.</span></div>
+          <div class="field"><label for="fLeader">Team Leader Name <span class="req">*</span></label><input id="fLeader" type="text" placeholder="Leader's full name"><span class="err">Please enter the leader's name.</span></div>
+          <div class="field"><label for="fLeaderContact">Leader Contact (mobile / WhatsApp) <span class="req">*</span></label><input id="fLeaderContact" type="text" placeholder="10-digit mobile number"><span class="err">Please enter a valid contact.</span></div>
+          <div class="field"><label for="fEmail">Leader Gmail <span class="req">*</span></label><input id="fEmail" type="email" placeholder="you@gmail.com"><span class="hint">Filled automatically after Google sign-in.</span><span class="err">Enter a valid Gmail address.</span></div>
+          <div class="field"><label for="fSocials">Social Media Links <span class="opt">(optional)</span></label><input id="fSocials" type="text" placeholder="Instagram / YouTube handles or links"></div>
+          <div class="field full"><label for="fRoster">Complete Roster — Player IGN + Free Fire UID <span class="req">*</span></label><textarea id="fRoster" rows="4" placeholder="One player per line, e.g.&#10;PHOENIX REX — 123456789&#10;PHOENIX VIPER — 987654321"></textarea><span class="err">Please list your roster with IGNs and UIDs.</span></div>
+          <div class="field full"><label for="fAch">Previous Achievements <span class="opt">(optional)</span></label><textarea id="fAch" rows="2" placeholder="Tournament finishes, titles, notable results…"></textarea></div>
+          <div class="field full"><label for="fTourExp">Tournament Experience <span class="opt">(optional)</span></label><textarea id="fTourExp" rows="2" placeholder="Official / community tournaments played…"></textarea></div>
+          <div class="field full"><label for="fWhy">Why do you want to join BSA? <span class="req">*</span></label><textarea id="fWhy" rows="3" placeholder="Your goals, what your team brings, what you expect from the organization…"></textarea><span class="err">Please write at least a sentence or two.</span></div>
+          <div class="field full"><label for="fExtra">Additional Information <span class="opt">(optional)</span></label><textarea id="fExtra" rows="2" placeholder="Anything else we should know…"></textarea></div>
+        </div>
+        <div class="consent mt">
+          <input type="checkbox" id="fConsent">
+          <label for="fConsent" style="cursor:pointer">I confirm these details are correct and I am authorized to apply for this team. I consent to BOSS ARISE management viewing our application (including leader contact and roster UIDs) to review the partnership. <span class="req" style="color:var(--red)">*</span></label>
+        </div>
+        <span class="err" id="consentErr">Please tick the consent checkbox to submit.</span>
+        <div class="mt" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sky" type="submit" id="submitBtn">Submit Partner Application</button>
+          <span style="color:var(--muted2);font-size:.85rem">One partner application per account.</span>
+        </div>
+      </form>
+      <div class="success-box hidden" id="successBox">
+        <div class="big-check">✅</div>
+        <h2>Partner application submitted!</h2>
+        <p style="color:var(--muted)">Save your Application ID — track status and your Partner Team ID in your dashboard.</p>
+        <div class="app-id" id="successId">BSA-PA-0000-XXXXXX</div>
+        <p style="color:var(--muted);font-size:.94rem">Status: <span class="status-pill status-submitted">SUBMITTED</span></p>
+        <div class="btns"><a class="btn btn-sky" href="dashboard.html">Open My Dashboard</a><a class="btn btn-ghost" href="index.html">Back to Home</a></div>
+      </div>
+    </div>
+    <div class="join-banner reveal mt">
+      <h2>Sponsoring the <span class="grad">organization?</span></h2>
+      <p>Brands can partner with BOSS ARISE through title, jersey, content and community packages.</p>
+      <a class="btn btn-purple" href="sponsors.html">Sponsor Information</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE. · FFIC OPEN QLY #217</div>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Store, $, $$, esc, toast } = window.BSA;
+  if (!window.BSA.FIREBASE_READY) $('#demoNote').style.display = 'block';
+
+  // Partner directory
+  let teams = [];
+  try { teams = await Store.listPartnerTeams(); } catch (e) { teams = []; }
+  $('#partnerList').innerHTML = teams.length ? teams.map(t => `
+    <div class="card partner-card reveal">
+      ${t.logoUrl ? `<img class="partner-logo" src="${esc(t.logoUrl)}" alt="${esc(t.teamName)} logo" onerror="this.style.display='none'">` : ''}
+      <div class="tag">Official Partner · ${esc(t.partnerTeamId)}</div>
+      <h3>${esc(t.teamName)}</h3>
+      <p>${esc(t.gameTitle || 'Garena Free Fire')} · Led by ${esc(t.leaderName || '—')}</p>
+    </div>`).join('') : `
+    <div class="empty-box reveal"><h3>Partner directory opens soon</h3><p>Be the first team in the BOSS ARISE partner directory — applications are open below.</p></div>`;
+
+  // Announcements preview
+  let ann = [];
+  try { ann = await Store.listAnnouncements(3); } catch (e) { ann = []; }
+  if (!ann.length) ann = window.BSA.DEFAULT_ANNOUNCEMENTS;
+  $('#orgNews').innerHTML = ann.map(a => `
+    <div class="card news-card reveal"><div class="tag">${esc(a.tag || 'Announcement')}</div><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><div class="news-date">${esc(window.BSA.fmtDate(a.createdAt))}</div></div>`).join('');
+  window.BSA.initReveals();
+
+  let user = null;
+  function renderAuth() {
+    const who = $('#authWho'), btn = $('#googleBtn'), out = $('#signOutBtn'), email = $('#fEmail');
+    if (user) {
+      who.innerHTML = 'Signed in as <b>' + esc(user.email) + '</b> — your Gmail is verified for this application.';
+      btn.classList.add('hidden'); out.classList.remove('hidden');
+      if (email) { email.value = user.email; email.readOnly = true; }
+    } else {
+      who.innerHTML = window.BSA.FIREBASE_READY
+        ? 'Step 1 — Sign in with Google so we can verify your Gmail. We never see or ask for your Google password.'
+        : 'Step 1 — Demo sign-in: type your Gmail below, then tap sign-in.';
+      btn.classList.remove('hidden'); out.classList.add('hidden');
+      if (email) email.readOnly = false;
+    }
+  }
+  Store.onAuth(u => { user = u; renderAuth(); });
+  renderAuth();
+  $('#googleBtn').addEventListener('click', async () => {
+    if (window.BSA.FIREBASE_READY) {
+      try { user = await Store.signInGoogle(); renderAuth(); toast('Signed in with Google ✅'); }
+      catch (e) { toast('Google sign-in was cancelled or failed. Please try again.'); }
+    } else {
+      const email = $('#fEmail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Demo mode: type your Gmail in the form first, then tap sign-in.'); $('#fEmail').focus(); return; }
+      user = { uid: 'demo-' + email.toLowerCase(), email: email, name: '' }; Store.setDemoUser(user);
+      renderAuth(); toast('Demo sign-in complete ✅ (Firebase not configured)');
+    }
+  });
+  $('#signOutBtn').addEventListener('click', async () => { await Store.signOut(); user = null; renderAuth(); });
+  function mark(input, ok) {
+    input.classList.toggle('invalid', !ok);
+    const err = input.closest('.field') ? input.closest('.field').querySelector('.err') : null;
+    if (err) err.classList.toggle('show', !ok);
+    return ok;
+  }
+
+  function validate() {
+    let ok = true;
+    ok = mark($('#fTeam'), $('#fTeam').value.trim().length >= 2) && ok;
+    ok = mark($('#fGame'), $('#fGame').value.trim().length >= 2) && ok;
+    const size = parseInt($('#fSize').value, 10);
+    ok = mark($('#fSize'), !isNaN(size) && size >= 1 && size <= 50) && ok;
+    ok = mark($('#fLeader'), $('#fLeader').value.trim().length >= 2) && ok;
+    ok = mark($('#fLeaderContact'), $('#fLeaderContact').value.trim().length >= 5) && ok;
+    ok = mark($('#fEmail'), /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#fEmail').value.trim())) && ok;
+    ok = mark($('#fRoster'), $('#fRoster').value.trim().length >= 5) && ok;
+    ok = mark($('#fWhy'), $('#fWhy').value.trim().length >= 10) && ok;
+    const consentOk = $('#fConsent').checked;
+    $('#consentErr').classList.toggle('show', !consentOk);
+    return ok && consentOk;
+  }
+  $$('#partnerForm input, #partnerForm select, #partnerForm textarea').forEach(el => el.addEventListener('input', () => { el.classList.remove('invalid'); const e = el.closest('.field') && el.closest('.field').querySelector('.err'); if (e) e.classList.remove('show'); }));
+
+  $('#partnerForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (window.BSA.FIREBASE_READY && !user) { toast('Please sign in with Google first (Step 1 above), then submit.'); return; }
+    if (!validate()) { toast('Please fix the highlighted fields.'); return; }
+    const btn = $('#submitBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Submitting…';
+    try {
+      const existing = await Store.findMyPartnerApplication();
+      if (existing && existing.id) {
+        btn.disabled = false; btn.textContent = 'Submit Partner Application';
+        toast('This account already has a partner application (' + existing.id + '). Track it in your dashboard.');
+        return;
+      }
+      const app = {
+        id: window.BSA.newPartnerApplicationId(),
+        uid: user ? user.uid : 'guest',
+        email: $('#fEmail').value.trim().toLowerCase(),
+        teamName: $('#fTeam').value.trim(),
+        logoUrl: $('#fLogo').value.trim(),
+        gameTitle: $('#fGame').value.trim(),
+        leaderName: $('#fLeader').value.trim(),
+        leaderContact: $('#fLeaderContact').value.trim(),
+        teamSize: parseInt($('#fSize').value, 10),
+        rosterText: $('#fRoster').value.trim(),
+        achievements: $('#fAch').value.trim(),
+        tournamentExperience: $('#fTourExp').value.trim(),
+        socials: $('#fSocials').value.trim(),
+        whyJoin: $('#fWhy').value.trim(),
+        extra: $('#fExtra').value.trim(),
+        status: 'Submitted',
+        partnerTeamId: '',
+        adminNotes: '',
+        createdAt: new Date().toISOString()
+      };
+      await Store.submitPartnerApplication(app);
+      $('#partnerForm').classList.add('hidden');
+      $('.google-box').classList.add('hidden');
+      $('#successId').textContent = app.id;
+      $('#successBox').classList.remove('hidden');
+      $('#successBox').scrollIntoView({ behavior: 'smooth' });
+      toast('Partner application submitted ✅');
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false; btn.textContent = 'Submit Partner Application';
+      if (e && e.code === 'permission-denied') toast('Submission blocked: this account may already have a partner application, or a field does not meet the requirements.');
+      else if (e && (e.code === 'unavailable' || e.code === 'deadline-exceeded')) toast('Network problem reaching the server. Please check your connection and try again.');
+      else toast('Submission failed (' + ((e && e.code) || 'unknown error') + '). Please try again.');
+    }
+  });
+});
+</script>
+</body>
+</html>

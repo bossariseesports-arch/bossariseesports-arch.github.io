@@ -100,7 +100,7 @@ To change the notification inbox later, update `RECRUITMENT_EMAIL` in `functions
 
 ## 7. Seed the player profiles (optional)
 
-The Players page shows the real default roster (Prince, Cheeta, Falcon) even before Firestore has data. To manage players from the admin dashboard in Firebase mode, sign in as an admin, open **Admin → Team members**, edit any player and save — that writes the roster to Firestore, and from then on the dashboard controls it.
+The Teams page shows the real default roster (BSA Cheeta, BSA Falcon, BSA Rafter, BSA Secure) even before Firestore has data. To manage players from the admin dashboard in Firebase mode, sign in as an admin, open **Admin → Team members**, edit any player and save — that writes the roster to Firestore, and from then on the dashboard controls it.
 
 ## 8. Deploying the website
 
@@ -125,7 +125,7 @@ Either host works; GitHub Pages is already set up for this repo.
 
 ## 9. Day-to-day admin use
 
-- **Review applications:** Admin page → search/filter → View → Accept / Reject / add private notes.
+- **Review applications:** Admin page → Player Applications → View → set status (Pending → Under Review → Shortlisted → Trial Scheduled → Approved/Rejected), add a trial date and private notes. **Approve & Create BSA ID** generates the player's BSA ID card.
 - **Export:** Admin page → Export CSV (exports the currently filtered list).
 - **Open/close recruitment:** Admin page → Recruitment status toggle. Closing hides the form instantly for everyone.
 - **Manage roster:** Admin page → Team members → Add/Edit/Remove. Changes appear on the Players page immediately.
@@ -140,3 +140,64 @@ Either host works; GitHub Pages is already set up for this repo.
 - ✅ All submissions are validated client-side **and** in Firestore rules.
 - 🔒 Keep `functions/.env` out of git (add it to `.gitignore`).
 - 🔒 Review the admin allowlist whenever team staff changes.
+
+---
+
+## 11. Phase 1 — Organization platform (added Dec 2026)
+
+The site now includes the full BOSS ARISE ORGANIZATION platform on the same Firebase backend (Google Auth + Firestore). New pages: `about.html`, `organization.html` (partner teams), `tournaments.html`, `news.html`, `sponsors.html`, `dashboard.html` (member dashboard + BSA ID card), `verify.html` (public ID verification), `legal.html` (privacy/terms/conduct).
+
+### 11.1 Firestore collections
+
+| Collection | Purpose | Who can read |
+|---|---|---|
+| `applications` + `applicationsByUid` | Player recruitment (statuses: Pending, Under Review, Shortlisted, Trial Scheduled, Approved, Rejected) | Owner + staff |
+| `partnerApplications` + `partnerApplicationsByUid` | Partner team applications (Submitted, Under Review, Meeting Required, Approved, Rejected) | Owner + staff |
+| `partnerTeams` | Approved partner directory (doc id = Partner Team ID) | Public |
+| `sponsorApplications` + `sponsorApplicationsByUid` | Sponsorship inquiries | Owner + staff |
+| `sponsors` | Public sponsor showcase | Public |
+| `announcements` | News / organization announcements | Public |
+| `tournaments` | Tournaments, verified results, MVP | Public |
+| `playerProfiles` | BSA ID cards (doc id = BSA Player ID; **no contact fields**) | Public get (verify page) |
+| `playerProfilesByUid` / `playerProfilesByIgn` | Lookup markers (uid / IGN slug → BSA ID) | Owner / public get |
+| `user_roles` | Staff roles (doc id = email): Super Admin, Management, Team Manager, Coach | Owner + Super Admin |
+| `attendance` | Attendance & training records (`type`: Attendance / Training) | Player (own) + staff |
+| `auditLogs` | Admin action audit trail | Super Admin |
+| `settings/recruitment` | Recruitment toggle (`open`) + scrim schedule text (`scrimsText`) | Public |
+| `players`, `messages` | Public roster, contact messages (unchanged) | Public / admin |
+
+### 11.2 Deploy the Phase 1 rules (required)
+
+The Phase 1 features need the updated `firestore.rules` in this repo. Publish them the same way as §4:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+or paste the file into Firebase Console → Firestore Database → Rules → Publish. Until the new rules are published, partner/sponsor/announcement writes will be denied (the public pages degrade gracefully to honest empty states).
+
+### 11.3 Roles & permissions
+
+- **Super Admin** — admin allowlist emails (§5) or a `user_roles` doc with role `Super Admin`. Full control: approvals, BSA/Partner IDs, roster, roles, settings, audit log.
+- **Management** — applications review, announcements, tournaments, attendance.
+- **Team Manager / Coach** — applications view, attendance & training records.
+- **Members** (any signed-in Google account) — own dashboard: application tracking, BSA ID card, announcements, own attendance.
+- Users can never assign themselves a privileged role; only Super Admins write `user_roles` (Admin → Roles tab). All permissions are enforced in Firestore rules, not just in the UI.
+
+### 11.4 ID generation
+
+- **BSA Player ID:** `BSA-YYYY-XXXXXX` (6 random alphanumerics), created when a Super Admin clicks **Approve & Create BSA ID**. Stored as the `playerProfiles` doc id; the dashboard renders a downloadable PNG card with a QR code to `verify.html?id=<BSA ID>`.
+- **Partner Team ID:** `BSA-ORG-XXXXXX`, created on partner approval; the team then appears in the public partner directory.
+- **Application IDs:** players `BSA-YYYY-XXXXXX`, partners `BSA-PA-YYYY-XXXXXX`, sponsors `BSA-SA-YYYY-XXXXXX`.
+
+### 11.5 Photos & file uploads
+
+Firebase Storage is **not** enabled, so forms accept optional photo/logo **URLs** instead of uploads. To enable uploads later: Firebase Console → Storage → Get started, then add upload fields and Storage rules restricting writes to signed-in owners/staff and public reads for approved profile photos.
+
+### 11.6 Environment / config
+
+All frontend configuration lives in `firebase-config.js` (Firebase web config, admin allowlist, demo passcode). These values are project identifiers, not secrets. Never commit Admin SDK keys, OAuth secrets, or SMTP passwords — email secrets stay in `functions/.env` / Secret Manager (§6).
+
+### 11.7 Phase 2 migration path (future)
+
+If BSA outgrows GitHub Pages + Firebase compat SDKs, the planned Phase 2 is a Next.js + Supabase (PostgreSQL + RLS) rebuild reusing this data model: collections map 1:1 to tables (`applications` → `player_applications`, `playerProfiles` → `player_profiles`, `user_roles` → `user_roles`, etc.), Google OAuth carries over, and the BSA/Partner ID formats stay unchanged so printed QR codes keep working.

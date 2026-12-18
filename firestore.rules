@@ -1,11 +1,15 @@
 rules_version = '2';
 
 // ============================================================
-// BOSS ARISE ESP — Firestore Security Rules
+// BOSS ARISE ESPORTS & ORGANIZATION — Firestore Security Rules
+// Phase 1 organization platform.
+//
 // Deploy with: firebase deploy --only firestore:rules
+// (or paste into Firebase Console → Firestore → Rules → Publish)
 //
 // IMPORTANT: keep the admin email list below in sync with
 // window.BSA_ADMIN_EMAILS in firebase-config.js.
+// Staff roles live in the user_roles collection (doc id = email).
 // ============================================================
 
 service cloud.firestore {
@@ -16,6 +20,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
     function isAdmin() {
       return isSignedIn() && request.auth.token.email in [
         'bossariseesports@gmail.com'
@@ -23,66 +31,92 @@ service cloud.firestore {
       ];
     }
 
+    function roleOf() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/user_roles/$(myEmail()))
+        ? get(/databases/$(database)/documents/user_roles/$(myEmail())).data.role
+        : '';
+    }
+
+    // Super Admin: admin allowlist OR user_roles role 'Super Admin'.
+    function isSuperAdmin() {
+      return isAdmin() || roleOf() == 'Super Admin';
+    }
+
+    // Management: Super Admin or Management role.
+    function isManagement() {
+      return isSuperAdmin() || roleOf() == 'Management';
+    }
+
+    // Staff: any privileged role.
+    function isStaff() {
+      return isSuperAdmin()
+        || roleOf() in ['Management', 'Team Manager', 'Coach'];
+    }
+
+    function isRole(r) {
+      return r in ['Primary', 'Secondary', 'Sniper', 'Rusher', 'Assaulter', 'Support', 'IGL', 'Nader', 'All Rounder'];
+    }
+
+    function isEmail(e) {
+      return e is string && e.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    // ---------- player applications ----------
     function isValidApplication(d) {
       return d.keys().hasAll([
           'id', 'uid', 'fullName', 'mobile', 'email', 'emailLower',
           'city', 'state', 'ffUid', 'ign', 'device', 'experienceYears',
-          'mainRole', 'whyJoin', 'status', 'createdAt'
+          'mainRole', 'secondaryRole', 'age', 'trialDate', 'whyJoin', 'status', 'createdAt'
         ])
         && d.fullName is string && d.fullName.size() >= 2 && d.fullName.size() <= 80
         && d.mobile is string && d.mobile.matches('^[6-9][0-9]{9}$')
-        && d.email is string && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && isEmail(d.email)
         && d.emailLower == d.email.lower()
         && d.ffUid is string && d.ffUid.matches('^[0-9]{5,15}$')
         && d.ign is string && d.ign.size() >= 1 && d.ign.size() <= 40
-        && d.city is string && d.city.size() >= 1
-        && d.state is string && d.state.size() >= 1
-        && d.device is string && d.device.size() >= 2
+        && d.city is string && d.city.size() >= 1 && d.city.size() <= 80
+        && d.state is string && d.state.size() >= 1 && d.state.size() <= 80
+        && d.device is string && d.device.size() >= 2 && d.device.size() <= 80
         && d.experienceYears is number && d.experienceYears >= 0 && d.experienceYears <= 30
-        && d.mainRole in ['Primary', 'Secondary', 'Sniper', 'Rusher', 'Nader', 'IGL', 'All Rounder']
+        && isRole(d.mainRole)
+        && isRole(d.secondaryRole)
+        && d.age is number && d.age >= 10 && d.age <= 60
+        && d.trialDate == ''
+        && (!('photoUrl' in d) || (d.photoUrl is string && d.photoUrl.size() <= 500))
+        && (!('extraRoles' in d) || (d.extraRoles is list && d.extraRoles.size() <= 7))
+        && (!('previousTeam' in d) || (d.previousTeam is string && d.previousTeam.size() <= 120))
+        && (!('youtube' in d) || (d.youtube is string && d.youtube.size() <= 300))
+        && (!('gameplayVideo' in d) || (d.gameplayVideo is string && d.gameplayVideo.size() <= 300))
         && d.whyJoin is string && d.whyJoin.size() >= 10 && d.whyJoin.size() <= 2000
         && d.status == 'Pending';
     }
 
-    // ---------- applications ----------
-    // Applicants may create exactly one application tied to their
-    // own auth account (document id == Application ID, uid field
-    // must match). They can read only their own application.
-    // Only admins can list/read all, update status/notes, delete.
     match /applications/{appId} {
       allow create: if isSignedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.id == appId
         && request.resource.data.email == request.auth.token.email
         && isValidApplication(request.resource.data)
-        // Duplicate protection: one application per auth account.
         && !exists(/databases/$(database)/documents/applicationsByUid/$(request.auth.uid));
 
       // resource == null lets a status check on a wrong/deleted ID
       // return "not found" instead of a permission error. Existing
       // applications of other users stay unreadable (uid mismatch).
-      allow get: if isAdmin()
+      allow get: if isStaff()
         || (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid));
 
-      allow list: if isAdmin();
+      allow list: if isStaff();
 
-      allow update: if isAdmin()
-        // Admins may change status/notes only — applicant-submitted
-        // fields stay immutable.
+      allow update: if isStaff()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'adminNotes', 'updatedAt'])
-        && request.resource.data.status in ['Pending', 'Accepted', 'Rejected'];
+             .hasOnly(['status', 'adminNotes', 'trialDate', 'bsaId', 'updatedAt'])
+        && request.resource.data.status in ['Pending', 'Under Review', 'Shortlisted', 'Trial Scheduled', 'Approved', 'Rejected', 'Accepted']
+        && (!('trialDate' in request.resource.data) || request.resource.data.trialDate is string);
 
-      allow delete: if isAdmin();
+      allow delete: if isSuperAdmin();
     }
 
-    // Duplicate-protection marker, written by the client in the
-    // same batch as the application create (and by the Cloud
-    // Function via Admin SDK once deployed). The owner may read
-    // their own marker to check "have I already applied?" —
-    // applicants cannot run list queries on applications, so this
-    // marker get is their duplicate check. Nobody can list or
-    // modify markers.
     match /applicationsByUid/{uid} {
       allow get: if isSignedIn() && uid == request.auth.uid;
       allow create: if isSignedIn() && uid == request.auth.uid
@@ -90,38 +124,253 @@ service cloud.firestore {
         && request.resource.data.appId is string
         && request.resource.data.appId.size() >= 1;
       allow list, update: if false;
-      // Admins may delete the marker when deleting an application,
-      // so a mistakenly deleted applicant can apply again.
-      allow delete: if isAdmin();
+      allow delete: if isSuperAdmin();
     }
 
-    // Status lookup by Application ID + email is done by the
-    // signed-in owner via `get` above (uid match). Anonymous
-    // lookups are intentionally not allowed — the website asks
-    // applicants to be signed in with the same Google account.
+    // ---------- partner team applications ----------
+    function isValidPartnerApplication(d) {
+      return d.keys().hasAll([
+          'id', 'uid', 'email', 'emailLower', 'teamName', 'logoUrl', 'gameTitle',
+          'leaderName', 'leaderContact', 'teamSize', 'rosterText', 'achievements',
+          'tournamentExperience', 'socials', 'whyJoin', 'extra', 'status', 'partnerTeamId', 'createdAt'
+        ])
+        && d.teamName is string && d.teamName.size() >= 2 && d.teamName.size() <= 80
+        && d.logoUrl is string && d.logoUrl.size() <= 500
+        && d.gameTitle is string && d.gameTitle.size() >= 2 && d.gameTitle.size() <= 80
+        && d.leaderName is string && d.leaderName.size() >= 2 && d.leaderName.size() <= 80
+        && d.leaderContact is string && d.leaderContact.size() >= 5 && d.leaderContact.size() <= 120
+        && isEmail(d.email) && d.emailLower == d.email.lower()
+        && d.teamSize is number && d.teamSize >= 1 && d.teamSize <= 50
+        && d.rosterText is string && d.rosterText.size() >= 5 && d.rosterText.size() <= 3000
+        && d.achievements is string && d.achievements.size() <= 2000
+        && d.tournamentExperience is string && d.tournamentExperience.size() <= 2000
+        && d.socials is string && d.socials.size() <= 500
+        && d.whyJoin is string && d.whyJoin.size() >= 10 && d.whyJoin.size() <= 2000
+        && d.extra is string && d.extra.size() <= 2000
+        && d.status == 'Submitted'
+        && d.partnerTeamId == '';
+    }
 
-    // ---------- settings (recruitment toggle) ----------
+    match /partnerApplications/{appId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.id == appId
+        && request.resource.data.email == request.auth.token.email
+        && isValidPartnerApplication(request.resource.data)
+        && !exists(/databases/$(database)/documents/partnerApplicationsByUid/$(request.auth.uid));
+
+      allow get: if isStaff()
+        || (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid));
+
+      allow list: if isStaff();
+
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'adminNotes', 'partnerTeamId', 'updatedAt'])
+        && request.resource.data.status in ['Submitted', 'Under Review', 'Meeting Required', 'Approved', 'Rejected'];
+
+      allow delete: if isSuperAdmin();
+    }
+
+    match /partnerApplicationsByUid/{uid} {
+      allow get: if isSignedIn() && uid == request.auth.uid;
+      allow create: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasAll(['appId'])
+        && request.resource.data.appId is string
+        && request.resource.data.appId.size() >= 1;
+      allow list, update: if false;
+      allow delete: if isSuperAdmin();
+    }
+
+    // Approved partner teams — public directory.
+    match /partnerTeams/{teamId} {
+      allow read: if true;
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.partnerTeamId == teamId
+        && request.resource.data.partnerTeamId.matches('^BSA-ORG-[A-Z0-9]{6}$')
+        && request.resource.data.teamName is string && request.resource.data.teamName.size() >= 2
+        && request.resource.data.status == 'Approved';
+      allow delete: if isSuperAdmin();
+    }
+
+    // ---------- sponsor applications & sponsors ----------
+    function isValidSponsorApplication(d) {
+      return d.keys().hasAll([
+          'id', 'uid', 'email', 'emailLower', 'brandName', 'contactName',
+          'packageInterest', 'message', 'status', 'createdAt'
+        ])
+        && d.brandName is string && d.brandName.size() >= 2 && d.brandName.size() <= 100
+        && d.contactName is string && d.contactName.size() >= 2 && d.contactName.size() <= 80
+        && isEmail(d.email) && d.emailLower == d.email.lower()
+        && d.packageInterest in ['Title Partner', 'Jersey Partner', 'Content Partner', 'Community Partner', 'Other']
+        && d.message is string && d.message.size() >= 10 && d.message.size() <= 2000
+        && d.status == 'Submitted';
+    }
+
+    match /sponsorApplications/{appId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.id == appId
+        && request.resource.data.email == request.auth.token.email
+        && isValidSponsorApplication(request.resource.data)
+        && !exists(/databases/$(database)/documents/sponsorApplicationsByUid/$(request.auth.uid));
+
+      allow get: if isStaff()
+        || (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid));
+
+      allow list: if isStaff();
+
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && request.resource.data.status in ['Submitted', 'Under Review', 'Approved', 'Rejected'];
+
+      allow delete: if isSuperAdmin();
+    }
+
+    match /sponsorApplicationsByUid/{uid} {
+      allow get: if isSignedIn() && uid == request.auth.uid;
+      allow create: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasAll(['appId'])
+        && request.resource.data.appId is string
+        && request.resource.data.appId.size() >= 1;
+      allow list, update: if false;
+      allow delete: if isSuperAdmin();
+    }
+
+    match /sponsors/{sponsorId} {
+      allow read: if true;
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.brandName is string && request.resource.data.brandName.size() >= 2
+        && request.resource.data.active is bool
+        && (!('logoUrl' in request.resource.data) || (request.resource.data.logoUrl is string && request.resource.data.logoUrl.size() <= 500));
+      allow delete: if isSuperAdmin();
+    }
+
+    // ---------- announcements & tournaments (public read) ----------
+    match /announcements/{annId} {
+      allow read: if true;
+      allow create: if isManagement()
+        && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 140
+        && request.resource.data.body is string && request.resource.data.body.size() >= 2 && request.resource.data.body.size() <= 3000
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 40
+        && request.resource.data.authorEmail == myEmail();
+      allow update: if isManagement()
+        && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 140
+        && request.resource.data.body is string && request.resource.data.body.size() >= 2 && request.resource.data.body.size() <= 3000
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 40;
+      allow delete: if isManagement();
+    }
+
+    match /tournaments/{tourId} {
+      allow read: if true;
+      allow create, update: if isManagement()
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
+        && request.resource.data.status in ['Upcoming', 'Ongoing', 'Completed']
+        && request.resource.data.date is string && request.resource.data.date.size() <= 40
+        && request.resource.data.description is string && request.resource.data.description.size() <= 3000
+        && request.resource.data.resultsText is string && request.resource.data.resultsText.size() <= 3000
+        && request.resource.data.mvp is string && request.resource.data.mvp.size() <= 80;
+      allow delete: if isManagement();
+    }
+
+    // ---------- BSA player profiles (ID cards) ----------
+    // Doc id == BSA Player ID so the public verify page is a get.
+    // No contact fields may ever be stored here.
+    match /playerProfiles/{bsaId} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.bsaId == bsaId
+        && request.resource.data.bsaId.matches('^BSA-[0-9]{4}-[A-Z0-9]{6}$')
+        && !('email' in request.resource.data)
+        && !('emailLower' in request.resource.data)
+        && !('mobile' in request.resource.data)
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2
+        && request.resource.data.ign is string && request.resource.data.ign.size() >= 1
+        && request.resource.data.status is string;
+      allow delete: if isSuperAdmin();
+    }
+
+    // Owner lookup marker: uid -> bsaId (dashboard reads own card).
+    match /playerProfilesByUid/{uid} {
+      allow get: if isSuperAdmin() || (isSignedIn() && uid == request.auth.uid);
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.bsaId is string
+        && request.resource.data.bsaId.matches('^BSA-[0-9]{4}-[A-Z0-9]{6}$');
+      allow list: if false;
+      allow delete: if isSuperAdmin();
+    }
+
+    // Public IGN lookup marker: ign slug -> bsaId (Teams page linking).
+    match /playerProfilesByIgn/{slug} {
+      allow get: if true;
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.bsaId is string
+        && request.resource.data.bsaId.matches('^BSA-[0-9]{4}-[A-Z0-9]{6}$');
+      allow list: if false;
+      allow delete: if isSuperAdmin();
+    }
+
+    // ---------- staff roles ----------
+    match /user_roles/{email} {
+      allow get: if isSuperAdmin() || (isSignedIn() && email == myEmail());
+      allow list: if isSuperAdmin();
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.emailLower == email
+        && request.resource.data.role in ['Super Admin', 'Management', 'Team Manager', 'Coach'];
+      allow delete: if isSuperAdmin();
+    }
+
+    // ---------- attendance & training ----------
+    match /attendance/{recId} {
+      allow create, update: if isStaff()
+        && isEmail(request.resource.data.playerEmail)
+        && request.resource.data.date is string && request.resource.data.date.size() >= 8
+        && request.resource.data.type in ['Attendance', 'Training']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 1000;
+      // Owner reads own records via where('playerEmail','==',email);
+      // staff can read everything.
+      allow get: if isStaff()
+        || (isSignedIn() && resource != null && resource.data.playerEmail == myEmail());
+      allow list: if isStaff()
+        || (isSignedIn() && resource.data.playerEmail == myEmail());
+      allow delete: if isStaff();
+    }
+
+    // ---------- audit log ----------
+    match /auditLogs/{logId} {
+      allow create: if isStaff()
+        && request.resource.data.actorEmail == myEmail()
+        && request.resource.data.action is string && request.resource.data.action.size() >= 1 && request.resource.data.action.size() <= 80
+        && request.resource.data.target is string && request.resource.data.target.size() <= 200;
+      allow read: if isSuperAdmin();
+      allow update, delete: if false;
+    }
+
+    // ---------- settings (recruitment toggle + scrim text) ----------
     match /settings/{docId} {
-      allow read: if true;               // public: join page reads open/closed
-      allow write: if isAdmin();
+      allow read: if true;
+      allow write: if isSuperAdmin()
+        && (!('open' in request.resource.data) || request.resource.data.open is bool)
+        && (!('scrimsText' in request.resource.data) || (request.resource.data.scrimsText is string && request.resource.data.scrimsText.size() <= 2000));
     }
 
-    // ---------- players (public profiles) ----------
+    // ---------- players (public roster) ----------
     match /players/{playerId} {
-      allow read: if true;               // public roster
-      allow write: if isAdmin();
+      allow read: if true;
+      allow write: if isSuperAdmin();
     }
 
     // ---------- contact messages ----------
     match /messages/{msgId} {
       allow create: if request.resource.data.keys().hasAll(['name', 'email', 'topic', 'message'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 2
-        && request.resource.data.email is string
-        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && isEmail(request.resource.data.email)
         && request.resource.data.message is string
         && request.resource.data.message.size() >= 5
         && request.resource.data.message.size() <= 3000;
-      allow read, update, delete: if isAdmin();
+      allow read, update, delete: if isSuperAdmin();
     }
 
     // ---------- everything else: deny ----------

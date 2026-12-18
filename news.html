@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>News & Media — BOSS ARISE</title>
+<meta name="description" content="Official BOSS ARISE announcements, recruitment news, match highlights and achievements.">
+<meta property="og:title" content="News & Media — BOSS ARISE">
+<meta property="og:description" content="Official BOSS ARISE announcements, recruitment news, match highlights and achievements.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="assets/app.js" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
+        <a href="contact.html">Contact</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <h1>News &amp; <span class="grad">Media</span></h1>
+    <p>Official announcements, recruitment news and milestones from BOSS ARISE ESPORTS &amp; ORGANIZATION.</p>
+  </div>
+</div>
+
+<section style="padding-top:36px">
+  <div class="wrap">
+    <h2 class="reveal">Latest <span class="grad">announcements</span></h2>
+    <div class="grid" id="newsList"><p style="color:var(--muted)"><span class="spinner"></span>Loading announcements…</p></div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <h2 class="reveal">Watch &amp; <span class="grad">follow</span></h2>
+    <div class="grid">
+      <a class="card tilt yt-card reveal" href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener"><div class="play-badge">▶️</div><h3>BOSS ARISE — Official YouTube</h3><p>Team highlights, tournament moments and squad content on @bossariseesp.</p></a>
+      <a class="card tilt yt-card reveal" href="https://www.youtube.com/@bsacheeta" target="_blank" rel="noopener"><div class="play-badge">🎯</div><h3>BSA Cheeta — YouTube</h3><p>Sniper clutches and IGL gameplay from the team owner's channel @bsacheeta.</p></a>
+      <a class="card tilt yt-card reveal" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener"><div class="play-badge">📸</div><h3>Instagram @bsa_esports_</h3><p>Reels, lobby updates and announcements — 603+ strong and growing.</p></a>
+      <a class="card tilt yt-card reveal" href="https://wa.me/919199596731" target="_blank" rel="noopener"><div class="play-badge">💬</div><h3>WhatsApp</h3><p>Message the BSA team on WhatsApp for trials, scrims and partnership talks.</p></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE. · FFIC OPEN QLY #217</div>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Store, esc, $ } = window.BSA;
+  let items = [];
+  try { items = await Store.listAnnouncements(30); } catch (e) { items = []; }
+  if (!items.length) items = window.BSA.DEFAULT_ANNOUNCEMENTS;
+  $('#newsList').innerHTML = items.map(a => `
+    <div class="card news-card reveal">
+      <div class="tag">${esc(a.tag || 'Announcement')}</div>
+      <h3>${esc(a.title)}</h3>
+      <p>${esc(a.body)}</p>
+      <div class="news-date">${esc(window.BSA.fmtDate(a.createdAt))}</div>
+    </div>`).join('');
+  window.BSA.initReveals();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tournaments & Scrims — BOSS ARISE</title>
+<meta name="description" content="BOSS ARISE tournaments, scrim schedules, verified results and MVP records. FFIC OPEN QLY #217.">
+<meta property="og:title" content="Tournaments & Scrims — BOSS ARISE">
+<meta property="og:description" content="BOSS ARISE tournaments, scrim schedules, verified results and MVP records. FFIC OPEN QLY #217.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="assets/app.js" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
+        <a href="contact.html">Contact</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <h1>Tournaments &amp; <span class="grad">Scrims</span></h1>
+    <p>Upcoming tournaments, verified results and scrim schedules. Results are published only after manual verification — no fabricated stats.</p>
+  </div>
+</div>
+
+<section style="padding-top:36px">
+  <div class="wrap">
+    <h2 class="reveal">Upcoming <span class="grad">tournaments</span></h2>
+    <div class="grid" id="upcomingList"><p style="color:var(--muted)"><span class="spinner"></span>Loading…</p></div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <h2 class="reveal">Verified <span class="grad">results</span></h2>
+    <div class="grid" id="resultsList"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="reveal">Scrim <span class="grad">schedule</span></h2>
+    <div class="card reveal" style="max-width:820px">
+      <div class="tag">Custom Lobbies &amp; Scrims</div>
+      <p id="scrimsText" style="margin-top:10px">Scrim schedule announced on Instagram @bsa_esports_</p>
+      <p class="mt" style="color:var(--muted);font-size:.92rem">Trial players get their shot in these rooms. Partner teams receive scrim slots through their dashboard announcements.</p>
+    </div>
+    <div class="join-banner reveal mt">
+      <h2>Register your <span class="grad">team</span></h2>
+      <p>Teams enter BSA tournaments through the organization. Apply as a partner team, or join the main roster as a player.</p>
+      <div class="btns"><a class="btn btn-sky" href="organization.html#apply">Partner Team Application</a><a class="btn btn-ghost" href="join.html">Player Recruitment</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE. · FFIC OPEN QLY #217</div>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Store, esc, $ } = window.BSA;
+  const settings = await Store.getSettings().catch(() => ({ scrimsText: '' }));
+  if (settings.scrimsText) $('#scrimsText').textContent = settings.scrimsText;
+  let tours = [];
+  try { tours = await Store.listTournaments(); } catch (e) { tours = []; }
+  const upcoming = tours.filter(t => t.status === 'Upcoming' || t.status === 'Ongoing');
+  const done = tours.filter(t => t.status === 'Completed');
+  $('#upcomingList').innerHTML = upcoming.length ? upcoming.map(t => `
+    <div class="card tilt reveal">
+      <div class="tag">${esc(t.status)}${t.date ? ' · ' + esc(t.date) : ''}</div>
+      <h3>${esc(t.name)}</h3>
+      <p>${esc(t.description || '')}</p>
+    </div>`).join('') : `
+    <div class="empty-box reveal"><h3>Next tournament — to be announced</h3><p>We're preparing for the next official season. Dates and brackets will be announced here and on Instagram as soon as they're confirmed. No rumours, only real announcements.</p><p class="mt"><a class="btn btn-ghost btn-sm" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Follow @bsa_esports_</a></p></div>`;
+  const ffic = `
+    <div class="card tilt reveal">
+      <div class="tag">Completed · Official</div>
+      <h3>FFIC Open Qualifiers — #217</h3>
+      <p>BOSS ARISE competed in the Free Fire India Championship open qualifiers and finished <b>#217</b>. Our first official credential — and the standard we now grind to beat.</p>
+    </div>`;
+  $('#resultsList').innerHTML = ffic + done.map(t => `
+    <div class="card tilt reveal">
+      <div class="tag">Completed${t.date ? ' · ' + esc(t.date) : ''}</div>
+      <h3>${esc(t.name)}</h3>
+      ${t.resultsText ? `<p>${esc(t.resultsText)}</p>` : ''}
+      ${t.mvp ? `<p class="mt"><b>MVP:</b> ${esc(t.mvp)}</p>` : ''}
+    </div>`).join('');
+  window.BSA.initReveals();
+});
+</script>
+</body>
+</html>

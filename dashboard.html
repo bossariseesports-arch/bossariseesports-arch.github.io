@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard — BOSS ARISE</title>
+<meta name="description" content="Track your player application, partner team status, sponsorship inquiry and BSA Player ID card.">
+<meta property="og:title" content="My Dashboard — BOSS ARISE">
+<meta property="og:description" content="Track your player application, partner team status, sponsorship inquiry and BSA Player ID card.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="assets/app.js" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
+        <a href="contact.html">Contact</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <h1>My <span class="grad">Dashboard</span></h1>
+    <p>Your applications, BSA Player ID card, announcements and training records — in one place.</p>
+  </div>
+</div>
+
+<section style="padding-top:30px">
+  <div class="wrap">
+    <div class="form-card" id="gateCard" style="max-width:540px;text-align:center">
+      <img data-logo alt="BOSS ARISE logo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin-bottom:14px">
+      <h2 style="font-size:1.35rem">Sign in to your dashboard</h2>
+      <p style="color:var(--muted);margin:12px 0 20px">Use the same Google account you applied with. We never see or ask for your Google password.</p>
+      <div id="gateFirebase">
+        <button class="btn-google" id="dashGoogleBtn" type="button"><span style="font-weight:900;color:#4285F4">G</span> Sign in with Google</button>
+      </div>
+      <div id="gateDemo" style="display:none;text-align:left">
+        <div class="demo-note">⚙️ <b>Demo mode:</b> Firebase is not configured. Type your Gmail to open your demo dashboard.</div>
+        <div class="field"><label for="demoEmail">Your Gmail</label><input id="demoEmail" type="email" placeholder="you@gmail.com"></div>
+        <button class="btn btn-sky mt" id="demoBtn" type="button" style="width:100%">Open Demo Dashboard</button>
+      </div>
+      <p id="gateMsg" style="color:var(--red);margin-top:14px;font-size:.9rem"></p>
+    </div>
+
+    <div id="dash" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px">
+        <p style="color:var(--muted)" id="dashWho"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-purple btn-sm hidden" id="adminLink" href="admin.html">Admin Dashboard</a>
+          <button class="btn btn-ghost btn-sm" id="dashSignOut" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <div class="dash-card mb">
+        <h3>🎮 My player application</h3>
+        <div id="myApp"><p class="muted"><span class="spinner"></span>Loading…</p></div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>🤝 My partner team application</h3>
+          <div id="myPartner"><p class="muted"><span class="spinner"></span>Loading…</p></div>
+        </div>
+        <div class="dash-card">
+          <h3>💼 My sponsorship inquiry</h3>
+          <div id="mySponsor"><p class="muted"><span class="spinner"></span>Loading…</p></div>
+        </div>
+      </div>
+
+      <div class="dash-card mt">
+        <h3>🪪 My BSA Player ID card</h3>
+        <div id="myIdCard"><p class="muted"><span class="spinner"></span>Loading…</p></div>
+      </div>
+
+      <div class="dash-grid mt">
+        <div class="dash-card">
+          <h3>📢 Announcements</h3>
+          <div id="dashAnn"><p class="muted"><span class="spinner"></span>Loading…</p></div>
+        </div>
+        <div class="dash-card">
+          <h3>🏋️ My attendance &amp; training</h3>
+          <div id="myAttendance"><p class="muted"><span class="spinner"></span>Loading…</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE. · FFIC OPEN QLY #217</div>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Store, $, esc, toast } = window.BSA;
+  let user = null;
+
+  function timeline(status) {
+    const steps = ['Pending', 'Under Review', 'Shortlisted', 'Trial Scheduled', 'Approved'];
+    const norm = status === 'Accepted' ? 'Approved' : status;
+    const idx = steps.indexOf(norm);
+    return '<div class="timeline">' + steps.map((s, i) => {
+      let cls = '';
+      if (norm === 'Rejected') cls = i === 0 ? 'done rejected' : '';
+      else if (idx >= 0 && i < idx) cls = 'done';
+      else if (i === idx) cls = 'done current';
+      return '<div class="tl-step ' + cls + '">' + esc(s) + '</div>';
+    }).join('') + (norm === 'Rejected' ? '<div class="tl-step rejected done">Rejected</div>' : '') + '</div>';
+  }
+
+  async function renderApp() {
+    const el = $('#myApp');
+    let app = null;
+    try { app = await Store.findMyApplication(); } catch (e) { app = null; }
+    if (!app || !app.id) {
+      el.innerHTML = '<p class="muted">No player application found for this account yet.</p><p class="mt"><a class="btn btn-sky btn-sm" href="join.html">Apply to Join BSA</a></p>';
+      return;
+    }
+    el.innerHTML = timeline(app.status) +
+      '<dl class="kv">' +
+      '<dt>Application ID</dt><dd>' + esc(app.id) + '</dd>' +
+      '<dt>IGN</dt><dd>' + esc(app.ign) + '</dd>' +
+      '<dt>Status</dt><dd>' + window.BSA.statusPill(app.status) + '</dd>' +
+      '<dt>Role</dt><dd>' + esc(app.mainRole) + (app.secondaryRole ? ' / ' + esc(app.secondaryRole) : '') + '</dd>' +
+      '<dt>Submitted</dt><dd>' + esc(window.BSA.fmtDate(app.createdAt)) + '</dd>' +
+      (app.trialDate ? '<dt>Trial date</dt><dd>' + esc(window.BSA.fmtDate(app.trialDate)) + '</dd>' : '') +
+      (app.bsaId ? '<dt>BSA Player ID</dt><dd>' + esc(app.bsaId) + '</dd>' : '') +
+      '</dl>' +
+      (app.status === 'Approved' || app.status === 'Accepted' ? '<p class="mt">🎉 Welcome to BOSS ARISE! Your digital ID card is below.</p>' : '') +
+      (app.status === 'Rejected' ? '<p class="mt muted">This application was not selected this time. Keep grinding — future recruitment rounds will be announced on Instagram.</p>' : '');
+  }
+
+  async function renderPartner() {
+    const el = $('#myPartner');
+    let app = null;
+    try { app = await Store.findMyPartnerApplication(); } catch (e) { app = null; }
+    if (!app || !app.id) {
+      el.innerHTML = '<p class="muted">No partner team application yet.</p><p class="mt"><a class="btn btn-purple btn-sm" href="organization.html#apply">Apply as Partner Team</a></p>';
+      return;
+    }
+    el.innerHTML = '<dl class="kv">' +
+      '<dt>Team</dt><dd>' + esc(app.teamName) + '</dd>' +
+      '<dt>Application ID</dt><dd>' + esc(app.id) + '</dd>' +
+      '<dt>Status</dt><dd>' + window.BSA.statusPill(app.status) + '</dd>' +
+      (app.partnerTeamId ? '<dt>Partner Team ID</dt><dd>' + esc(app.partnerTeamId) + '</dd>' : '') +
+      '<dt>Submitted</dt><dd>' + esc(window.BSA.fmtDate(app.createdAt)) + '</dd></dl>' +
+      (app.status === 'Approved' ? '<p class="mt">🎉 Your team is an official BOSS ARISE partner and appears in the partner directory.</p>' : '');
+  }
+
+  async function renderSponsor() {
+    const el = $('#mySponsor');
+    let app = null;
+    try { app = await Store.findMySponsorApplication(); } catch (e) { app = null; }
+    if (!app || !app.id) {
+      el.innerHTML = '<p class="muted">No sponsorship inquiry yet.</p><p class="mt"><a class="btn btn-purple btn-sm" href="sponsors.html#apply">Become a Sponsor</a></p>';
+      return;
+    }
+    el.innerHTML = '<dl class="kv">' +
+      '<dt>Brand</dt><dd>' + esc(app.brandName) + '</dd>' +
+      '<dt>Package</dt><dd>' + esc(app.packageInterest) + '</dd>' +
+      '<dt>Status</dt><dd>' + window.BSA.statusPill(app.status) + '</dd>' +
+      '<dt>Submitted</dt><dd>' + esc(window.BSA.fmtDate(app.createdAt)) + '</dd></dl>';
+  }
+
+  async function renderIdCard() {
+    const el = $('#myIdCard');
+    let p = null;
+    try { p = await Store.getMyPlayerProfile(); } catch (e) { p = null; }
+    if (!p) {
+      el.innerHTML = '<p class="muted">Your digital BSA Player ID card appears here after your player application is approved.</p>';
+      return;
+    }
+    const verifyUrl = location.origin + location.pathname.replace(/dashboard\.html$/, '') + 'verify.html?id=' + encodeURIComponent(p.bsaId);
+    el.innerHTML =
+      '<div class="idcard" id="idCardEl">' +
+      '<div class="idcard-head"><img data-logo alt="BOSS ARISE logo"><div><div class="org">BOSS ARISE</div><div class="tag2">ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE.</div></div></div>' +
+      '<div class="idcard-body">' +
+      (p.photoUrl ? '<img class="idcard-photo" src="' + esc(p.photoUrl) + '" alt="Player photo" onerror="this.outerHTML=\'<div class=&quot;idcard-photo&quot;>' + esc((p.ign || '?').charAt(0)) + '</div>\'">' : '<div class="idcard-photo">' + esc((p.ign || '?').charAt(0)) + '</div>') +
+      '<div class="idcard-fields"><div class="ign">' + esc(p.ign) + '</div><div class="bsaid">' + esc(p.bsaId) + '</div>' +
+      '<dl class="kv"><dt>Player</dt><dd>' + esc(p.name) + '</dd><dt>Team</dt><dd>' + esc(p.team || 'BOSS ARISE') + '</dd><dt>Role</dt><dd>' + esc(p.primaryRole) + (p.secondaryRole ? ' / ' + esc(p.secondaryRole) : '') + '</dd><dt>Status</dt><dd>' + window.BSA.statusPill(p.status || 'Active') + '</dd></dl></div>' +
+      '<div class="idcard-qr" id="idQr"></div>' +
+      '</div></div>' +
+      '<div class="btns"><button class="btn btn-sky" id="dlCard" type="button">⬇ Download ID Card (PNG)</button><a class="btn btn-ghost" href="' + esc(verifyUrl) + '">Open Verification Page</a></div>';
+    window.BSA.$$('img[data-logo]', el).forEach(img => { if (window.BSA_LOGO) img.src = window.BSA_LOGO; });
+    if (window.QRCode) new QRCode($('#idQr'), { text: verifyUrl, width: 96, height: 96, correctLevel: QRCode.CorrectLevel.M });
+    $('#dlCard').addEventListener('click', async () => {
+      try {
+        const canvas = await html2canvas($('#idCardEl'), { backgroundColor: '#080808', scale: 2, useCORS: true });
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'BSA-ID-' + p.bsaId + '.png';
+        a.click();
+        toast('ID card downloaded ⬇');
+      } catch (e) { toast('Could not generate the PNG. Try a screenshot of the card instead.'); }
+    });
+  }
+
+  async function renderAnnouncements() {
+    const el = $('#dashAnn');
+    let items = [];
+    try { items = await Store.listAnnouncements(5); } catch (e) { items = []; }
+    if (!items.length) items = window.BSA.DEFAULT_ANNOUNCEMENTS;
+    el.innerHTML = items.map(a => '<div style="border-bottom:1px solid var(--line-soft);padding:12px 0"><div class="tag">' + esc(a.tag || 'Announcement') + '</div><b>' + esc(a.title) + '</b><p class="muted" style="margin-top:4px">' + esc(a.body) + '</p><p class="muted" style="font-size:.82rem;margin-top:4px">' + esc(window.BSA.fmtDate(a.createdAt)) + '</p></div>').join('');
+  }
+
+  async function renderAttendance() {
+    const el = $('#myAttendance');
+    let rows = [];
+    try { rows = await Store.listAttendanceFor(user.email); } catch (e) { rows = []; }
+    el.innerHTML = rows.length ? rows.slice(0, 12).map(r =>
+      '<div style="border-bottom:1px solid var(--line-soft);padding:10px 0"><b>' + esc(r.type) + '</b> · ' + esc(window.BSA.fmtDate(r.date)) + (r.note ? '<p class="muted" style="margin-top:3px">' + esc(r.note) + '</p>' : '') + '</div>').join('')
+      : '<p class="muted">No attendance or training records yet. Records appear here once BSA coaches/managers log your sessions.</p>';
+  }
+
+  async function showDash() {
+    $('#gateCard').style.display = 'none';
+    $('#dash').style.display = 'block';
+    const role = await Store.getMyRole();
+    $('#dashWho').innerHTML = 'Signed in as <b>' + esc(user.email) + '</b> · Role: <b>' + esc(role) + '</b>';
+    if (['Super Admin', 'Management', 'Team Manager', 'Coach'].includes(role)) $('#adminLink').classList.remove('hidden');
+    renderApp(); renderPartner(); renderSponsor(); renderIdCard(); renderAnnouncements(); renderAttendance();
+  }
+
+  if (window.BSA.FIREBASE_READY) {
+    $('#dashGoogleBtn').addEventListener('click', async () => {
+      try { user = await Store.signInGoogle(); showDash(); }
+      catch (e) { $('#gateMsg').textContent = 'Sign-in was cancelled or failed.'; }
+    });
+    Store.onAuth(u => { if (u) { user = u; showDash(); } });
+  } else {
+    $('#gateFirebase').style.display = 'none';
+    $('#gateDemo').style.display = 'block';
+    $('#demoBtn').addEventListener('click', () => {
+      const email = $('#demoEmail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#gateMsg').textContent = 'Enter a valid Gmail.'; return; }
+      user = { uid: 'demo-' + email.toLowerCase(), email: email, name: '' }; Store.setDemoUser(user);
+      showDash();
+    });
+  }
+  $('#dashSignOut').addEventListener('click', async () => { await Store.signOut(); location.reload(); });
+});
+</script>
+</body>
+</html>

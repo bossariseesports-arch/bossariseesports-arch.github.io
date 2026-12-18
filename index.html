@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BOSS ARISE ESP — Free Fire Team | FFIC OPEN QLY #217</title>
+<title>BOSS ARISE — Esports & Organization | BUILD. COMPETE. DOMINATE.</title>
 <meta name="description" content="BOSS ARISE ESP (BSA Esports) — Indian Free Fire competitive team. FFIC OPEN QLY #217. Meet Cheeta, Falcon, Rafter and Secure. Join the team, watch highlights, play for India.">
 <meta name="keywords" content="BOSS ARISE ESP, BSA Esports, Free Fire, FFIC, Free Fire India, esports team, BSA Cheeta, BSA Falcon, BSA Rafter, BSA Secure">
-<meta property="og:title" content="BOSS ARISE ESP — Free Fire Team">
+<meta property="og:title" content="BOSS ARISE — Esports & Organization">
 <meta property="og:description" content="Indian Free Fire competitive team · FFIC OPEN QLY #217 · Play for India 🇮🇳">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bossariseesports-arch.github.io/">
@@ -27,14 +27,18 @@
 <header>
   <div class="wrap">
     <nav>
-      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE ESP logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
       <button class="burger" id="burger" aria-label="Menu">☰</button>
       <div class="nav-links" id="navLinks">
         <a href="index.html">Home</a>
-        <a href="players.html">Players</a>
-        <a href="index.html#tournaments">Tournaments</a>
-        <a href="index.html#highlights">Highlights</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
         <a href="contact.html">Contact</a>
+        <a href="dashboard.html">Dashboard</a>
         <a class="nav-cta" href="join.html">JOIN BSA</a>
       </div>
     </nav>
@@ -47,13 +51,15 @@
   <div class="wrap">
     <img class="hero-logo" data-logo alt="BOSS ARISE ESP lion logo">
     <div class="badge">🏆 FFIC OPEN QLY #217</div>
-    <div class="hero-eyebrow">Boss Arise ESP</div>
+    <div class="hero-eyebrow">Boss Arise — Esports &amp; Organization</div>
     <h1>Born to<br><span class="hero-red">Dominate</span></h1>
-    <p>BSA Esports is a Free Fire squad built on aggression, trust and clean teamwork. Think you can keep up? Come play.</p>
+    <p>BOSS ARISE is a Free Fire competitive team and a professional esports organization — built on aggression, trust and clean teamwork. Think you can keep up? Come play.</p>
+    <div class="tagline-line">BUILD. COMPETE. DOMINATE.</div>
     <div class="type-line" id="typeLine">PLAY FOR INDIA 🇮🇳</div>
     <div class="btns">
       <a class="btn btn-sky" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Join team</a>
       <a class="btn btn-outline" href="#register">Register as player</a>
+      <a class="btn btn-ghost" href="organization.html">Partner Your Team</a>
     </div>
     <div class="scroll-hint">▼ scroll for the squad ▼</div>
   </div>
@@ -62,6 +68,15 @@
 <div class="ticker"><div class="ticker-track" id="ticker">
   <span>🏆 <b>FFIC OPEN QLY #217</b></span><span>🇮🇳 PLAY FOR INDIA</span><span>💀 CHEETA FOR A REASON</span><span>🦅 FALCON ON FIRE</span><span>👑 OWNER: CHEETA</span><span>🔥 BOOYAH EVERY DAY</span><span>🎮 @BSA_ESPORTS_</span>
 </div></div>
+
+
+<section id="announcements" style="padding-bottom:20px">
+  <div class="wrap">
+    <h2 class="reveal">Latest <span class="grad">announcements</span></h2>
+    <div class="grid" id="homeAnnounce"><p style="color:var(--muted)"><span class="spinner"></span>Loading…</p></div>
+    <div class="center mt"><a class="btn btn-ghost" href="news.html">All News →</a></div>
+  </div>
+</section>
 
 <section id="about">
   <div class="wrap">
@@ -96,7 +111,7 @@
     <p class="sub reveal">From daily lobbies to official qualifiers — this is only the beginning.</p>
     <div class="grid">
       <div class="card tilt reveal"><div class="tag">Completed · Official</div><h3>FFIC Open Qualifiers — #217</h3><p>BOSS ARISE ESP competed in the Free Fire India Championship open qualifiers and finished <b>#217</b>. Our first official credential — and the standard we now grind to beat.</p></div>
-      <div class="card tilt reveal"><div class="tag">Upcoming</div><h3>Next Tournament — To Be Announced</h3><p>We're preparing for the next official season. Dates and brackets will be announced here and on Instagram as soon as they're confirmed. No rumours, only real announcements.</p><p class="mt"><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">Follow @bsa_esports_ for announcements →</a></p></div>
+      <div id="homeTournaments" style="display:contents"></div>
       <div class="card tilt reveal"><div class="tag">Every Week</div><h3>Custom Lobbies &amp; Scrims</h3><p>Team practice runs through custom lobbies and scrims — the same rooms where trial players get their shot. Think you belong here? Applications are open on the JOIN BSA page.</p><p class="mt"><a href="join.html" style="color:var(--blue);font-weight:700">Apply for trials →</a></p></div>
     </div>
   </div>
@@ -126,6 +141,26 @@
   </div>
 </section>
 
+
+<section id="achievements" class="section-alt">
+  <div class="wrap">
+    <h2 class="reveal">Recent <span class="grad">achievements</span></h2>
+    <div class="grid">
+      <div class="card tilt reveal"><div class="tag">Official Credential</div><h3>FFIC Open Qualifiers #217</h3><p>Our first official tournament credential in the Free Fire India Championship open qualifiers.</p></div>
+      <div class="card tilt reveal"><div class="tag">Community</div><h3>1,867-view highlight reel</h3><p>"Thanks for 1k views" crossed 1,867 views with 120 likes — our best-performing reel so far.</p></div>
+      <div class="card tilt reveal"><div class="tag">Organization</div><h3>Partner program launched</h3><p>BOSS ARISE ORGANIZATION now accepts partner teams — with Partner Team IDs, managers and verified scrims.</p><p class="mt"><a href="organization.html" style="color:var(--red);font-weight:700">Partner your team →</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="orgpartners">
+  <div class="wrap">
+    <h2 class="reveal">Organization <span class="grad">partner teams</span></h2>
+    <p class="sub reveal">Approved teams inside BOSS ARISE ORGANIZATION.</p>
+    <div class="grid" id="homePartners"><p style="color:var(--muted)"><span class="spinner"></span>Loading…</p></div>
+  </div>
+</section>
+
 <section id="register">
   <div class="wrap">
     <h2 class="reveal">Player <span class="grad">registration</span></h2>
@@ -138,14 +173,15 @@
   </div>
 </section>
 
-<section id="partners">
+<section id="partners" class="section-alt">
   <div class="wrap">
     <h2 class="reveal">Sponsors &amp; <span class="grad">partners</span></h2>
-    <p class="sub reveal">We're building something real — an official FFIC credential, a growing community, and content that travels. Partner with BSA and grow with the team.</p>
-    <div class="join-banner reveal">
-      <h2>Partner with <span class="grad">BOSS ARISE ESP</span></h2>
+    <p class="sub reveal">We're building something real — an official FFIC credential, a growing community, and content that travels.</p>
+    <div class="grid" id="homeSponsors"><p style="color:var(--muted)"><span class="spinner"></span>Loading…</p></div>
+    <div class="join-banner reveal mt">
+      <h2>Partner with <span class="grad">BOSS ARISE</span></h2>
       <p>Sponsorships, collaborations and community partnerships are open. Reach an engaged Free Fire audience aged 18–24 across India — and be part of the rise from #217 upward.</p>
-      <a class="btn btn-purple" href="contact.html">Become a Partner</a>
+      <div class="btns"><a class="btn btn-sky" href="sponsors.html">Become a Sponsor</a><a class="btn btn-ghost" href="organization.html">Partner Your Team</a></div>
     </div>
   </div>
 </section>
@@ -154,14 +190,15 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE ESP logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
-        <p>Indian Free Fire competitive team. FFIC OPEN QLY #217. Grind. Fight. Arise. Play for India 🇮🇳</p>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
       </div>
-      <div><h4>EXPLORE</h4><a href="index.html">Home</a><a href="players.html">Players</a><a href="join.html">Join BSA</a><a href="contact.html">Contact</a></div>
-      <div><h4>TEAM</h4><a href="players.html#cheeta">Cheeta — Owner</a><a href="players.html#falcon">Falcon — Sniper</a><a href="players.html#rafter">Rafter — Rusher</a><a href="players.html#bsa-secure">Secure — Leader</a><a href="index.html#tournaments">Tournaments</a></div>
-      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://www.instagram.com/bsa_cheeta/" target="_blank" rel="noopener">Instagram @bsa_cheeta</a><a href="contact.html">WhatsApp Community</a></div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
     </div>
-    <div class="footer-bottom">BOSS ARISE ESP © 2026 · Play for India 🇮🇳 · FFIC OPEN QLY #217</div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE. · FFIC OPEN QLY #217</div>
   </div>
 </footer>
 
@@ -177,6 +214,31 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="rc-role">${esc(p.role)}</div>
       ${(p.stats || []).length ? `<div class="rc-stat"><b>${(+p.stats[0].num || 0).toLocaleString('en-IN')}</b> ${esc(p.stats[0].lbl)}</div>` : ''}
     </a>`).join('');
+  // Announcements preview (top 3)
+  let ann = [];
+  try { ann = await Store.listAnnouncements(3); } catch (e) { ann = []; }
+  if (!ann.length) ann = window.BSA.DEFAULT_ANNOUNCEMENTS;
+  $('#homeAnnounce').innerHTML = ann.map(a => `
+    <div class="card news-card reveal"><div class="tag">${esc(a.tag || 'Announcement')}</div><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><div class="news-date">${esc(window.BSA.fmtDate(a.createdAt))}</div></div>`).join('');
+  if (ann.length) $('#announceText').textContent = ann[0].title;
+  // Upcoming tournaments preview
+  let tours = [];
+  try { tours = (await Store.listTournaments()).filter(t => t.status === 'Upcoming' || t.status === 'Ongoing').slice(0, 2); } catch (e) { tours = []; }
+  $('#homeTournaments').innerHTML = tours.length ? tours.map(t => `
+    <div class="card tilt reveal"><div class="tag">${esc(t.status)}${t.date ? ' · ' + esc(t.date) : ''}</div><h3>${esc(t.name)}</h3><p>${esc(t.description || '')}</p><p class="mt"><a href="tournaments.html" style="color:var(--red);font-weight:700">Tournament details →</a></p></div>`).join('') : `
+    <div class="card tilt reveal"><div class="tag">Upcoming</div><h3>Next Tournament — To Be Announced</h3><p>We're preparing for the next official season. Dates and brackets will be announced here and on Instagram as soon as they're confirmed. No rumours, only real announcements.</p><p class="mt"><a href="tournaments.html" style="color:var(--red);font-weight:700">Tournaments &amp; scrims →</a></p></div>`;
+  // Partner teams preview
+  let partners = [];
+  try { partners = await Store.listPartnerTeams(); } catch (e) { partners = []; }
+  $('#homePartners').innerHTML = partners.length ? partners.slice(0, 3).map(t => `
+    <div class="card partner-card reveal">${t.logoUrl ? `<img class="partner-logo" src="${esc(t.logoUrl)}" alt="${esc(t.teamName)} logo" onerror="this.style.display='none'">` : ''}<div class="tag">Official Partner · ${esc(t.partnerTeamId)}</div><h3>${esc(t.teamName)}</h3><p>${esc(t.gameTitle || 'Garena Free Fire')}</p></div>`).join('') : `
+    <div class="empty-box reveal"><h3>Partner directory opens soon</h3><p>Be the first team in the BOSS ARISE partner directory.</p><p class="mt"><a class="btn btn-purple btn-sm" href="organization.html#apply">Apply as Partner Team</a></p></div>`;
+  // Sponsors preview
+  let sponsors = [];
+  try { sponsors = (await Store.listSponsors()).filter(x => x.active !== false); } catch (e) { sponsors = []; }
+  $('#homeSponsors').innerHTML = sponsors.length ? sponsors.slice(0, 3).map(x => `
+    <div class="card reveal" style="text-align:center">${x.logoUrl ? `<img class="sponsor-logo" src="${esc(x.logoUrl)}" alt="${esc(x.brandName)} logo" onerror="this.style.display='none'">` : ''}<div class="tag">${esc(x.packageInterest || 'Partner')}</div><h3>${esc(x.brandName)}</h3></div>`).join('') : `
+    <div class="empty-box reveal"><h3>Sponsor showcase opens soon</h3><p>Your brand could be the first name here.</p></div>`;
   window.BSA.initReveals();
   // Recruitment status
   const open = await Store.getRecruitmentOpen();

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard — BOSS ARISE ESP</title>
-<meta name="description" content="BOSS ARISE ESP recruitment admin dashboard. Authorized administrators only.">
+<title>Admin Dashboard — BOSS ARISE</title>
+<meta name="description" content="BOSS ARISE Super Admin dashboard. Authorized administrators and staff only.">
 <meta name="robots" content="noindex, nofollow">
-<meta property="og:title" content="Admin Dashboard — BOSS ARISE ESP">
-<meta property="og:description" content="BSA recruitment management. Authorized administrators only.">
+<meta property="og:title" content="Admin Dashboard — BOSS ARISE">
+<meta property="og:description" content="BSA organization management. Authorized administrators only.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -25,14 +25,19 @@
 <header>
   <div class="wrap">
     <nav>
-      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE ESP logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
       <button class="burger" id="burger" aria-label="Menu">☰</button>
       <div class="nav-links" id="navLinks">
         <a href="index.html">Home</a>
-        <a href="players.html">Players</a>
-        <a href="join.html">Join BSA</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
         <a href="contact.html">Contact</a>
-        <a href="admin.html" class="active">Admin</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
       </div>
     </nav>
   </div>
@@ -40,8 +45,8 @@
 
 <div class="page-head">
   <div class="wrap">
-    <h1>Admin <span class="grad">Dashboard</span></h1>
-    <p>Recruitment management for BOSS ARISE ESP. Applicant contact details are visible to authorized administrators only.</p>
+    <h1>Super Admin <span class="grad">Dashboard</span></h1>
+    <p>Organization management for BOSS ARISE ESPORTS &amp; ORGANIZATION. Applicant contact details are visible to authorized staff only. Every action is written to the audit log.</p>
   </div>
 </div>
 
@@ -50,10 +55,10 @@
 
     <!-- Gate -->
     <div class="form-card" id="gateCard" style="max-width:520px;text-align:center">
-      <img data-logo alt="BOSS ARISE ESP logo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin-bottom:14px">
+      <img data-logo alt="BOSS ARISE logo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin-bottom:14px">
       <h2 style="font-size:1.35rem">Administrator sign-in</h2>
       <div id="gateFirebase" style="display:none">
-        <p style="color:var(--muted);margin:12px 0 20px">Sign in with an authorized admin Google account to continue.</p>
+        <p style="color:var(--muted);margin:12px 0 20px">Sign in with an authorized admin or staff Google account to continue.</p>
         <button class="btn-google" id="adminGoogleBtn" type="button"><span style="font-weight:900;color:#4285F4">G</span> Sign in with Google</button>
         <p id="gateMsg" style="color:var(--red);margin-top:14px;font-size:.9rem"></p>
       </div>
@@ -73,50 +78,200 @@
       </div>
 
       <div class="admin-stats">
-        <div class="card"><div class="stat" id="stTotal">0</div><p>Total Applications</p></div>
-        <div class="card"><div class="stat" style="color:var(--gold)" id="stPending">0</div><p>Pending</p></div>
-        <div class="card"><div class="stat" style="color:var(--green)" id="stAccepted">0</div><p>Accepted Players</p></div>
-        <div class="card"><div class="stat" style="color:var(--red)" id="stRejected">0</div><p>Rejected</p></div>
+        <div class="card"><div class="stat" id="stTotal">0</div><p>Player Applications</p></div>
+        <div class="card"><div class="stat" style="color:var(--gold)" id="stPending">0</div><p>Pending Review</p></div>
+        <div class="card"><div class="stat" style="color:var(--green)" id="stAccepted">0</div><p>Approved Players</p></div>
+        <div class="card"><div class="stat" id="stPartners">0</div><p>Partner Applications</p></div>
+        <div class="card"><div class="stat" id="stSponsors">0</div><p>Sponsor Inquiries</p></div>
       </div>
 
-      <div class="card mb">
-        <div class="toggle-row">
-          <div><h3 style="margin:0">Recruitment status</h3><p id="recruitStateTxt" style="color:var(--muted);font-size:.92rem">Loading…</p></div>
-          <label class="switch"><input type="checkbox" id="recruitToggle"><span class="track"></span></label>
+      <div class="admin-tabs" id="adminTabs">
+        <button class="admin-tab active" data-tab="apps" type="button">Player Applications</button>
+        <button class="admin-tab" data-tab="partners" type="button">Partner Teams</button>
+        <button class="admin-tab" data-tab="sponsors" type="button">Sponsors</button>
+        <button class="admin-tab" data-tab="announce" data-role="mgmt" type="button">Announcements</button>
+        <button class="admin-tab" data-tab="tours" data-role="mgmt" type="button">Tournaments</button>
+        <button class="admin-tab" data-tab="roster" data-role="super" type="button">Roster</button>
+        <button class="admin-tab" data-tab="roles" data-role="super" type="button">Roles</button>
+        <button class="admin-tab" data-tab="attendance" type="button">Attendance</button>
+        <button class="admin-tab" data-tab="messages" data-role="super" type="button">Messages</button>
+        <button class="admin-tab" data-tab="audit" data-role="super" type="button">Audit Log</button>
+        <button class="admin-tab" data-tab="settings" data-role="super" type="button">Settings</button>
+      </div>
+
+      <!-- Player applications -->
+      <div class="admin-section active" id="tab-apps">
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search by name, UID or IGN…">
+          <select id="roleFilter"><option value="">All roles</option><option>Primary</option><option>Secondary</option><option>Sniper</option><option>Rusher</option><option>Assaulter</option><option>Support</option><option>IGL</option></select>
+          <select id="statusFilter"><option value="">All statuses</option><option>Pending</option><option>Under Review</option><option>Shortlisted</option><option>Trial Scheduled</option><option>Approved</option><option>Rejected</option></select>
+          <button class="btn btn-purple btn-sm" id="csvBtn" type="button">⬇ Export CSV</button>
+          <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Applicant</th><th>IGN / UID</th><th>Role</th><th>City</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+            <tbody id="appsBody"></tbody>
+          </table>
+          <div class="empty-state" id="appsEmpty" style="display:none">No applications match. New applications from the JOIN BSA page will appear here.</div>
         </div>
       </div>
 
-      <h2 style="font-size:1.4rem">Applications</h2>
-      <div class="toolbar">
-        <input id="searchInput" type="search" placeholder="Search by name, UID or IGN…">
-        <select id="roleFilter"><option value="">All roles</option><option>Primary</option><option>Secondary</option><option>Sniper</option><option>Rusher</option><option>Nader</option><option>IGL</option><option>All Rounder</option></select>
-        <select id="statusFilter"><option value="">All statuses</option><option>Pending</option><option>Accepted</option><option>Rejected</option></select>
-        <button class="btn btn-purple btn-sm" id="csvBtn" type="button">⬇ Export CSV</button>
-        <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button">↻ Refresh</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Applicant</th><th>IGN / UID</th><th>Role</th><th>City</th><th>Applied</th><th>Status</th><th></th></tr></thead>
-          <tbody id="appsBody"></tbody>
-        </table>
-        <div class="empty-state" id="appsEmpty" style="display:none">No applications match. New applications from the JOIN BSA page will appear here.</div>
+      <!-- Partner applications -->
+      <div class="admin-section" id="tab-partners">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Team</th><th>Leader</th><th>Size</th><th>Applied</th><th>Status</th><th>Partner ID</th><th></th></tr></thead>
+            <tbody id="partnersBody"></tbody>
+          </table>
+          <div class="empty-state" id="partnersEmpty" style="display:none">No partner team applications yet.</div>
+        </div>
+        <h3 class="mt">Approved partner teams</h3>
+        <div class="table-wrap mt">
+          <table><thead><tr><th>Partner ID</th><th>Team</th><th>Leader</th><th></th></tr></thead><tbody id="partnerTeamsBody"></tbody></table>
+          <div class="empty-state" id="partnerTeamsEmpty" style="display:none">No approved partner teams yet.</div>
+        </div>
       </div>
 
-      <h2 style="font-size:1.4rem;margin-top:44px">Team members</h2>
-      <p class="sub" style="margin-bottom:18px">Manage the public player profiles shown on the Players page. Personal contact details are never shown publicly.</p>
-      <div class="toolbar"><button class="btn btn-sky btn-sm" id="addPlayerBtn" type="button">+ Add Player</button></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>IGN</th><th>Name</th><th>Role</th><th></th></tr></thead>
-          <tbody id="playersBody"></tbody>
-        </table>
+      <!-- Sponsor applications -->
+      <div class="admin-section" id="tab-sponsors">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Brand</th><th>Contact</th><th>Package</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+            <tbody id="sponsorsBody"></tbody>
+          </table>
+          <div class="empty-state" id="sponsorsEmpty" style="display:none">No sponsorship inquiries yet.</div>
+        </div>
+        <h3 class="mt">Active sponsors (public showcase)</h3>
+        <div class="table-wrap mt">
+          <table><thead><tr><th>Brand</th><th>Package</th><th></th></tr></thead><tbody id="activeSponsorsBody"></tbody></table>
+          <div class="empty-state" id="activeSponsorsEmpty" style="display:none">No active sponsors yet.</div>
+        </div>
       </div>
+
+      <!-- Announcements -->
+      <div class="admin-section" id="tab-announce">
+        <div class="form-card" style="max-width:760px;margin:0 0 24px">
+          <h3 id="annFormTitle">New announcement</h3>
+          <div class="form-grid mt">
+            <div class="field"><label for="annTitle">Title *</label><input id="annTitle" type="text" placeholder="Announcement title"></div>
+            <div class="field"><label for="annTag">Tag</label><input id="annTag" type="text" placeholder="e.g. Recruitment, Tournament, Milestone"></div>
+            <div class="field full"><label for="annBody">Body *</label><textarea id="annBody" rows="3" placeholder="Announcement text…"></textarea></div>
+          </div>
+          <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-sky btn-sm" id="annSave" type="button">Publish Announcement</button>
+            <button class="btn btn-ghost btn-sm hidden" id="annCancel" type="button">Cancel Edit</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Title</th><th>Tag</th><th>Date</th><th></th></tr></thead><tbody id="annListBody"></tbody></table>
+          <div class="empty-state" id="annEmpty" style="display:none">No announcements yet. Default announcements show on the site until you publish one.</div>
+        </div>
+      </div>
+
+      <!-- Tournaments -->
+      <div class="admin-section" id="tab-tours">
+        <div class="form-card" style="max-width:760px;margin:0 0 24px">
+          <h3 id="tourFormTitle">New tournament</h3>
+          <div class="form-grid mt">
+            <div class="field"><label for="tourName">Name *</label><input id="tourName" type="text" placeholder="Tournament name"></div>
+            <div class="field"><label for="tourDate">Date</label><input id="tourDate" type="text" placeholder="e.g. 12 Jan 2027"></div>
+            <div class="field"><label for="tourStatus">Status</label><select id="tourStatus"><option>Upcoming</option><option>Ongoing</option><option>Completed</option></select></div>
+            <div class="field"><label for="tourMvp">MVP</label><input id="tourMvp" type="text" placeholder="MVP IGN (verified results only)"></div>
+            <div class="field full"><label for="tourDesc">Description</label><textarea id="tourDesc" rows="2" placeholder="Format, prize, registration details…"></textarea></div>
+            <div class="field full"><label for="tourResults">Results (verified)</label><textarea id="tourResults" rows="2" placeholder="Points table / winners — publish only after manual verification"></textarea></div>
+          </div>
+          <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-sky btn-sm" id="tourSave" type="button">Save Tournament</button>
+            <button class="btn btn-ghost btn-sm hidden" id="tourCancel" type="button">Cancel Edit</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Date</th><th>Status</th><th>MVP</th><th></th></tr></thead><tbody id="toursBody"></tbody></table>
+          <div class="empty-state" id="toursEmpty" style="display:none">No tournaments yet.</div>
+        </div>
+      </div>
+
+      <!-- Roster -->
+      <div class="admin-section" id="tab-roster">
+        <p class="sub" style="margin-bottom:18px">Manage the public player profiles shown on the Teams page. Personal contact details are never shown publicly.</p>
+        <div class="toolbar"><button class="btn btn-sky btn-sm" id="addPlayerBtn" type="button">+ Add Player</button></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>IGN</th><th>Name</th><th>Role</th><th></th></tr></thead><tbody id="playersBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Roles -->
+      <div class="admin-section" id="tab-roles">
+        <p class="sub" style="margin-bottom:18px">Assign staff roles by Google email. Users can never choose their own privileged role. Super Admins (admin allowlist) always have full control.</p>
+        <div class="form-card" style="max-width:760px;margin:0 0 24px">
+          <div class="form-grid">
+            <div class="field"><label for="roleEmail">Staff Gmail *</label><input id="roleEmail" type="email" placeholder="staff@gmail.com"></div>
+            <div class="field"><label for="roleSelect">Role *</label><select id="roleSelect"><option>Management</option><option>Team Manager</option><option>Coach</option><option>Super Admin</option></select></div>
+          </div>
+          <div class="mt"><button class="btn btn-sky btn-sm" id="roleSave" type="button">Assign Role</button></div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Email</th><th>Role</th><th></th></tr></thead><tbody id="rolesBody"></tbody></table>
+          <div class="empty-state" id="rolesEmpty" style="display:none">No staff roles assigned yet.</div>
+        </div>
+      </div>
+
+      <!-- Attendance -->
+      <div class="admin-section" id="tab-attendance">
+        <div class="form-card" style="max-width:760px;margin:0 0 24px">
+          <h3>Log attendance / training</h3>
+          <div class="form-grid mt">
+            <div class="field"><label for="attEmail">Player Gmail *</label><input id="attEmail" type="email" placeholder="player@gmail.com"></div>
+            <div class="field"><label for="attDate">Date *</label><input id="attDate" type="date"></div>
+            <div class="field"><label for="attType">Type</label><select id="attType"><option>Attendance</option><option>Training</option></select></div>
+            <div class="field"><label for="attNote">Note</label><input id="attNote" type="text" placeholder="e.g. Scrim block 2h, clutch drills"></div>
+          </div>
+          <div class="mt"><button class="btn btn-sky btn-sm" id="attSave" type="button">Add Record</button></div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Player</th><th>Date</th><th>Type</th><th>Note</th><th></th></tr></thead><tbody id="attBody"></tbody></table>
+          <div class="empty-state" id="attEmpty" style="display:none">No attendance records yet.</div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="admin-section" id="tab-messages">
+        <div class="table-wrap">
+          <table><thead><tr><th>From</th><th>Topic</th><th>Message</th><th>Date</th><th></th></tr></thead><tbody id="msgBody"></tbody></table>
+          <div class="empty-state" id="msgEmpty" style="display:none">No contact messages yet.</div>
+        </div>
+      </div>
+
+      <!-- Audit -->
+      <div class="admin-section" id="tab-audit">
+        <div class="table-wrap">
+          <table><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead><tbody id="auditBody"></tbody></table>
+          <div class="empty-state" id="auditEmpty" style="display:none">No audit entries yet.</div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="admin-section" id="tab-settings">
+        <div class="card mb">
+          <div class="toggle-row">
+            <div><h3 style="margin:0">Recruitment status</h3><p id="recruitStateTxt" style="color:var(--muted);font-size:.92rem">Loading…</p></div>
+            <label class="switch"><input type="checkbox" id="recruitToggle"><span class="track"></span></label>
+          </div>
+        </div>
+        <div class="form-card" style="max-width:760px;margin:0">
+          <h3>Scrim schedule text</h3>
+          <p style="color:var(--muted);font-size:.92rem;margin:8px 0 14px">Shown on the Tournaments page. Leave blank for the default Instagram note.</p>
+          <div class="field"><label for="scrimsInput">Scrim schedule</label><textarea id="scrimsInput" rows="3" placeholder="e.g. Scrims Mon/Wed/Fri 7 PM IST — lobby details on Instagram"></textarea></div>
+          <div class="mt"><button class="btn btn-sky btn-sm" id="scrimsSave" type="button">Save Scrim Schedule</button></div>
+        </div>
+      </div>
+
     </div>
-
   </div>
 </section>
 
-<!-- Application detail modal -->
+<!-- Player application modal -->
 <div class="modal-bg" id="appModal">
   <div class="modal">
     <button class="modal-close" data-close>✕ Close</button>
@@ -124,13 +279,52 @@
     <p id="mStatusLine"></p>
     <div class="detail-grid" id="mDetails"></div>
     <div class="field"><label for="mWhy">Why they want to join BSA</label><textarea id="mWhy" rows="3" readonly></textarea></div>
-    <div class="field mt"><label for="mNotes">Private admin notes <span class="opt">(only admins see this)</span></label><textarea id="mNotes" rows="3" placeholder="Trial notes, observations, follow-ups…"></textarea></div>
+    <div class="form-grid mt">
+      <div class="field"><label for="mStatus">Status</label><select id="mStatus"><option>Pending</option><option>Under Review</option><option>Shortlisted</option><option>Trial Scheduled</option><option>Approved</option><option>Rejected</option></select></div>
+      <div class="field"><label for="mTrial">Trial date</label><input id="mTrial" type="date"></div>
+    </div>
+    <div class="field mt"><label for="mNotes">Private admin notes <span class="opt">(only staff see this)</span></label><textarea id="mNotes" rows="3" placeholder="Trial notes, observations, follow-ups…"></textarea></div>
     <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-green btn-sm" id="mAccept" type="button">✓ Accept</button>
-      <button class="btn btn-danger btn-sm" id="mReject" type="button">✕ Reject</button>
-      <button class="btn btn-ghost btn-sm" id="mPending" type="button">↩ Back to Pending</button>
-      <button class="btn btn-purple btn-sm" id="mSaveNotes" type="button">Save Notes</button>
+      <button class="btn btn-sky btn-sm" id="mSave" type="button">Save Status</button>
+      <button class="btn btn-green btn-sm" id="mApprove" type="button">✓ Approve &amp; Create BSA ID</button>
       <button class="btn btn-danger btn-sm" id="mDelete" type="button">🗑 Delete Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- Partner application modal -->
+<div class="modal-bg" id="partnerModal">
+  <div class="modal">
+    <button class="modal-close" data-close>✕ Close</button>
+    <h2 style="font-size:1.3rem" id="pmTitle">Partner application</h2>
+    <p id="pmStatusLine"></p>
+    <div class="detail-grid" id="pmDetails"></div>
+    <div class="field"><label>Roster (IGN + UID)</label><textarea id="pmRoster" rows="4" readonly></textarea></div>
+    <div class="field mt"><label>Why join BSA / achievements</label><textarea id="pmWhy" rows="3" readonly></textarea></div>
+    <div class="field mt"><label for="pmStatus">Status</label><select id="pmStatus"><option>Submitted</option><option>Under Review</option><option>Meeting Required</option><option>Approved</option><option>Rejected</option></select></div>
+    <div class="field mt"><label for="pmNotes">Private admin notes</label><textarea id="pmNotes" rows="2" placeholder="Meeting notes, follow-ups…"></textarea></div>
+    <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-sky btn-sm" id="pmSave" type="button">Save Status</button>
+      <button class="btn btn-green btn-sm" id="pmApprove" type="button">✓ Approve &amp; Create Partner ID</button>
+      <button class="btn btn-danger btn-sm" id="pmDelete" type="button">🗑 Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sponsor application modal -->
+<div class="modal-bg" id="sponsorModal">
+  <div class="modal">
+    <button class="modal-close" data-close>✕ Close</button>
+    <h2 style="font-size:1.3rem" id="smTitle">Sponsorship inquiry</h2>
+    <p id="smStatusLine"></p>
+    <div class="detail-grid" id="smDetails"></div>
+    <div class="field"><label>Message</label><textarea id="smMessage" rows="4" readonly></textarea></div>
+    <div class="field mt"><label for="smStatus">Status</label><select id="smStatus"><option>Submitted</option><option>Under Review</option><option>Approved</option><option>Rejected</option></select></div>
+    <div class="field mt"><label for="smNotes">Private admin notes</label><textarea id="smNotes" rows="2" placeholder="Deal notes, follow-ups…"></textarea></div>
+    <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-sky btn-sm" id="smSave" type="button">Save Status</button>
+      <button class="btn btn-green btn-sm" id="smApprove" type="button">✓ Approve &amp; Publish Sponsor</button>
+      <button class="btn btn-danger btn-sm" id="smDelete" type="button">🗑 Delete</button>
     </div>
   </div>
 </div>
@@ -160,20 +354,39 @@
 
 <footer>
   <div class="wrap">
-    <div class="footer-bottom">BOSS ARISE ESP © 2026 · Admin area — authorized administrators only · Play for India 🇮🇳</div>
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE. · FFIC OPEN QLY #217</div>
   </div>
 </footer>
-
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   const { Store, $, $$, esc, toast } = window.BSA;
-  let apps = [], players = [], currentApp = null, editingPlayerId = null;
+  let apps = [], players = [], partnerApps = [], partnerTeams = [], sponsorApps = [], sponsors = [], announcements = [], tournaments = [], roles = [], attendance = [], messages = [], audit = [];
+  let currentApp = null, currentPartner = null, currentSponsor = null, editingPlayerId = null, editingAnnId = null, editingTourId = null;
+  let myRole = 'Member', isSuper = false, isMgmt = false;
 
   /* ---------- gate ---------- */
-  function showDash(who) {
+  async function showDash(who) {
     $('#gateCard').style.display = 'none';
     $('#dash').style.display = 'block';
-    $('#adminWho').textContent = who;
+    myRole = window.BSA.FIREBASE_READY ? await Store.getMyRole() : 'Super Admin';
+    isSuper = myRole === 'Super Admin';
+    isMgmt = isSuper || myRole === 'Management';
+    $('#adminWho').innerHTML = esc(who) + ' · Role: <b>' + esc(myRole) + '</b>';
+    $$('#adminTabs [data-role]').forEach(t => {
+      const need = t.dataset.role;
+      if ((need === 'super' && !isSuper) || (need === 'mgmt' && !isMgmt)) t.style.display = 'none';
+    });
+    if (!isSuper) { $('#mDelete').style.display = 'none'; $('#pmApprove').style.display = 'none'; $('#pmDelete').style.display = 'none'; $('#smApprove').style.display = 'none'; $('#smDelete').style.display = 'none'; }
     loadAll();
   }
   if (window.BSA.FIREBASE_READY) {
@@ -181,11 +394,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#adminGoogleBtn').addEventListener('click', async () => {
       try {
         const u = await Store.signInGoogle();
-        if (Store.isAdminUser(u)) showDash('Signed in as admin: ' + u.email);
-        else { $('#gateMsg').textContent = 'This Google account (' + u.email + ') is not on the admin allowlist.'; await Store.signOut(); }
+        if (await Store.isStaffUser()) showDash('Signed in as ' + u.email);
+        else { $('#gateMsg').textContent = 'This Google account (' + u.email + ') has no admin/staff role.'; await Store.signOut(); }
       } catch (e) { $('#gateMsg').textContent = 'Sign-in was cancelled or failed.'; }
     });
-    Store.onAuth(u => { if (u && Store.isAdminUser(u)) showDash('Signed in as admin: ' + u.email); });
+    Store.onAuth(async u => { if (u && await Store.isStaffUser()) showDash('Signed in as ' + u.email); });
   } else {
     $('#gateDemo').style.display = 'block';
     if (Store.demoAdminUnlocked()) showDash('Demo mode — unlocked on this device');
@@ -197,31 +410,53 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   $('#lockBtn').addEventListener('click', async () => { Store.demoAdminLock(); await Store.signOut(); location.reload(); });
 
+  /* ---------- tabs ---------- */
+  $$('#adminTabs .admin-tab').forEach(t => t.addEventListener('click', () => {
+    $$('#adminTabs .admin-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    $$('.admin-section').forEach(s => s.classList.remove('active'));
+    $('#tab-' + t.dataset.tab).classList.add('active');
+    if (t.dataset.tab === 'audit') loadAudit();
+  }));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modal-bg').classList.remove('open')));
+  $$('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
   /* ---------- data ---------- */
   async function loadAll() {
-    apps = await Store.listApplications();
-    players = await Store.listPlayers();
-    renderStats(); renderApps(); renderPlayers();
-    const open = await Store.getRecruitmentOpen();
-    $('#recruitToggle').checked = open;
-    $('#recruitStateTxt').textContent = open ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
+    const safe = async (fn, dflt) => { try { return await fn(); } catch (e) { return dflt; } };
+    apps = await safe(() => Store.listApplications(), []);
+    players = await safe(() => Store.listPlayers(), []);
+    partnerApps = await safe(() => Store.listPartnerApplications(), []);
+    partnerTeams = await safe(() => Store.listPartnerTeams(), []);
+    sponsorApps = await safe(() => Store.listSponsorApplications(), []);
+    sponsors = await safe(() => Store.listSponsors(), []);
+    announcements = await safe(() => Store.listAnnouncements(50), []);
+    tournaments = await safe(() => Store.listTournaments(), []);
+    roles = isSuper ? await safe(() => Store.listUserRoles(), []) : [];
+    attendance = await safe(() => Store.listRecentAttendance(30), []);
+    messages = isSuper ? await safe(() => Store.listMessages(), []) : [];
+    renderStats(); renderApps(); renderPartners(); renderSponsors(); renderAnnouncements(); renderTournaments(); renderPlayers(); renderRoles(); renderAttendance(); renderMessages();
+    const settings = await Store.getSettings();
+    $('#recruitToggle').checked = settings.open;
+    $('#recruitStateTxt').textContent = settings.open ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
+    $('#scrimsInput').value = settings.scrimsText || '';
   }
   function renderStats() {
     $('#stTotal').textContent = apps.length;
-    $('#stPending').textContent = apps.filter(a => a.status === 'Pending').length;
-    $('#stAccepted').textContent = apps.filter(a => a.status === 'Accepted').length;
-    $('#stRejected').textContent = apps.filter(a => a.status === 'Rejected').length;
+    $('#stPending').textContent = apps.filter(a => ['Pending', 'Under Review'].includes(a.status)).length;
+    $('#stAccepted').textContent = apps.filter(a => a.status === 'Approved' || a.status === 'Accepted').length;
+    $('#stPartners').textContent = partnerApps.length;
+    $('#stSponsors').textContent = sponsorApps.length;
   }
-  function statusPill(s) {
-    const cls = s === 'Accepted' ? 'status-accepted' : s === 'Rejected' ? 'status-rejected' : 'status-pending';
-    return '<span class="status-pill ' + cls + '">' + esc(String(s || 'Pending').toUpperCase()) + '</span>';
-  }
+  function pill(s) { return window.BSA.statusPill(s); }
+
+  /* ---------- player applications ---------- */
   function filteredApps() {
     const q = $('#searchInput').value.trim().toLowerCase();
     const role = $('#roleFilter').value, st = $('#statusFilter').value;
     return apps.filter(a => {
-      if (role && a.mainRole !== role && !(a.extraRoles || []).includes(role)) return false;
-      if (st && a.status !== st) return false;
+      if (role && a.mainRole !== role && a.secondaryRole !== role && !(a.extraRoles || []).includes(role)) return false;
+      if (st && a.status !== st && !(st === 'Approved' && a.status === 'Accepted')) return false;
       if (q && !((a.fullName || '').toLowerCase().includes(q) || (a.ign || '').toLowerCase().includes(q) || String(a.ffUid || '').includes(q))) return false;
       return true;
     });
@@ -229,12 +464,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderApps() {
     const list = filteredApps();
     $('#appsBody').innerHTML = list.map(a => '<tr>' +
-      '<td><b>' + esc(a.fullName) + '</b><br><span style="color:var(--muted2);font-size:.8rem">' + esc(a.id) + '</span></td>' +
+      '<td><b>' + esc(a.fullName) + '</b><br><span style="color:var(--muted2);font-size:.8rem">' + esc(a.id) + (a.bsaId ? ' · ' + esc(a.bsaId) : '') + '</span></td>' +
       '<td>' + esc(a.ign) + '<br><span style="color:var(--muted2);font-size:.8rem">UID ' + esc(a.ffUid) + '</span></td>' +
-      '<td>' + esc(a.mainRole) + '</td>' +
+      '<td>' + esc(a.mainRole) + (a.secondaryRole ? '<br><span style="color:var(--muted2);font-size:.8rem">' + esc(a.secondaryRole) + '</span>' : '') + '</td>' +
       '<td>' + esc(a.city) + ', ' + esc(a.state) + '</td>' +
-      '<td>' + esc(a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-IN') : '') + '</td>' +
-      '<td>' + statusPill(a.status) + '</td>' +
+      '<td>' + esc(window.BSA.fmtDate(a.createdAt)) + '</td>' +
+      '<td>' + pill(a.status) + (a.trialDate ? '<br><span style="color:var(--muted2);font-size:.8rem">Trial: ' + esc(window.BSA.fmtDate(a.trialDate)) + '</span>' : '') + '</td>' +
       '<td><button class="btn btn-ghost btn-sm" data-view="' + esc(a.id) + '">View</button></td></tr>').join('');
     $('#appsEmpty').style.display = list.length ? 'none' : 'block';
     $$('#appsBody [data-view]').forEach(b => b.addEventListener('click', () => openApp(b.dataset.view)));
@@ -242,59 +477,64 @@ document.addEventListener('DOMContentLoaded', async () => {
   ['searchInput', 'roleFilter', 'statusFilter'].forEach(id => $('#' + id).addEventListener('input', renderApps));
   $('#refreshBtn').addEventListener('click', loadAll);
 
-  /* ---------- application detail ---------- */
   function openApp(id) {
     currentApp = apps.find(a => a.id === id);
     if (!currentApp) return;
     const a = currentApp;
     $('#mTitle').textContent = a.fullName + ' — ' + a.ign;
-    $('#mStatusLine').innerHTML = statusPill(a.status) + ' <span style="color:var(--muted);font-size:.88rem">' + esc(a.id) + ' · applied ' + esc(a.createdAt ? new Date(a.createdAt).toLocaleString('en-IN') : '') + '</span>';
+    $('#mStatusLine').innerHTML = pill(a.status) + ' <span style="color:var(--muted);font-size:.88rem">' + esc(a.id) + ' · applied ' + esc(window.BSA.fmtDate(a.createdAt)) + (a.bsaId ? ' · BSA ID ' + esc(a.bsaId) : '') + '</span>';
     const rows = [
-      ['Mobile Number', a.mobile], ['Gmail', a.email], ['City', a.city], ['State', a.state],
+      ['Mobile Number', a.mobile], ['Gmail', a.email], ['Age', a.age != null ? a.age : '—'], ['City', a.city], ['State', a.state],
       ['Free Fire UID', a.ffUid], ['IGN', a.ign], ['Device', a.device],
-      ['Experience', (a.experienceYears != null ? a.experienceYears + ' years' : '')],
-      ['Previous Team', a.previousTeam || '—'], ['Main Role', a.mainRole],
+      ['Experience', (a.experienceYears != null ? a.experienceYears + ' years' : '—')],
+      ['Previous Organization', a.previousTeam || '—'], ['Main Role', a.mainRole], ['Secondary Role', a.secondaryRole || '—'],
       ['Additional Roles', (a.extraRoles || []).join(', ') || '—'],
-      ['YouTube', a.youtube || '—'], ['Gameplay Video', a.gameplayVideo || '—']
+      ['YouTube', a.youtube || '—'], ['Gameplay Video', a.gameplayVideo || '—'], ['Profile Photo', a.photoUrl || '—']
     ];
     $('#mDetails').innerHTML = rows.map(r => '<div><div class="d-lbl">' + esc(r[0]) + '</div><div class="d-val">' + esc(r[1]) + '</div></div>').join('');
     $('#mWhy').value = a.whyJoin || '';
+    $('#mStatus').value = a.status === 'Accepted' ? 'Approved' : (window.BSA.APP_STATUSES.includes(a.status) ? a.status : 'Pending');
+    $('#mTrial').value = a.trialDate ? String(a.trialDate).slice(0, 10) : '';
     $('#mNotes').value = a.adminNotes || '';
     $('#appModal').classList.add('open');
   }
-  async function setStatus(status) {
+  async function saveApp(extra) {
     if (!currentApp) return;
-    await Store.updateApplication(currentApp.id, { status: status, adminNotes: $('#mNotes').value });
-    currentApp.status = status; currentApp.adminNotes = $('#mNotes').value;
+    const patch = Object.assign({ status: $('#mStatus').value, trialDate: $('#mTrial').value || '', adminNotes: $('#mNotes').value }, extra || {});
+    await Store.updateApplication(currentApp.id, patch);
+    Object.assign(currentApp, patch);
     const i = apps.findIndex(a => a.id === currentApp.id); if (i >= 0) apps[i] = currentApp;
-    renderStats(); renderApps(); openApp(currentApp.id);
-    toast('Application ' + status.toLowerCase() + ' ✅');
+    renderStats(); renderApps();
   }
-  $('#mAccept').addEventListener('click', () => setStatus('Accepted'));
-  $('#mReject').addEventListener('click', () => setStatus('Rejected'));
-  $('#mPending').addEventListener('click', () => setStatus('Pending'));
-  $('#mSaveNotes').addEventListener('click', async () => {
+  $('#mSave').addEventListener('click', async () => {
+    await saveApp();
+    await Store.logAudit('application.status', currentApp.id + ' -> ' + currentApp.status);
+    openApp(currentApp.id);
+    toast('Application updated ✅');
+  });
+  $('#mApprove').addEventListener('click', async () => {
     if (!currentApp) return;
-    await Store.updateApplication(currentApp.id, { adminNotes: $('#mNotes').value });
-    currentApp.adminNotes = $('#mNotes').value;
-    toast('Admin notes saved ✅');
+    if (!isSuper) { toast('Only Super Admins can approve players and create BSA IDs.'); return; }
+    const bsaId = await Store.approvePlayerApplication(currentApp);
+    $('#mStatus').value = 'Approved';
+    await saveApp({ bsaId: bsaId });
+    await Store.logAudit('application.approve', currentApp.id + ' -> ' + bsaId);
+    openApp(currentApp.id);
+    toast('Player approved — BSA ID ' + bsaId + ' created ✅');
   });
   $('#mDelete').addEventListener('click', async () => {
     if (!currentApp) return;
     if (!confirm('Delete application ' + currentApp.id + ' (' + currentApp.fullName + ')? This cannot be undone.')) return;
     await Store.deleteApplication(currentApp.id);
+    await Store.logAudit('application.delete', currentApp.id);
     apps = apps.filter(a => a.id !== currentApp.id);
     currentApp = null;
     $('#appModal').classList.remove('open');
     renderStats(); renderApps();
     toast('Application deleted 🗑');
   });
-  $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modal-bg').classList.remove('open')));
-  $$('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
-
-  /* ---------- CSV export ---------- */
   $('#csvBtn').addEventListener('click', () => {
-    const cols = ['id', 'fullName', 'mobile', 'email', 'city', 'state', 'ffUid', 'ign', 'device', 'experienceYears', 'previousTeam', 'mainRole', 'extraRoles', 'youtube', 'gameplayVideo', 'whyJoin', 'status', 'adminNotes', 'createdAt'];
+    const cols = ['id', 'fullName', 'mobile', 'email', 'age', 'city', 'state', 'ffUid', 'ign', 'device', 'experienceYears', 'previousTeam', 'mainRole', 'secondaryRole', 'extraRoles', 'youtube', 'gameplayVideo', 'photoUrl', 'whyJoin', 'status', 'trialDate', 'bsaId', 'adminNotes', 'createdAt'];
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const csv = [cols.join(',')].concat(filteredApps().map(a => cols.map(c => q(c === 'extraRoles' ? (a.extraRoles || []).join('; ') : a[c])).join(','))).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -306,14 +546,207 @@ document.addEventListener('DOMContentLoaded', async () => {
     toast('CSV exported ⬇');
   });
 
-  /* ---------- recruitment toggle ---------- */
-  $('#recruitToggle').addEventListener('change', async e => {
-    await Store.setRecruitmentOpen(e.target.checked);
-    $('#recruitStateTxt').textContent = e.target.checked ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
-    toast(e.target.checked ? 'Recruitment opened ✅' : 'Recruitment closed 🔒');
+  /* ---------- partner applications ---------- */
+  function renderPartners() {
+    $('#partnersBody').innerHTML = partnerApps.map(a => '<tr><td><b>' + esc(a.teamName) + '</b><br><span style="color:var(--muted2);font-size:.8rem">' + esc(a.id) + '</span></td><td>' + esc(a.leaderName) + '</td><td>' + esc(a.teamSize) + '</td><td>' + esc(window.BSA.fmtDate(a.createdAt)) + '</td><td>' + pill(a.status) + '</td><td>' + esc(a.partnerTeamId || '—') + '</td><td><button class="btn btn-ghost btn-sm" data-pview="' + esc(a.id) + '">View</button></td></tr>').join('');
+    $('#partnersEmpty').style.display = partnerApps.length ? 'none' : 'block';
+    $$('#partnersBody [data-pview]').forEach(b => b.addEventListener('click', () => openPartner(b.dataset.pview)));
+    $('#partnerTeamsBody').innerHTML = partnerTeams.map(t => '<tr><td>' + esc(t.partnerTeamId) + '</td><td><b>' + esc(t.teamName) + '</b></td><td>' + esc(t.leaderName || '') + '</td><td>' + (isSuper ? '<button class="btn btn-danger btn-sm" data-ptdel="' + esc(t.partnerTeamId) + '">Remove</button>' : '') + '</td></tr>').join('');
+    $('#partnerTeamsEmpty').style.display = partnerTeams.length ? 'none' : 'block';
+    $$('#partnerTeamsBody [data-ptdel]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Remove partner team ' + b.dataset.ptdel + ' from the public directory?')) return;
+      await Store.deletePartnerTeam(b.dataset.ptdel);
+      await Store.logAudit('partnerTeam.delete', b.dataset.ptdel);
+      partnerTeams = partnerTeams.filter(t => t.partnerTeamId !== b.dataset.ptdel);
+      renderPartners(); toast('Partner team removed');
+    }));
+  }
+  function openPartner(id) {
+    currentPartner = partnerApps.find(a => a.id === id);
+    if (!currentPartner) return;
+    const a = currentPartner;
+    $('#pmTitle').textContent = a.teamName;
+    $('#pmStatusLine').innerHTML = pill(a.status) + ' <span style="color:var(--muted);font-size:.88rem">' + esc(a.id) + (a.partnerTeamId ? ' · ' + esc(a.partnerTeamId) : '') + '</span>';
+    const rows = [['Leader', a.leaderName], ['Leader Contact', a.leaderContact], ['Leader Gmail', a.email], ['Game', a.gameTitle], ['Team Size', a.teamSize], ['Socials', a.socials || '—'], ['Logo URL', a.logoUrl || '—'], ['Applied', window.BSA.fmtDate(a.createdAt)]];
+    $('#pmDetails').innerHTML = rows.map(r => '<div><div class="d-lbl">' + esc(r[0]) + '</div><div class="d-val">' + esc(r[1]) + '</div></div>').join('');
+    $('#pmRoster').value = a.rosterText || '';
+    $('#pmWhy').value = [a.whyJoin, a.achievements ? 'Achievements: ' + a.achievements : '', a.tournamentExperience ? 'Tournament experience: ' + a.tournamentExperience : '', a.extra ? 'Extra: ' + a.extra : ''].filter(Boolean).join('\n\n');
+    $('#pmStatus').value = window.BSA.PARTNER_STATUSES.includes(a.status) ? a.status : 'Submitted';
+    $('#pmNotes').value = a.adminNotes || '';
+    $('#partnerModal').classList.add('open');
+  }
+  $('#pmSave').addEventListener('click', async () => {
+    if (!currentPartner) return;
+    const patch = { status: $('#pmStatus').value, adminNotes: $('#pmNotes').value };
+    await Store.updatePartnerApplication(currentPartner.id, patch);
+    Object.assign(currentPartner, patch);
+    await Store.logAudit('partner.status', currentPartner.id + ' -> ' + patch.status);
+    renderPartners(); openPartner(currentPartner.id);
+    toast('Partner application updated ✅');
+  });
+  $('#pmApprove').addEventListener('click', async () => {
+    if (!currentPartner || !isSuper) return;
+    const a = currentPartner;
+    const partnerTeamId = a.partnerTeamId || window.BSA.newPartnerTeamId();
+    await Store.createPartnerTeam({ partnerTeamId: partnerTeamId, teamName: a.teamName, logoUrl: a.logoUrl || '', gameTitle: a.gameTitle || 'Garena Free Fire', leaderName: a.leaderName, rosterText: a.rosterText || '', status: 'Approved', managerEmail: '' });
+    const patch = { status: 'Approved', partnerTeamId: partnerTeamId, adminNotes: $('#pmNotes').value };
+    await Store.updatePartnerApplication(a.id, patch);
+    Object.assign(a, patch);
+    await Store.logAudit('partner.approve', a.id + ' -> ' + partnerTeamId);
+    partnerTeams = await Store.listPartnerTeams();
+    renderPartners(); openPartner(a.id);
+    toast('Partner approved — ' + partnerTeamId + ' ✅');
+  });
+  $('#pmDelete').addEventListener('click', async () => {
+    if (!currentPartner) return;
+    if (!confirm('Delete partner application ' + currentPartner.id + '?')) return;
+    await Store.deletePartnerApplication(currentPartner.id);
+    await Store.logAudit('partner.delete', currentPartner.id);
+    partnerApps = partnerApps.filter(a => a.id !== currentPartner.id);
+    currentPartner = null;
+    $('#partnerModal').classList.remove('open');
+    renderPartners(); renderStats();
+    toast('Partner application deleted 🗑');
   });
 
-  /* ---------- players ---------- */
+  /* ---------- sponsor applications ---------- */
+  function renderSponsors() {
+    $('#sponsorsBody').innerHTML = sponsorApps.map(a => '<tr><td><b>' + esc(a.brandName) + '</b><br><span style="color:var(--muted2);font-size:.8rem">' + esc(a.id) + '</span></td><td>' + esc(a.contactName) + '</td><td>' + esc(a.packageInterest) + '</td><td>' + esc(window.BSA.fmtDate(a.createdAt)) + '</td><td>' + pill(a.status) + '</td><td><button class="btn btn-ghost btn-sm" data-sview="' + esc(a.id) + '">View</button></td></tr>').join('');
+    $('#sponsorsEmpty').style.display = sponsorApps.length ? 'none' : 'block';
+    $$('#sponsorsBody [data-sview]').forEach(b => b.addEventListener('click', () => openSponsor(b.dataset.sview)));
+    $('#activeSponsorsBody').innerHTML = sponsors.map(s => '<tr><td><b>' + esc(s.brandName) + '</b></td><td>' + esc(s.packageInterest || '') + '</td><td>' + (isSuper ? '<button class="btn btn-danger btn-sm" data-sdel="' + esc(s.id) + '">Remove</button>' : '') + '</td></tr>').join('');
+    $('#activeSponsorsEmpty').style.display = sponsors.length ? 'none' : 'block';
+    $$('#activeSponsorsBody [data-sdel]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Remove this sponsor from the public showcase?')) return;
+      await Store.deleteSponsor(b.dataset.sdel);
+      await Store.logAudit('sponsor.delete', b.dataset.sdel);
+      sponsors = sponsors.filter(s => s.id !== b.dataset.sdel);
+      renderSponsors(); toast('Sponsor removed');
+    }));
+  }
+  function openSponsor(id) {
+    currentSponsor = sponsorApps.find(a => a.id === id);
+    if (!currentSponsor) return;
+    const a = currentSponsor;
+    $('#smTitle').textContent = a.brandName;
+    $('#smStatusLine').innerHTML = pill(a.status) + ' <span style="color:var(--muted);font-size:.88rem">' + esc(a.id) + '</span>';
+    const rows = [['Contact', a.contactName], ['Gmail', a.email], ['Package', a.packageInterest], ['Applied', window.BSA.fmtDate(a.createdAt)]];
+    $('#smDetails').innerHTML = rows.map(r => '<div><div class="d-lbl">' + esc(r[0]) + '</div><div class="d-val">' + esc(r[1]) + '</div></div>').join('');
+    $('#smMessage').value = a.message || '';
+    $('#smStatus').value = window.BSA.SPONSOR_STATUSES.includes(a.status) ? a.status : 'Submitted';
+    $('#smNotes').value = a.adminNotes || '';
+    $('#sponsorModal').classList.add('open');
+  }
+  $('#smSave').addEventListener('click', async () => {
+    if (!currentSponsor) return;
+    const patch = { status: $('#smStatus').value, adminNotes: $('#smNotes').value };
+    await Store.updateSponsorApplication(currentSponsor.id, patch);
+    Object.assign(currentSponsor, patch);
+    await Store.logAudit('sponsor.status', currentSponsor.id + ' -> ' + patch.status);
+    renderSponsors(); openSponsor(currentSponsor.id);
+    toast('Sponsor inquiry updated ✅');
+  });
+  $('#smApprove').addEventListener('click', async () => {
+    if (!currentSponsor || !isSuper) return;
+    const a = currentSponsor;
+    await Store.createSponsor({ brandName: a.brandName, logoUrl: '', packageInterest: a.packageInterest, active: true });
+    const patch = { status: 'Approved', adminNotes: $('#smNotes').value };
+    await Store.updateSponsorApplication(a.id, patch);
+    Object.assign(a, patch);
+    await Store.logAudit('sponsor.approve', a.id + ' (' + a.brandName + ')');
+    sponsors = await Store.listSponsors();
+    renderSponsors(); openSponsor(a.id);
+    toast('Sponsor approved and published ✅');
+  });
+  $('#smDelete').addEventListener('click', async () => {
+    if (!currentSponsor) return;
+    if (!confirm('Delete sponsor inquiry ' + currentSponsor.id + '?')) return;
+    await Store.deleteSponsorApplication(currentSponsor.id);
+    await Store.logAudit('sponsor.delete', currentSponsor.id);
+    sponsorApps = sponsorApps.filter(a => a.id !== currentSponsor.id);
+    currentSponsor = null;
+    $('#sponsorModal').classList.remove('open');
+    renderSponsors(); renderStats();
+    toast('Sponsor inquiry deleted 🗑');
+  });
+
+  /* ---------- announcements ---------- */
+  function renderAnnouncements() {
+    $('#annListBody').innerHTML = announcements.map(a => '<tr><td><b>' + esc(a.title) + '</b></td><td>' + esc(a.tag || '') + '</td><td>' + esc(window.BSA.fmtDate(a.createdAt)) + '</td><td><button class="btn btn-ghost btn-sm" data-annedit="' + esc(a.id) + '">Edit</button> <button class="btn btn-danger btn-sm" data-anndel="' + esc(a.id) + '">Delete</button></td></tr>').join('');
+    $('#annEmpty').style.display = announcements.length ? 'none' : 'block';
+    $$('#annListBody [data-annedit]').forEach(b => b.addEventListener('click', () => {
+      const a = announcements.find(x => x.id === b.dataset.annedit); if (!a) return;
+      editingAnnId = a.id;
+      $('#annTitle').value = a.title; $('#annTag').value = a.tag || ''; $('#annBody').value = a.body;
+      $('#annFormTitle').textContent = 'Edit announcement';
+      $('#annSave').textContent = 'Save Changes';
+      $('#annCancel').classList.remove('hidden');
+    }));
+    $$('#annListBody [data-anndel]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Delete this announcement?')) return;
+      await Store.deleteAnnouncement(b.dataset.anndel);
+      await Store.logAudit('announcement.delete', b.dataset.anndel);
+      announcements = announcements.filter(a => a.id !== b.dataset.anndel);
+      renderAnnouncements(); toast('Announcement deleted');
+    }));
+  }
+  function resetAnnForm() {
+    editingAnnId = null;
+    $('#annTitle').value = ''; $('#annTag').value = ''; $('#annBody').value = '';
+    $('#annFormTitle').textContent = 'New announcement';
+    $('#annSave').textContent = 'Publish Announcement';
+    $('#annCancel').classList.add('hidden');
+  }
+  $('#annCancel').addEventListener('click', resetAnnForm);
+  $('#annSave').addEventListener('click', async () => {
+    const title = $('#annTitle').value.trim(), body = $('#annBody').value.trim();
+    if (title.length < 2 || body.length < 2) { toast('Title and body are required.'); return; }
+    const saved = await Store.saveAnnouncement({ id: editingAnnId, title: title, body: body, tag: $('#annTag').value.trim() || 'Announcement' });
+    await Store.logAudit(editingAnnId ? 'announcement.update' : 'announcement.create', saved.id || title);
+    announcements = await Store.listAnnouncements(50);
+    resetAnnForm(); renderAnnouncements();
+    toast('Announcement saved ✅');
+  });
+
+  /* ---------- tournaments ---------- */
+  function renderTournaments() {
+    $('#toursBody').innerHTML = tournaments.map(t => '<tr><td><b>' + esc(t.name) + '</b></td><td>' + esc(t.date || '') + '</td><td>' + pill(t.status) + '</td><td>' + esc(t.mvp || '—') + '</td><td><button class="btn btn-ghost btn-sm" data-touredit="' + esc(t.id) + '">Edit</button> <button class="btn btn-danger btn-sm" data-tourdel="' + esc(t.id) + '">Delete</button></td></tr>').join('');
+    $('#toursEmpty').style.display = tournaments.length ? 'none' : 'block';
+    $$('#toursBody [data-touredit]').forEach(b => b.addEventListener('click', () => {
+      const t = tournaments.find(x => x.id === b.dataset.touredit); if (!t) return;
+      editingTourId = t.id;
+      $('#tourName').value = t.name; $('#tourDate').value = t.date || ''; $('#tourStatus').value = t.status || 'Upcoming';
+      $('#tourMvp').value = t.mvp || ''; $('#tourDesc').value = t.description || ''; $('#tourResults').value = t.resultsText || '';
+      $('#tourFormTitle').textContent = 'Edit tournament';
+      $('#tourCancel').classList.remove('hidden');
+    }));
+    $$('#toursBody [data-tourdel]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Delete this tournament?')) return;
+      await Store.deleteTournament(b.dataset.tourdel);
+      await Store.logAudit('tournament.delete', b.dataset.tourdel);
+      tournaments = tournaments.filter(t => t.id !== b.dataset.tourdel);
+      renderTournaments(); toast('Tournament deleted');
+    }));
+  }
+  function resetTourForm() {
+    editingTourId = null;
+    ['tourName', 'tourDate', 'tourMvp', 'tourDesc', 'tourResults'].forEach(id => $('#' + id).value = '');
+    $('#tourStatus').value = 'Upcoming';
+    $('#tourFormTitle').textContent = 'New tournament';
+    $('#tourCancel').classList.add('hidden');
+  }
+  $('#tourCancel').addEventListener('click', resetTourForm);
+  $('#tourSave').addEventListener('click', async () => {
+    const name = $('#tourName').value.trim();
+    if (name.length < 2) { toast('Tournament name is required.'); return; }
+    const saved = await Store.saveTournament({ id: editingTourId, name: name, date: $('#tourDate').value.trim(), status: $('#tourStatus').value, description: $('#tourDesc').value.trim(), resultsText: $('#tourResults').value.trim(), mvp: $('#tourMvp').value.trim() });
+    await Store.logAudit(editingTourId ? 'tournament.update' : 'tournament.create', saved.id || name);
+    tournaments = await Store.listTournaments();
+    resetTourForm(); renderTournaments();
+    toast('Tournament saved ✅');
+  });
+
+  /* ---------- roster ---------- */
   function renderPlayers() {
     $('#playersBody').innerHTML = players.map(p => '<tr><td><b>' + esc(p.ign) + '</b></td><td>' + esc(p.name || '') + '</td><td>' + esc(p.role) + '</td><td><button class="btn btn-ghost btn-sm" data-edit="' + esc(p.id) + '">Edit</button></td></tr>').join('');
     $$('#playersBody [data-edit]').forEach(b => b.addEventListener('click', () => openPlayer(b.dataset.edit)));
@@ -349,6 +782,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const i = players.findIndex(p => p.id === id);
     if (i >= 0) players[i] = updated; else players.push(updated);
     await Store.savePlayers(players);
+    await Store.logAudit('roster.save', id);
     renderPlayers();
     $('#playerModal').classList.remove('open');
     toast('Player saved ✅');
@@ -356,10 +790,86 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#pDelete').addEventListener('click', async () => {
     if (!editingPlayerId) return;
     await Store.deletePlayer(editingPlayerId);
+    await Store.logAudit('roster.delete', editingPlayerId);
     players = players.filter(p => p.id !== editingPlayerId);
     renderPlayers();
     $('#playerModal').classList.remove('open');
     toast('Player removed');
+  });
+
+  /* ---------- roles ---------- */
+  function renderRoles() {
+    $('#rolesBody').innerHTML = roles.map(r => '<tr><td>' + esc(r.emailLower || r.id) + '</td><td>' + esc(r.role) + '</td><td><button class="btn btn-danger btn-sm" data-roledel="' + esc(r.emailLower || r.id) + '">Remove</button></td></tr>').join('');
+    $('#rolesEmpty').style.display = roles.length ? 'none' : 'block';
+    $$('#rolesBody [data-roledel]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Remove staff role for ' + b.dataset.roledel + '?')) return;
+      await Store.deleteUserRole(b.dataset.roledel);
+      await Store.logAudit('role.delete', b.dataset.roledel);
+      roles = roles.filter(r => (r.emailLower || r.id) !== b.dataset.roledel);
+      renderRoles(); toast('Role removed');
+    }));
+  }
+  $('#roleSave').addEventListener('click', async () => {
+    const email = $('#roleEmail').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Enter a valid Gmail.'); return; }
+    await Store.setUserRole(email, $('#roleSelect').value);
+    await Store.logAudit('role.set', email + ' -> ' + $('#roleSelect').value);
+    roles = await Store.listUserRoles();
+    renderRoles();
+    toast('Role assigned ✅');
+  });
+
+  /* ---------- attendance ---------- */
+  function renderAttendance() {
+    $('#attBody').innerHTML = attendance.map(r => '<tr><td>' + esc(r.playerEmail) + '</td><td>' + esc(window.BSA.fmtDate(r.date)) + '</td><td>' + esc(r.type) + '</td><td>' + esc(r.note || '') + '</td><td><button class="btn btn-danger btn-sm" data-attdel="' + esc(r.id) + '">Delete</button></td></tr>').join('');
+    $('#attEmpty').style.display = attendance.length ? 'none' : 'block';
+    $$('#attBody [data-attdel]').forEach(b => b.addEventListener('click', async () => {
+      await Store.deleteAttendance(b.dataset.attdel);
+      await Store.logAudit('attendance.delete', b.dataset.attdel);
+      attendance = attendance.filter(r => r.id !== b.dataset.attdel);
+      renderAttendance(); toast('Record deleted');
+    }));
+  }
+  $('#attSave').addEventListener('click', async () => {
+    const email = $('#attEmail').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !$('#attDate').value) { toast('Player Gmail and date are required.'); return; }
+    const rec = await Store.addAttendance({ playerEmail: email, date: $('#attDate').value, type: $('#attType').value, note: $('#attNote').value.trim() });
+    await Store.logAudit('attendance.add', email + ' ' + rec.date);
+    attendance = await Store.listRecentAttendance(30);
+    renderAttendance();
+    toast('Record added ✅');
+  });
+
+  /* ---------- messages ---------- */
+  function renderMessages() {
+    $('#msgBody').innerHTML = messages.map(m => '<tr><td><b>' + esc(m.name) + '</b><br><span style="color:var(--muted2);font-size:.8rem">' + esc(m.email) + '</span></td><td>' + esc(m.topic || '') + '</td><td>' + esc(m.message) + '</td><td>' + esc(window.BSA.fmtDate(m.createdAt)) + '</td><td><button class="btn btn-danger btn-sm" data-msgdel="' + esc(m.id) + '">Delete</button></td></tr>').join('');
+    $('#msgEmpty').style.display = messages.length ? 'none' : 'block';
+    $$('#msgBody [data-msgdel]').forEach(b => b.addEventListener('click', async () => {
+      await Store.deleteMessage(b.dataset.msgdel);
+      await Store.logAudit('message.delete', b.dataset.msgdel);
+      messages = messages.filter(m => m.id !== b.dataset.msgdel);
+      renderMessages(); toast('Message deleted');
+    }));
+  }
+
+  /* ---------- audit ---------- */
+  async function loadAudit() {
+    try { audit = await Store.listAuditLogs(50); } catch (e) { audit = []; }
+    $('#auditBody').innerHTML = audit.map(a => '<tr><td>' + esc(window.BSA.fmtDate(a.createdAt)) + '</td><td>' + esc(a.actorEmail) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.target) + '</td></tr>').join('');
+    $('#auditEmpty').style.display = audit.length ? 'none' : 'block';
+  }
+
+  /* ---------- settings ---------- */
+  $('#recruitToggle').addEventListener('change', async e => {
+    await Store.setRecruitmentOpen(e.target.checked);
+    await Store.logAudit('settings.recruitment', e.target.checked ? 'OPEN' : 'CLOSED');
+    $('#recruitStateTxt').textContent = e.target.checked ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
+    toast(e.target.checked ? 'Recruitment opened ✅' : 'Recruitment closed 🔒');
+  });
+  $('#scrimsSave').addEventListener('click', async () => {
+    await Store.setSettings({ scrimsText: $('#scrimsInput').value.trim() });
+    await Store.logAudit('settings.scrims', 'updated');
+    toast('Scrim schedule saved ✅');
   });
 });
 </script>

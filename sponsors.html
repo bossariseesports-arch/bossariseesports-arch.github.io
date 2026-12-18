@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sponsors & Partnerships — BOSS ARISE</title>
+<meta name="description" content="Become a BOSS ARISE sponsor: title, jersey, content and community partnership packages for an engaged Free Fire audience.">
+<meta property="og:title" content="Sponsors & Partnerships — BOSS ARISE">
+<meta property="og:description" content="Become a BOSS ARISE sponsor: title, jersey, content and community partnership packages for an engaged Free Fire audience.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="assets/app.js" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
+        <a href="contact.html">Contact</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <h1>Sponsors &amp; <span class="grad">Partnerships</span></h1>
+    <p>Partner with an official FFIC-credentialed Free Fire organization and reach an engaged 18–24 gaming audience across India.</p>
+  </div>
+</div>
+
+<section style="padding-top:36px">
+  <div class="wrap">
+    <h2 class="reveal">Partnership <span class="grad">benefits</span></h2>
+    <div class="grid">
+      <div class="card tilt reveal"><div class="tag">Visibility</div><h3>Brand where gamers watch</h3><p>Logo placement across jerseys, streams, reels and tournament content — measured with real numbers, never inflated.</p></div>
+      <div class="card tilt reveal"><div class="tag">Community</div><h3>603+ and growing</h3><p>An organic Instagram community built on gameplay, with top reels crossing 1,867 views and 95% non-follower reach on breakout content.</p></div>
+      <div class="card tilt reveal"><div class="tag">Trust</div><h3>Verified organization</h3><p>Official FFIC #217 credential, role-based management and transparent reporting for every partner.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <h2 class="reveal">Partnership <span class="grad">packages</span></h2>
+    <p class="sub reveal">Final deliverables are confirmed in writing after your application is reviewed.</p>
+    <div class="grid">
+      <div class="card pkg-card reveal"><div class="tag">Title Partner</div><h3>Presenting Partner</h3><div class="pkg-price">Premium placement</div><ul><li>Team &amp; tournament naming presence</li><li>Primary jersey logo</li><li>Homepage &amp; social features</li><li>Monthly performance report</li></ul></div>
+      <div class="card pkg-card reveal"><div class="tag">Jersey Partner</div><h3>Jersey Branding</h3><div class="pkg-price">Match-day visibility</div><ul><li>Jersey logo placement</li><li>Match &amp; scrim content mentions</li><li>Partner directory listing</li></ul></div>
+      <div class="card pkg-card reveal"><div class="tag">Content Partner</div><h3>Content Collaboration</h3><div class="pkg-price">Reels &amp; highlights</div><ul><li>Sponsored reels &amp; showcases</li><li>YouTube integrations</li><li>Community shout-outs</li></ul></div>
+      <div class="card pkg-card reveal"><div class="tag">Community Partner</div><h3>Community Support</h3><div class="pkg-price">Grassroots support</div><ul><li>Community event presence</li><li>Giveaway collaborations</li><li>Partner directory listing</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="reveal">Our <span class="grad">sponsors</span></h2>
+    <div class="grid" id="sponsorList"><p style="color:var(--muted)"><span class="spinner"></span>Loading…</p></div>
+  </div>
+</section>
+
+<section class="section-alt" id="apply">
+  <div class="wrap">
+    <h2 class="reveal">Become a <span class="grad">sponsor</span></h2>
+    <p class="sub reveal">Tell us about your brand — BSA management reviews every application and replies on your Gmail.</p>
+    <div class="form-card reveal">
+      <div class="demo-note" id="demoNote" style="display:none">⚙️ <b>Demo mode:</b> Firebase is not configured yet, so sign-in is simulated and data stays on this device only.</div>
+      <div class="google-box">
+        <div class="who" id="authWho">Step 1 — Sign in with Google so we can verify your Gmail.</div>
+        <div>
+          <button class="btn-google" id="googleBtn" type="button"><span style="font-weight:900;color:#4285F4">G</span> Sign in with Google</button>
+          <button class="btn btn-ghost btn-sm hidden" id="signOutBtn" type="button">Sign out</button>
+        </div>
+      </div>
+      <form id="sponsorForm" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="fBrand">Brand / Company Name <span class="req">*</span></label><input id="fBrand" type="text" placeholder="Your brand name"><span class="err">Please enter your brand name.</span></div>
+          <div class="field"><label for="fContact">Contact Person Name <span class="req">*</span></label><input id="fContact" type="text" placeholder="Full name"><span class="err">Please enter a contact name.</span></div>
+          <div class="field"><label for="fEmail">Contact Gmail <span class="req">*</span></label><input id="fEmail" type="email" placeholder="you@gmail.com"><span class="hint">Filled automatically after Google sign-in.</span><span class="err">Enter a valid Gmail address.</span></div>
+          <div class="field"><label for="fPackage">Package Interest <span class="req">*</span></label>
+            <select id="fPackage"><option value="">— Select a package —</option><option>Title Partner</option><option>Jersey Partner</option><option>Content Partner</option><option>Community Partner</option><option>Other</option></select>
+            <span class="err">Please select a package.</span></div>
+          <div class="field full"><label for="fMessage">Tell us about your brand &amp; goals <span class="req">*</span></label><textarea id="fMessage" rows="4" placeholder="What does your brand do, and what would a successful partnership look like?"></textarea><span class="err">Please write at least a sentence or two.</span></div>
+        </div>
+        <div class="consent mt">
+          <input type="checkbox" id="fConsent">
+          <label for="fConsent" style="cursor:pointer">I confirm these details are correct and I consent to BOSS ARISE management contacting me about this sponsorship inquiry. <span class="req" style="color:var(--red)">*</span></label>
+        </div>
+        <span class="err" id="consentErr">Please tick the consent checkbox to submit.</span>
+        <div class="mt"><button class="btn btn-sky" type="submit" id="submitBtn">Submit Sponsorship Inquiry</button></div>
+      </form>
+      <div class="success-box hidden" id="successBox">
+        <div class="big-check">✅</div>
+        <h2>Inquiry submitted!</h2>
+        <p style="color:var(--muted)">Track your sponsorship status in your dashboard. BSA management will reply on your Gmail.</p>
+        <div class="app-id" id="successId">BSA-SA-0000-XXXXXX</div>
+        <div class="btns"><a class="btn btn-sky" href="dashboard.html">Open My Dashboard</a><a class="btn btn-ghost" href="index.html">Back to Home</a></div>
+      </div>
+    </div>
+    <p class="center mt" style="color:var(--muted)">Prefer email or chat? Reach us via the <a href="contact.html" style="color:var(--red);font-weight:700">contact page</a> or <a href="https://wa.me/919199596731" target="_blank" rel="noopener" style="color:var(--red);font-weight:700">WhatsApp</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA<span class="logo-dot">.</span>ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION · BUILD. COMPETE. DOMINATE. · FFIC OPEN QLY #217</div>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Store, $, $$, esc, toast } = window.BSA;
+  if (!window.BSA.FIREBASE_READY) $('#demoNote').style.display = 'block';
+  let sponsors = [];
+  try { sponsors = (await Store.listSponsors()).filter(s => s.active !== false); } catch (e) { sponsors = []; }
+  $('#sponsorList').innerHTML = sponsors.length ? sponsors.map(s => `
+    <div class="card reveal" style="text-align:center">
+      ${s.logoUrl ? `<img class="sponsor-logo" src="${esc(s.logoUrl)}" alt="${esc(s.brandName)} logo" onerror="this.style.display='none'">` : ''}
+      <div class="tag">${esc(s.packageInterest || 'Partner')}</div>
+      <h3>${esc(s.brandName)}</h3>
+    </div>`).join('') : `
+    <div class="empty-box reveal"><h3>Sponsor showcase opens soon</h3><p>Your brand could be the first name here. Submit the inquiry below and let's build together.</p></div>`;
+  window.BSA.initReveals();
+
+  let user = null;
+  function renderAuth() {
+    const who = $('#authWho'), btn = $('#googleBtn'), out = $('#signOutBtn'), email = $('#fEmail');
+    if (user) {
+      who.innerHTML = 'Signed in as <b>' + esc(user.email) + '</b> — your Gmail is verified for this application.';
+      btn.classList.add('hidden'); out.classList.remove('hidden');
+      if (email) { email.value = user.email; email.readOnly = true; }
+    } else {
+      who.innerHTML = window.BSA.FIREBASE_READY
+        ? 'Step 1 — Sign in with Google so we can verify your Gmail. We never see or ask for your Google password.'
+        : 'Step 1 — Demo sign-in: type your Gmail below, then tap sign-in.';
+      btn.classList.remove('hidden'); out.classList.add('hidden');
+      if (email) email.readOnly = false;
+    }
+  }
+  Store.onAuth(u => { user = u; renderAuth(); });
+  renderAuth();
+  $('#googleBtn').addEventListener('click', async () => {
+    if (window.BSA.FIREBASE_READY) {
+      try { user = await Store.signInGoogle(); renderAuth(); toast('Signed in with Google ✅'); }
+      catch (e) { toast('Google sign-in was cancelled or failed. Please try again.'); }
+    } else {
+      const email = $('#fEmail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Demo mode: type your Gmail in the form first, then tap sign-in.'); $('#fEmail').focus(); return; }
+      user = { uid: 'demo-' + email.toLowerCase(), email: email, name: '' }; Store.setDemoUser(user);
+      renderAuth(); toast('Demo sign-in complete ✅ (Firebase not configured)');
+    }
+  });
+  $('#signOutBtn').addEventListener('click', async () => { await Store.signOut(); user = null; renderAuth(); });
+  function mark(input, ok) {
+    input.classList.toggle('invalid', !ok);
+    const err = input.closest('.field') ? input.closest('.field').querySelector('.err') : null;
+    if (err) err.classList.toggle('show', !ok);
+    return ok;
+  }
+
+  function validate() {
+    let ok = true;
+    ok = mark($('#fBrand'), $('#fBrand').value.trim().length >= 2) && ok;
+    ok = mark($('#fContact'), $('#fContact').value.trim().length >= 2) && ok;
+    ok = mark($('#fEmail'), /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#fEmail').value.trim())) && ok;
+    ok = mark($('#fPackage'), !!$('#fPackage').value) && ok;
+    ok = mark($('#fMessage'), $('#fMessage').value.trim().length >= 10) && ok;
+    const consentOk = $('#fConsent').checked;
+    $('#consentErr').classList.toggle('show', !consentOk);
+    return ok && consentOk;
+  }
+  $$('#sponsorForm input, #sponsorForm select, #sponsorForm textarea').forEach(el => el.addEventListener('input', () => { el.classList.remove('invalid'); const e = el.closest('.field') && el.closest('.field').querySelector('.err'); if (e) e.classList.remove('show'); }));
+
+  $('#sponsorForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (window.BSA.FIREBASE_READY && !user) { toast('Please sign in with Google first (Step 1 above), then submit.'); return; }
+    if (!validate()) { toast('Please fix the highlighted fields.'); return; }
+    const btn = $('#submitBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Submitting…';
+    try {
+      const existing = await Store.findMySponsorApplication();
+      if (existing && existing.id) {
+        btn.disabled = false; btn.textContent = 'Submit Sponsorship Inquiry';
+        toast('This account already has a sponsorship inquiry (' + existing.id + '). Track it in your dashboard.');
+        return;
+      }
+      const app = {
+        id: window.BSA.newSponsorApplicationId(),
+        uid: user ? user.uid : 'guest',
+        email: $('#fEmail').value.trim().toLowerCase(),
+        brandName: $('#fBrand').value.trim(),
+        contactName: $('#fContact').value.trim(),
+        packageInterest: $('#fPackage').value,
+        message: $('#fMessage').value.trim(),
+        status: 'Submitted',
+        adminNotes: '',
+        createdAt: new Date().toISOString()
+      };
+      await Store.submitSponsorApplication(app);
+      $('#sponsorForm').classList.add('hidden');
+      $('.google-box').classList.add('hidden');
+      $('#successId').textContent = app.id;
+      $('#successBox').classList.remove('hidden');
+      $('#successBox').scrollIntoView({ behavior: 'smooth' });
+      toast('Sponsorship inquiry submitted ✅');
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false; btn.textContent = 'Submit Sponsorship Inquiry';
+      if (e && e.code === 'permission-denied') toast('Submission blocked: this account may already have an inquiry, or a field does not meet the requirements.');
+      else if (e && (e.code === 'unavailable' || e.code === 'deadline-exceeded')) toast('Network problem reaching the server. Please check your connection and try again.');
+      else toast('Submission failed (' + ((e && e.code) || 'unknown error') + '). Please try again.');
+    }
+  });
+});
+</script>
+</body>
+</html>
