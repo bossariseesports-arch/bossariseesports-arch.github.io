@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOIN BSA — Player Recruitment | BOSS ARISE ESP</title>
+<meta name="description" content="Apply to join BOSS ARISE ESP, Indian Free Fire competitive team (FFIC OPEN QLY #217). Sign in with Google and submit your player application.">
+<meta property="og:title" content="JOIN BSA — Player Recruitment">
+<meta property="og:description" content="Apply to join BOSS ARISE ESP. Trials through custom lobbies. Play for India 🇮🇳">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/join.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="assets/app.js" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE ESP logo">BOSS ARISE <span>ESP</span></a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="players.html">Players</a>
+        <a href="index.html#tournaments">Tournaments</a>
+        <a href="index.html#highlights">Highlights</a>
+        <a href="contact.html">Contact</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <img data-logo alt="BOSS ARISE ESP logo" style="width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 0 34px rgba(56,189,248,.4);animation:floatY 4.2s ease-in-out infinite">
+    <h1 style="margin-top:14px">JOIN <span class="grad">BSA</span></h1>
+    <p>Official player recruitment for BOSS ARISE ESP. Sign in with Google, fill the form honestly, and our recruitment team will review your application. Trials happen through custom lobbies.</p>
+    <p style="margin-top:14px"><span class="status-pill status-open" id="recruitPill">CHECKING STATUS…</span></p>
+  </div>
+</div>
+
+<section style="padding-top:34px">
+  <div class="wrap">
+
+    <div class="form-card reveal" id="closedCard" style="display:none;text-align:center">
+      <div style="font-size:2.6rem">🔒</div>
+      <h2 style="margin:10px 0">Recruitment is currently closed</h2>
+      <p style="color:var(--muted);max-width:520px;margin:0 auto 22px">We're not accepting new applications right now. Follow us on Instagram — the next recruitment opening will be announced there first.</p>
+      <a class="btn btn-sky" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Follow @bsa_esports_</a>
+    </div>
+
+    <div class="form-card reveal" id="applyCard">
+      <div class="demo-note" id="demoNote" style="display:none">⚙️ <b>Demo mode:</b> Firebase is not configured yet, so Google sign-in is simulated and your application is stored on this device only. The site owner can enable real Google login + cloud storage by following SETUP.md.</div>
+
+      <div class="google-box">
+        <div class="who" id="authWho">Step 1 — Sign in with Google so we can verify your Gmail. We never see or ask for your Google password.</div>
+        <div>
+          <button class="btn-google" id="googleBtn" type="button"><span style="font-weight:900;color:#4285F4">G</span> Sign in with Google</button>
+          <button class="btn btn-ghost btn-sm hidden" id="signOutBtn" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <form id="applyForm" novalidate>
+        <h2 style="font-size:1.3rem;margin-bottom:6px">Step 2 — Player application</h2>
+        <p style="color:var(--muted);font-size:.92rem;margin-bottom:22px">Fields marked <span style="color:var(--red)">*</span> are required. Use your real details — trials are verified in-game.</p>
+
+        <div class="form-grid">
+          <div class="field"><label for="fName">Full Name <span class="req">*</span></label><input id="fName" type="text" placeholder="e.g. Rahul Kumar" autocomplete="name"><span class="err">Please enter your full name.</span></div>
+          <div class="field"><label for="fMobile">Mobile Number <span class="req">*</span></label><input id="fMobile" type="tel" inputmode="numeric" maxlength="13" placeholder="10-digit mobile number" autocomplete="tel"><span class="err">Enter a valid 10-digit mobile number.</span></div>
+          <div class="field"><label for="fEmail">Gmail Address <span class="req">*</span></label><input id="fEmail" type="email" placeholder="you@gmail.com" autocomplete="email"><span class="hint" id="emailHint">Filled automatically after Google sign-in.</span><span class="err">Enter a valid Gmail address.</span></div>
+          <div class="field"><label for="fIgn">In-Game Name (IGN) <span class="req">*</span></label><input id="fIgn" type="text" placeholder="Your exact Free Fire IGN"><span class="err">Please enter your IGN.</span></div>
+          <div class="field"><label for="fCity">City <span class="req">*</span></label><input id="fCity" type="text" placeholder="e.g. Gaya" autocomplete="address-level2"><span class="err">Please enter your city.</span></div>
+          <div class="field"><label for="fState">State <span class="req">*</span></label><input id="fState" type="text" placeholder="e.g. Bihar" autocomplete="address-level1"><span class="err">Please enter your state.</span></div>
+          <div class="field"><label for="fUid">Free Fire UID <span class="req">*</span></label><input id="fUid" type="text" inputmode="numeric" placeholder="Numeric UID from your profile"><span class="err">UID must be numeric (digits only).</span></div>
+          <div class="field"><label for="fDevice">Current Mobile Device <span class="req">*</span></label><input id="fDevice" type="text" placeholder="e.g. iPhone 15 Plus / Redmi Note 13"><span class="err">Please enter your device.</span></div>
+          <div class="field"><label for="fExp">Gaming Experience (Years) <span class="req">*</span></label><input id="fExp" type="number" min="0" max="30" step="0.5" placeholder="e.g. 3"><span class="err">Enter your experience in years (0–30).</span></div>
+          <div class="field"><label for="fPrevTeam">Previous Esports Team <span class="opt">(optional)</span></label><input id="fPrevTeam" type="text" placeholder="Team name, or leave blank if none"></div>
+          <div class="field"><label for="fMainRole">Main Playing Role <span class="req">*</span></label>
+            <select id="fMainRole"><option value="">— Select your main role —</option><option>Primary</option><option>Secondary</option><option>Sniper</option><option>Rusher</option><option>Nader</option><option>IGL</option><option>All Rounder</option></select>
+            <span class="err">Please select your main role.</span></div>
+          <div class="field"><label for="fYoutube">YouTube Channel Link <span class="opt">(optional)</span></label><input id="fYoutube" type="url" placeholder="https://www.youtube.com/@yourchannel"></div>
+          <div class="field full"><label>Additional Playing Roles <span class="opt">(select all that apply)</span></label>
+            <div class="check-grid" id="extraRoles">
+              <label class="check-item"><input type="checkbox" value="Primary"> Primary</label>
+              <label class="check-item"><input type="checkbox" value="Secondary"> Secondary</label>
+              <label class="check-item"><input type="checkbox" value="Sniper"> Sniper</label>
+              <label class="check-item"><input type="checkbox" value="Rusher"> Rusher</label>
+              <label class="check-item"><input type="checkbox" value="Nader"> Nader</label>
+              <label class="check-item"><input type="checkbox" value="IGL"> IGL</label>
+              <label class="check-item"><input type="checkbox" value="All Rounder"> All Rounder</label>
+            </div>
+          </div>
+          <div class="field full"><label for="fVideo">Gameplay Video Link <span class="opt">(optional — YouTube / Drive link to your best gameplay)</span></label><input id="fVideo" type="url" placeholder="https://…"></div>
+          <div class="field full"><label for="fWhy">Why do you want to join BSA? <span class="req">*</span></label><textarea id="fWhy" rows="4" placeholder="Tell us about your goals, your playstyle, and what you bring to the team…"></textarea><span class="err">Please write at least a sentence or two.</span></div>
+        </div>
+
+        <div class="consent mt">
+          <input type="checkbox" id="fConsent">
+          <label for="fConsent" style="cursor:pointer">I confirm the details above are correct, and I consent to BOSS ARISE ESP recruitment administrators viewing my application details (including my mobile number and Gmail) to contact me about trials. <span class="req" style="color:var(--red)">*</span></label>
+        </div>
+        <span class="err" id="consentErr">Please tick the consent checkbox to submit.</span>
+
+        <div class="mt" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sky" type="submit" id="submitBtn">Submit Application</button>
+          <span style="color:var(--muted2);font-size:.85rem">One application per account. Duplicate submissions are blocked.</span>
+        </div>
+      </form>
+
+      <div class="success-box hidden" id="successBox">
+        <div class="big-check">✅</div>
+        <h2>Application submitted!</h2>
+        <p style="color:var(--muted)">Save your Application ID — you'll need it to check your status.</p>
+        <div class="app-id" id="successId">BSA-0000-XXXXXX</div>
+        <p style="color:var(--muted);font-size:.94rem">Status: <span class="status-pill status-pending">PENDING</span></p>
+        <p style="color:var(--muted);font-size:.94rem;margin-top:12px">Our recruitment team reviews every application. If shortlisted, we'll contact you on your mobile/Gmail for custom-lobby trials. Meanwhile, keep grinding 💪</p>
+        <div class="btns"><a class="btn btn-ghost" href="players.html">Meet the Squad</a><a class="btn btn-sky" href="index.html">Back to Home</a></div>
+      </div>
+    </div>
+
+    <div class="form-card reveal mt" id="statusCard">
+      <h2 style="font-size:1.3rem;margin-bottom:6px">Check application status</h2>
+      <p style="color:var(--muted);font-size:.92rem;margin-bottom:18px">Enter your Application ID and the Gmail you applied with.</p>
+      <div class="form-grid">
+        <div class="field"><label for="sId">Application ID</label><input id="sId" type="text" placeholder="BSA-2026-XXXXXX"></div>
+        <div class="field"><label for="sEmail">Gmail Address</label><input id="sEmail" type="email" placeholder="you@gmail.com"></div>
+      </div>
+      <div class="mt"><button class="btn btn-purple" id="statusBtn" type="button">Check Status</button></div>
+      <div id="statusResult" class="mt"></div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE ESP logo">BOSS ARISE <span>ESP</span></a>
+        <p>Indian Free Fire competitive team. FFIC OPEN QLY #217. Grind. Fight. Arise. Play for India 🇮🇳</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="index.html">Home</a><a href="players.html">Players</a><a href="join.html">Join BSA</a><a href="contact.html">Contact</a></div>
+      <div><h4>TEAM</h4><a href="players.html#prince">Prince — Owner</a><a href="players.html#cheeta">Cheeta — IGL</a><a href="players.html#falcon">Falcon — Headshots</a><a href="index.html#tournaments">Tournaments</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://www.instagram.com/bsa_cheeta/" target="_blank" rel="noopener">Instagram @bsa_cheeta</a><a href="contact.html">WhatsApp Community</a></div>
+    </div>
+    <div class="footer-bottom">BOSS ARISE ESP © 2026 · Play for India 🇮🇳 · FFIC OPEN QLY #217</div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Store, $, $$, esc, toast } = window.BSA;
+  let user = null;
+
+  // Recruitment status
+  const open = await Store.getRecruitmentOpen();
+  const pill = $('#recruitPill');
+  if (open) { pill.textContent = 'RECRUITMENT OPEN'; pill.className = 'status-pill status-open'; }
+  else { pill.textContent = 'RECRUITMENT CLOSED'; pill.className = 'status-pill status-closed'; $('#applyCard').style.display = 'none'; $('#closedCard').style.display = 'block'; }
+
+  if (!window.BSA.FIREBASE_READY) $('#demoNote').style.display = 'block';
+
+  // Auth state
+  function renderAuth() {
+    const who = $('#authWho'), btn = $('#googleBtn'), out = $('#signOutBtn'), email = $('#fEmail');
+    if (user) {
+      who.innerHTML = 'Signed in as <b>' + esc(user.email) + '</b> — your Gmail is verified for this application.';
+      btn.classList.add('hidden'); out.classList.remove('hidden');
+      email.value = user.email; email.readOnly = true;
+      $('#emailHint').textContent = 'Verified from your Google sign-in.';
+      if (user.name && !$('#fName').value) $('#fName').value = user.name;
+    } else {
+      who.innerHTML = window.BSA.FIREBASE_READY
+        ? 'Step 1 — Sign in with Google so we can verify your Gmail. We never see or ask for your Google password.'
+        : 'Step 1 — Demo sign-in: tap the button to simulate Google sign-in, or just type your Gmail below.';
+      btn.classList.remove('hidden'); out.classList.add('hidden');
+      email.readOnly = false;
+      $('#emailHint').textContent = 'Filled automatically after Google sign-in.';
+    }
+  }
+  Store.onAuth(u => { user = u; renderAuth(); });
+  renderAuth();
+
+  $('#googleBtn').addEventListener('click', async () => {
+    if (window.BSA.FIREBASE_READY) {
+      try { user = await Store.signInGoogle(); renderAuth(); toast('Signed in with Google ✅'); }
+      catch (e) { toast('Google sign-in was cancelled or failed. Please try again.'); }
+    } else {
+      // Demo sign-in: use the Gmail typed in the form (or ask for one)
+      const email = $('#fEmail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Demo mode: type your Gmail in the form first, then tap sign-in.'); $('#fEmail').focus(); return; }
+      user = { uid: 'demo-' + email.toLowerCase(), email: email, name: $('#fName').value.trim() };
+      renderAuth(); toast('Demo sign-in complete ✅ (Firebase not configured)');
+    }
+  });
+  $('#signOutBtn').addEventListener('click', async () => { await Store.signOut(); user = null; renderAuth(); });
+
+  // Validation helpers
+  function mark(input, ok) {
+    input.classList.toggle('invalid', !ok);
+    const err = input.closest('.field') ? input.closest('.field').querySelector('.err') : null;
+    if (err) err.classList.toggle('show', !ok);
+    return ok;
+  }
+  function validate() {
+    let ok = true;
+    ok = mark($('#fName'), $('#fName').value.trim().length >= 2) && ok;
+    ok = mark($('#fMobile'), /^[6-9]\d{9}$/.test($('#fMobile').value.replace(/[\s+]/g, '').replace(/^91(?=\d{10}$)/, ''))) && ok;
+    ok = mark($('#fEmail'), /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#fEmail').value.trim())) && ok;
+    ok = mark($('#fIgn'), $('#fIgn').value.trim().length >= 1) && ok;
+    ok = mark($('#fCity'), $('#fCity').value.trim().length >= 1) && ok;
+    ok = mark($('#fState'), $('#fState').value.trim().length >= 1) && ok;
+    ok = mark($('#fUid'), /^\d{5,15}$/.test($('#fUid').value.trim())) && ok;
+    ok = mark($('#fDevice'), $('#fDevice').value.trim().length >= 2) && ok;
+    const exp = parseFloat($('#fExp').value);
+    ok = mark($('#fExp'), !isNaN(exp) && exp >= 0 && exp <= 30) && ok;
+    ok = mark($('#fMainRole'), !!$('#fMainRole').value) && ok;
+    ok = mark($('#fWhy'), $('#fWhy').value.trim().length >= 10) && ok;
+    const consentOk = $('#fConsent').checked;
+    $('#consentErr').classList.toggle('show', !consentOk);
+    return ok && consentOk;
+  }
+  $$('#applyForm input, #applyForm select, #applyForm textarea').forEach(el => el.addEventListener('input', () => { el.classList.remove('invalid'); const e = el.closest('.field') && el.closest('.field').querySelector('.err'); if (e) e.classList.remove('show'); }));
+
+  // Submit
+  $('#applyForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (!validate()) { toast('Please fix the highlighted fields.'); return; }
+    const btn = $('#submitBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Submitting…';
+    try {
+      const email = $('#fEmail').value.trim().toLowerCase();
+      const existing = await Store.findApplicationByEmail(email);
+      if (existing) {
+        btn.disabled = false; btn.textContent = 'Submit Application';
+        toast('You already applied with this Gmail. Your Application ID is ' + existing.id);
+        $('#sId').value = existing.id; $('#sEmail').value = email;
+        $('#statusCard').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const extraRoles = $$('#extraRoles input:checked').map(i => i.value).filter(r => r !== $('#fMainRole').value);
+      const app = {
+        id: window.BSA.newApplicationId(),
+        uid: user ? user.uid : 'guest',
+        fullName: $('#fName').value.trim(),
+        mobile: $('#fMobile').value.replace(/[\s+]/g, '').replace(/^91(?=\d{10}$)/, ''),
+        email: email,
+        city: $('#fCity').value.trim(),
+        state: $('#fState').value.trim(),
+        ffUid: $('#fUid').value.trim(),
+        ign: $('#fIgn').value.trim(),
+        device: $('#fDevice').value.trim(),
+        experienceYears: parseFloat($('#fExp').value),
+        previousTeam: $('#fPrevTeam').value.trim(),
+        mainRole: $('#fMainRole').value,
+        extraRoles: extraRoles,
+        youtube: $('#fYoutube').value.trim(),
+        gameplayVideo: $('#fVideo').value.trim(),
+        whyJoin: $('#fWhy').value.trim(),
+        status: 'Pending',
+        adminNotes: '',
+        createdAt: new Date().toISOString()
+      };
+      await Store.submitApplication(app);
+      $('#applyForm').classList.add('hidden');
+      $('.google-box').classList.add('hidden');
+      $('#successId').textContent = app.id;
+      $('#successBox').classList.remove('hidden');
+      $('#successBox').scrollIntoView({ behavior: 'smooth' });
+      toast('Application submitted ✅');
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false; btn.textContent = 'Submit Application';
+      toast('Submission failed. Please check your connection and try again.');
+    }
+  });
+
+  // Status lookup
+  $('#statusBtn').addEventListener('click', async () => {
+    const id = $('#sId').value.trim().toUpperCase();
+    const email = $('#sEmail').value.trim().toLowerCase();
+    const out = $('#statusResult');
+    if (!id || !email) { out.innerHTML = '<p style="color:var(--red)">Enter both your Application ID and Gmail.</p>'; return; }
+    if (window.BSA.FIREBASE_READY && !user) { out.innerHTML = '<p style="color:var(--gold)">For your privacy, sign in with the same Google account you applied with (Step 1 above), then check again.</p>'; return; }
+    out.innerHTML = '<p style="color:var(--muted)"><span class="spinner"></span>Checking…</p>';
+    try {
+      const app = await Store.getApplication(id);
+      if (!app || (app.email || '').toLowerCase() !== email) {
+        out.innerHTML = '<p style="color:var(--red)">No application found for that ID + Gmail combination. Please check both and try again.</p>';
+        return;
+      }
+      const cls = app.status === 'Accepted' ? 'status-accepted' : app.status === 'Rejected' ? 'status-rejected' : 'status-pending';
+      const when = app.createdAt ? new Date(app.createdAt).toLocaleString('en-IN') : '';
+      out.innerHTML = '<div style="background:rgba(5,8,16,.5);border:1px solid var(--line-soft);border-radius:12px;padding:18px">' +
+        '<p><b>' + esc(app.ign) + '</b> · ' + esc(app.id) + '</p>' +
+        '<p style="margin-top:8px">Status: <span class="status-pill ' + cls + '">' + esc(String(app.status).toUpperCase()) + '</span></p>' +
+        '<p style="color:var(--muted);font-size:.9rem;margin-top:8px">Submitted: ' + esc(when) + ' · Role: ' + esc(app.mainRole) + '</p>' +
+        (app.status === 'Accepted' ? '<p style="margin-top:10px">🎉 Congratulations! Our team will contact you on your mobile/Gmail with trial details.</p>' : '') +
+        (app.status === 'Pending' ? '<p style="color:var(--muted);font-size:.9rem;margin-top:8px">Your application is in the review queue. Keep grinding — we review every application.</p>' : '') +
+        '</div>';
+    } catch (e) {
+      out.innerHTML = '<p style="color:var(--red)">Could not check status right now. Please try again.</p>';
+    }
+  });
+});
+</script>
+</body>
+</html>

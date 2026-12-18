@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Players — BOSS ARISE ESP Roster</title>
+<meta name="description" content="Meet the BOSS ARISE ESP roster: Prince (Owner/Leader), Cheeta (Allrounder/IGL) and Falcon (Headshot Specialist). FFIC OPEN QLY #217.">
+<meta property="og:title" content="BOSS ARISE ESP — Players">
+<meta property="og:description" content="Prince · Cheeta · Falcon — the squad behind BOSS ARISE ESP.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/players.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="assets/app.js" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE ESP logo">BOSS ARISE <span>ESP</span></a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="players.html">Players</a>
+        <a href="index.html#tournaments">Tournaments</a>
+        <a href="index.html#highlights">Highlights</a>
+        <a href="contact.html">Contact</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <h1>The <span class="grad">Squad</span></h1>
+    <p>Official player profiles of BOSS ARISE ESP — real roles, real numbers, real moments. Want your name here? Applications are open.</p>
+    <div class="btns"><a class="btn btn-sky" href="join.html">Apply to Join</a></div>
+  </div>
+</div>
+
+<section style="padding-top:36px">
+  <div class="wrap">
+    <div id="playerList"></div>
+    <div class="join-banner reveal">
+      <h2>Your profile <span class="grad">could be next</span></h2>
+      <p>Every BSA player started with one application. Show us your gameplay, survive the custom-lobby trials, and earn the tag.</p>
+      <a class="btn btn-sky" href="join.html">Submit Your Application</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE ESP logo">BOSS ARISE <span>ESP</span></a>
+        <p>Indian Free Fire competitive team. FFIC OPEN QLY #217. Grind. Fight. Arise. Play for India 🇮🇳</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="index.html">Home</a><a href="players.html">Players</a><a href="join.html">Join BSA</a><a href="contact.html">Contact</a></div>
+      <div><h4>TEAM</h4><a href="players.html#prince">Prince — Owner</a><a href="players.html#cheeta">Cheeta — IGL</a><a href="players.html#falcon">Falcon — Headshots</a><a href="index.html#tournaments">Tournaments</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://www.instagram.com/bsa_cheeta/" target="_blank" rel="noopener">Instagram @bsa_cheeta</a><a href="contact.html">WhatsApp Community</a></div>
+    </div>
+    <div class="footer-bottom">BOSS ARISE ESP © 2026 · Play for India 🇮🇳 · FFIC OPEN QLY #217</div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Store, esc, $ } = window.BSA;
+  const players = await Store.listPlayers();
+  $('#playerList').innerHTML = players.map(p => `
+    <div class="player reveal" id="${esc(p.id)}">
+      <div class="player-face">
+        <div class="avatar">${esc((p.ign || '?').charAt(0))}</div>
+        <div class="ign">${esc(p.ign)}</div>
+        <div class="role">${esc(p.role)}</div>
+        ${p.name ? `<div style="color:var(--muted);font-size:.88rem;margin-top:6px">${esc(p.name)}</div>` : ''}
+      </div>
+      <div class="player-body">
+        <p>${esc(p.bio)}</p>
+        ${(p.stats || []).length ? `<div class="pstats">${p.stats.map(s => `<div class="pstat"><div class="num"><span class="count" data-to="${+s.num || 0}">0</span></div><div class="lbl">${esc(s.lbl)}</div></div>`).join('')}</div>` : ''}
+        ${(p.skills || []).map(s => `<div class="bar-row"><div class="bar-lbl"><span>${esc(s.name)}</span><span>${+s.val || 0}</span></div><div class="bar"><i data-w="${Math.min(100, +s.val || 0)}"></i></div></div>`).join('')}
+        ${(p.achievements || []).length ? `<div class="mt"><div class="tag">Achievements</div><ul style="color:var(--muted);margin:8px 0 0 18px;font-size:.94rem">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
+        <div class="chips">${(p.chips || []).map(c => `<span class="chip">${esc(c)}</span>`).join('')}${(p.socials || []).map(s => `<span class="chip"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+  window.BSA.initReveals();
+  // Deep-link scroll (e.g. players.html#cheeta)
+  if (location.hash) { const t = document.querySelector(location.hash); if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth' }), 350); }
+});
+</script>
+</body>
+</html>

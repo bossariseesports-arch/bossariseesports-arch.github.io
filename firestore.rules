@@ -1,0 +1,119 @@
+rules_version = '2';
+
+// ============================================================
+// BOSS ARISE ESP — Firestore Security Rules
+// Deploy with: firebase deploy --only firestore:rules
+//
+// IMPORTANT: keep the admin email list below in sync with
+// window.BSA_ADMIN_EMAILS in firebase-config.js.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email in [
+        'bossariseesports@gmail.com'
+        // Add more admin emails here, comma-separated.
+      ];
+    }
+
+    function isValidApplication(d) {
+      return d.keys().hasAll([
+          'id', 'uid', 'fullName', 'mobile', 'email', 'emailLower',
+          'city', 'state', 'ffUid', 'ign', 'device', 'experienceYears',
+          'mainRole', 'whyJoin', 'status', 'createdAt'
+        ])
+        && d.fullName is string && d.fullName.size() >= 2 && d.fullName.size() <= 80
+        && d.mobile is string && d.mobile.matches('^[6-9][0-9]{9}$')
+        && d.email is string && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && d.emailLower == d.email.lower()
+        && d.ffUid is string && d.ffUid.matches('^[0-9]{5,15}$')
+        && d.ign is string && d.ign.size() >= 1 && d.ign.size() <= 40
+        && d.city is string && d.city.size() >= 1
+        && d.state is string && d.state.size() >= 1
+        && d.device is string && d.device.size() >= 2
+        && d.experienceYears is number && d.experienceYears >= 0 && d.experienceYears <= 30
+        && d.mainRole in ['Primary', 'Secondary', 'Sniper', 'Rusher', 'Nader', 'IGL', 'All Rounder']
+        && d.whyJoin is string && d.whyJoin.size() >= 10 && d.whyJoin.size() <= 2000
+        && d.status == 'Pending';
+    }
+
+    // ---------- applications ----------
+    // Applicants may create exactly one application tied to their
+    // own auth account (document id == Application ID, uid field
+    // must match). They can read only their own application.
+    // Only admins can list/read all, update status/notes, delete.
+    match /applications/{appId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.id == appId
+        && request.resource.data.email == request.auth.token.email
+        && isValidApplication(request.resource.data)
+        // Duplicate protection: one application per auth account.
+        && !exists(/databases/$(database)/documents/applicationsByUid/$(request.auth.uid));
+
+      allow get: if isAdmin()
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow list: if isAdmin();
+
+      allow update: if isAdmin()
+        // Admins may change status/notes only — applicant-submitted
+        // fields stay immutable.
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && request.resource.data.status in ['Pending', 'Accepted', 'Rejected'];
+
+      allow delete: if isAdmin();
+    }
+
+    // Duplicate-protection marker, written by the Cloud Function
+    // (Admin SDK bypasses rules) or by the client right after a
+    // successful application create. Clients may only create
+    // their own marker; nobody can read/modify markers directly.
+    match /applicationsByUid/{uid} {
+      allow create: if isSignedIn() && uid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    // Status lookup by Application ID + email is done by the
+    // signed-in owner via `get` above (uid match). Anonymous
+    // lookups are intentionally not allowed — the website asks
+    // applicants to be signed in with the same Google account.
+
+    // ---------- settings (recruitment toggle) ----------
+    match /settings/{docId} {
+      allow read: if true;               // public: join page reads open/closed
+      allow write: if isAdmin();
+    }
+
+    // ---------- players (public profiles) ----------
+    match /players/{playerId} {
+      allow read: if true;               // public roster
+      allow write: if isAdmin();
+    }
+
+    // ---------- contact messages ----------
+    match /messages/{msgId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'topic', 'message'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 3000;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- everything else: deny ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
