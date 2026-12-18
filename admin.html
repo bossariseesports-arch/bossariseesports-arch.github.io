@@ -359,6 +359,7 @@
       <div class="field"><label for="pRole">Team role *</label><input id="pRole" type="text" placeholder="e.g. Rusher"></div>
       <div class="field"><label for="pInsta">Instagram URL</label><input id="pInsta" type="url" placeholder="https://www.instagram.com/…"></div>
       <div class="field"><label for="pPhoto">Photo URL</label><input id="pPhoto" type="url" placeholder="https://…/photo.jpg"></div>
+      <div class="field"><label for="pFfUid">Free Fire UID</label><input id="pFfUid" type="text" inputmode="numeric" placeholder="e.g. 2287169815"></div>
       <div class="field full"><label for="pBio">Bio</label><textarea id="pBio" rows="3"></textarea></div>
       <div class="field"><label for="pStat1n">Stat 1 value</label><input id="pStat1n" type="number"></div>
       <div class="field"><label for="pStat1l">Stat 1 label</label><input id="pStat1l" type="text" placeholder="e.g. IG Followers"></div>
@@ -832,6 +833,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     $('#pSort').value = p.sortOrder != null ? p.sortOrder : '';
     $('#pPhoto').value = p.photoUrl || '';
+    $('#pFfUid').value = '';
+    if (id) { Store.getPlayerProfileByIgn(p.ign).then(pr => { if (pr && editingPlayerId === id) $('#pFfUid').value = pr.ffUid || ''; }).catch(() => {}); }
     $('#pVerified').checked = !!p.verified;
     $('#pAch').value = (p.achievements || []).join('\n');
     $('#pChips').value = (p.chips || []).join(', ');
@@ -862,6 +865,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const i = players.findIndex(p => p.id === id);
     if (i >= 0) players[i] = updated; else players.push(updated);
     await Store.savePlayers(players);
+    const ffUidVal = $('#pFfUid').value.trim();
+    if (ffUidVal) { try { await Store.setPlayerFfUid(ign, ffUidVal); } catch (e) {} }
     await Store.logAudit('roster.save', id);
     renderPlayers();
     $('#playerModal').classList.remove('open');

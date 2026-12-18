@@ -790,6 +790,18 @@
       const all = LS.get('bsa_player_profiles', {});
       return Object.values(all).find(p => this._ignSlug(p.ign) === slug) || null;
     },
+    async setPlayerFfUid(ign, ffUid) {
+      const prof = await this.getPlayerProfileByIgn(ign);
+      if (!prof || !prof.bsaId) return false;
+      const val = String(ffUid || '').trim();
+      if (await this._fb()) {
+        await fbDb.collection('playerProfiles').doc(prof.bsaId).update({ ffUid: val });
+        return true;
+      }
+      const all = LS.get('bsa_player_profiles', {});
+      if (all[prof.bsaId]) { all[prof.bsaId].ffUid = val; LS.set('bsa_player_profiles', all); }
+      return true;
+    },
 
     async addAttendance(rec) {
       const data = { playerEmail: String(rec.playerEmail || '').trim().toLowerCase(), date: rec.date || '', type: rec.type || 'Attendance', note: rec.note || '' };
