@@ -358,6 +358,7 @@
       <div class="field"><label for="pName">Real name</label><input id="pName" type="text"></div>
       <div class="field"><label for="pRole">Team role *</label><input id="pRole" type="text" placeholder="e.g. Rusher"></div>
       <div class="field"><label for="pInsta">Instagram URL</label><input id="pInsta" type="url" placeholder="https://www.instagram.com/…"></div>
+      <div class="field"><label for="pPhoto">Photo URL</label><input id="pPhoto" type="url" placeholder="https://…/photo.jpg"></div>
       <div class="field full"><label for="pBio">Bio</label><textarea id="pBio" rows="3"></textarea></div>
       <div class="field"><label for="pStat1n">Stat 1 value</label><input id="pStat1n" type="number"></div>
       <div class="field"><label for="pStat1l">Stat 1 label</label><input id="pStat1l" type="text" placeholder="e.g. IG Followers"></div>
@@ -830,6 +831,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('#pSkill' + i + 'v').value = sk ? sk.val : '';
     });
     $('#pSort').value = p.sortOrder != null ? p.sortOrder : '';
+    $('#pPhoto').value = p.photoUrl || '';
     $('#pVerified').checked = !!p.verified;
     $('#pAch').value = (p.achievements || []).join('\n');
     $('#pChips').value = (p.chips || []).join(', ');
@@ -856,7 +858,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     const achievements = $('#pAch').value.split('\n').map(s => s.trim()).filter(Boolean);
     const chips = $('#pChips').value.split(',').map(s => s.trim()).filter(Boolean);
-    const updated = Object.assign({}, existing, { id: id, ign: ign, name: $('#pName').value.trim(), role: role, bio: $('#pBio').value.trim(), stats: stats, skills: skills, socials: socials, chips: chips, achievements: achievements, sortOrder: $('#pSort').value ? +$('#pSort').value : null, verified: $('#pVerified').checked });
+    const updated = Object.assign({}, existing, { id: id, ign: ign, name: $('#pName').value.trim(), role: role, bio: $('#pBio').value.trim(), stats: stats, skills: skills, socials: socials, chips: chips, achievements: achievements, sortOrder: $('#pSort').value ? +$('#pSort').value : null, verified: $('#pVerified').checked, photoUrl: $('#pPhoto').value.trim() });
     const i = players.findIndex(p => p.id === id);
     if (i >= 0) players[i] = updated; else players.push(updated);
     await Store.savePlayers(players);
