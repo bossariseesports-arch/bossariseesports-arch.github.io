@@ -359,3 +359,9 @@ footer{border-top:1px solid var(--line-soft);background:rgba(8,8,8,.9);padding:5
 .player-meta .pm-val{font-weight:700;word-break:break-word}
 .avatar-img{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.25);animation:logoPulse 3.4s ease-in-out infinite}
 @media(max-width:640px){.timeline .tl-step{min-width:86px;font-size:.68rem}.idcard-body{flex-direction:column;align-items:flex-start}.dash-grid{grid-template-columns:1fr}}
+.pay-card{display:flex;gap:28px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:28px;flex-wrap:wrap}
+.pay-card img{background:#fff;padding:10px;border-radius:4px;width:240px;height:240px}
+.pay-info{flex:1;min-width:260px}
+.upi-id{font-family:'Anton',sans-serif;font-size:1.25rem;letter-spacing:.5px;margin:10px 0}
+.pay-steps{margin:12px 0 12px 20px;color:var(--muted)}
+.pay-steps li{margin-bottom:6px}
