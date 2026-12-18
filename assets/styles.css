@@ -244,14 +244,6 @@ tr:hover td{background:rgba(229,9,20,.04)}
 .switch input:checked+.track::before{transform:translateX(28px);background:var(--green)}
 @media(max-width:640px){.detail-grid{grid-template-columns:1fr}}
 
-/* ---------- music player ---------- */
-#musicPlayer{position:fixed;right:18px;bottom:18px;z-index:110;background:rgba(17,17,17,.92);border:1px solid var(--line);border-radius:4px;padding:12px 14px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(12px);box-shadow:var(--shadow);max-width:calc(100vw - 36px)}
-#musicPlayer .mp-btn{width:42px;height:42px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--blue2),var(--purple2));color:#fff;font-size:1.05rem;cursor:pointer;flex-shrink:0;transition:transform .15s}
-#musicPlayer .mp-btn:hover{transform:scale(1.08)}
-#musicPlayer .mp-info{min-width:0}
-#musicPlayer .mp-title{font-size:.82rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#musicPlayer .mp-sub{font-size:.7rem;color:var(--muted2)}
-#musicPlayer input[type=range]{width:76px;accent-color:var(--blue2);cursor:pointer}
 .eq{display:flex;gap:2px;align-items:flex-end;height:16px}
 .eq i{width:3px;background:var(--blue);border-radius:2px;height:4px}
 .playing .eq i{animation:eqB .7s ease-in-out infinite alternate}

@@ -228,71 +228,6 @@
     })();
   }
 
-  /* ---------------- music player (WebAudio ambient) ---------------- */
-  function initMusic() {
-    const wrap = document.createElement('div');
-    wrap.id = 'musicPlayer';
-    wrap.innerHTML =
-      '<button class="mp-btn" id="mpToggle" aria-label="Play or pause music">\u25B6</button>' +
-      '<div class="mp-info"><div class="mp-title">BSA Ambient Loop</div><div class="mp-sub">Generated live \u00B7 no audio files</div></div>' +
-      '<div class="eq"><i></i><i></i><i></i><i></i></div>' +
-      '<input type="range" id="mpVol" min="0" max="100" value="40" aria-label="Volume">';
-    document.body.appendChild(wrap);
-
-    let ctx = null, master = null, nodes = [], playing = false, chordTimer = null;
-    const CHORDS = [ [110, 164.8, 220, 261.6], [87.3, 130.8, 174.6, 220], [98, 146.8, 196, 246.9], [82.4, 123.5, 164.8, 207.7] ]; // Am F G E pads
-    let ci = 0;
-
-    function buildGraph() {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();
-      master.gain.value = ($('#mpVol').value / 100) * 0.5;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass'; filter.frequency.value = 900; filter.Q.value = .6;
-      const lfo = ctx.createOscillator(); lfo.frequency.value = .07;
-      const lfoGain = ctx.createGain(); lfoGain.gain.value = 350;
-      lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
-      filter.connect(master); master.connect(ctx.destination);
-      return filter;
-    }
-    function playChord(filter) {
-      nodes.forEach(n => { try { n.stop(ctx.currentTime + 2.5); } catch (e) {} });
-      nodes = [];
-      CHORDS[ci % CHORDS.length].forEach(f => {
-        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-        const g = ctx.createGain(); g.gain.value = 0;
-        g.gain.linearRampToValueAtTime(.16, ctx.currentTime + 1.6);
-        o.connect(g); g.connect(filter); o.start();
-        nodes.push(o);
-      });
-      // soft sparkle note
-      const s = ctx.createOscillator(); s.type = 'triangle';
-      s.frequency.value = CHORDS[ci % CHORDS.length][3] * 2;
-      const sg = ctx.createGain(); sg.gain.value = 0;
-      sg.gain.linearRampToValueAtTime(.05, ctx.currentTime + .4);
-      sg.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + 3);
-      s.connect(sg); sg.connect(filter); s.start(); s.stop(ctx.currentTime + 3.2);
-      ci++;
-    }
-    let filterNode = null;
-    $('#mpToggle').addEventListener('click', async () => {
-      if (!ctx) { filterNode = buildGraph(); }
-      if (ctx.state === 'suspended') await ctx.resume();
-      playing = !playing;
-      const btn = $('#mpToggle');
-      if (playing) {
-        playChord(filterNode);
-        chordTimer = setInterval(() => playChord(filterNode), 5200);
-        btn.textContent = '\u275A\u275A'; wrap.classList.add('playing');
-      } else {
-        clearInterval(chordTimer);
-        nodes.forEach(n => { try { n.stop(); } catch (e) {} }); nodes = [];
-        btn.textContent = '\u25B6'; wrap.classList.remove('playing');
-      }
-    });
-    $('#mpVol').addEventListener('input', e => { if (master) master.gain.value = (e.target.value / 100) * 0.5; });
-  }
-
   /* ============================================================
      DATA LAYER
      ============================================================ */
@@ -778,6 +713,31 @@
       LS.set('bsa_player_profiles', all);
       return bsaId;
     },
+    async createRosterPlayerId(player) {
+      const existing = await this.getPlayerProfileByIgn(player.ign);
+      if (existing) return existing.bsaId;
+      const bsaId = window.BSA.newBsaPlayerId();
+      const parts = String(player.role || '').split('·').map(s => s.trim());
+      const profile = {
+        bsaId: bsaId, uid: player.uid || '', name: player.name || '', ign: player.ign || '',
+        ffUid: player.ffUid || '', primaryRole: parts[0] || '', secondaryRole: parts[1] || '',
+        experienceYears: null, previousTeam: '', team: 'BOSS ARISE', status: 'Active',
+        photoUrl: player.photoUrl || ''
+      };
+      if (await this._fb()) {
+        const batch = fbDb.batch();
+        batch.set(fbDb.collection('playerProfiles').doc(bsaId), Object.assign({}, profile, { createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
+        if (profile.uid) batch.set(fbDb.collection('playerProfilesByUid').doc(profile.uid), { bsaId: bsaId });
+        const slug = this._ignSlug(profile.ign);
+        if (slug) batch.set(fbDb.collection('playerProfilesByIgn').doc(slug), { bsaId: bsaId });
+        await batch.commit();
+        return bsaId;
+      }
+      const all = LS.get('bsa_player_profiles', {});
+      all[bsaId] = Object.assign({}, profile, { createdAt: new Date().toISOString() });
+      LS.set('bsa_player_profiles', all);
+      return bsaId;
+    },
     async getPlayerProfileForUid(uid) {
       if (!uid) return null;
       if (await this._fb()) {
@@ -882,7 +842,6 @@
     initTilt();
     initTicker();
     initTypewriter();
-    initMusic();
     if (FIREBASE_READY) initFirebase();
   });
 })();
