@@ -19,15 +19,6 @@
   /* ---------------- default real team data ---------------- */
   const DEFAULT_PLAYERS = [
     {
-      id: 'prince', ign: 'PRINCE', name: 'Prince Yadav', role: 'Leader',
-      bio: 'The leader of BOSS ARISE ESP. Prince built this team from daily lobbies to an official FFIC qualifier — leading the squad on and off the battlefield. His showcase reel pulled 1,283 views and the team\u2019s highest comment count.',
-      stats: [ { num: 505, lbl: 'IG Followers' }, { num: 1283, lbl: 'Showcase Views' }, { num: 18, lbl: 'Top Reel Comments' } ],
-      skills: [ { name: 'Leadership', val: 95 }, { name: 'Firepower', val: 88 }, { name: 'Team Building', val: 92 } ],
-      chips: ['\u{1F4CD} Varanasi', '\u{1F451} Team Owner'],
-      socials: [ { label: '@prince_krishnvanshi_up65', url: 'https://www.instagram.com/prince_krishnvanshi_up65/' } ],
-      achievements: ['Team Leader — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)']
-    },
-    {
       id: 'cheeta', ign: 'BSA CHEETA', name: 'Cheeta', role: 'Allrounder · Team Owner',
       bio: 'Cheeta for a reason. The team owner and allrounder — sniper clutch specialist and in-game leader whose collab reels bring in 76% non-follower reach. 97 posts deep and still grinding toward 1K followers, one headshot at a time.',
       stats: [ { num: 256, lbl: 'IG Followers' }, { num: 97, lbl: 'Posts' }, { num: 1867, lbl: 'Best Reel Views' } ],
@@ -40,7 +31,7 @@
       achievements: ['Team Owner — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)', 'Best collab reel: 1,867 views / 120 likes']
     },
     {
-      id: 'falcon', ign: 'FALCON', name: 'Falcon', role: 'Headshot Specialist',
+      id: 'falcon', ign: 'BSA FALCON', name: 'Falcon', role: 'Sniper / Rusher',
       bio: 'Falcon on fire. The squad\u2019s headshot machine — his 296-damage headshot opened and closed the team\u2019s showcase edit. Fast, fearless, and always hunting the next knock. When Falcon\u2019s scope locks in, the lobby goes quiet.',
       stats: [ { num: 296, lbl: 'Signature Headshot' }, { num: 4, lbl: 'Showcase Cuts' } ],
       skills: [ { name: 'Headshots', val: 96 }, { name: 'Speed', val: 91 }, { name: 'Aggression', val: 93 } ],
@@ -49,7 +40,16 @@
       achievements: ['FFIC OPEN QLY #217 (team credential)', 'Signature 296-damage headshot']
     },
     {
-      id: 'bsa-secure', ign: 'BSA SECURE', name: 'Ujjwal Kumar', role: 'Secondary',
+      id: 'rafter', ign: 'BSA RAFTER', name: 'Rafter', role: 'Rusher',
+      bio: 'BSA Rafter \u2014 the squad\u2019s rusher. First man in, first knock down. When Rafter pushes, the whole squad moves with him.',
+      stats: [],
+      skills: [],
+      chips: ['\u{1F525} Entry Fragger'],
+      socials: [],
+      achievements: ['FFIC OPEN QLY #217 (team credential)']
+    },
+    {
+      id: 'bsa-secure', ign: 'BSA SECURE', name: 'Ujjwal Kumar', role: 'Leader / Assaulter',
       bio: 'BSA Secure — the squad\u2019s steady hand. His 18 Dec reel \u2018Bhai jaisa hai apna\u2019 pulled 95% of its views from non-followers in the first hour. Quiet grind, loud results.',
       stats: [ { num: 32, lbl: 'IG Followers' }, { num: 189, lbl: 'Reel Views (First Hour)' } ],
       skills: [ { name: 'Consistency', val: 88 } ],
@@ -402,7 +402,7 @@
 
     /* ----- players ----- */
     async listPlayers() {
-      const order = ['cheeta', 'prince', 'falcon', 'bsa-secure', 'secure'];
+      const order = ['cheeta', 'falcon', 'rafter', 'bsa-secure', 'secure', 'prince'];
       const sortPlayers = list => list.slice().sort((a, b) => {
         const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
