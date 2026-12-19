@@ -20,6 +20,7 @@
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
 <script src="assets/app.js?v=20261219o" defer></script>
+<script src="assets/jersey3d.js?v=20261219a" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -78,7 +79,46 @@
   </div>
 </section>
 
-<section class="section-alt">
+<style>
+.jersey3d-wrap{position:relative;max-width:640px;margin:26px auto 0;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(229,9,20,.16),rgba(10,10,14,.65) 62%);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#jersey3d{display:block;width:100%;height:520px;cursor:grab}
+#jersey3d:active{cursor:grabbing}
+.jersey3d-btns{position:absolute;top:14px;right:14px;display:flex;gap:8px}
+.jersey3d-btns button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;font-weight:700;font-size:13px;cursor:pointer;backdrop-filter:blur(6px)}
+.jersey3d-btns button:hover{background:#e50914;border-color:#e50914}
+.jersey3d-hint{position:absolute;left:14px;bottom:12px;color:rgba(255,255,255,.65);font-size:12px;letter-spacing:.04em}
+.jersey-caption{text-align:center;font-family:Anton,sans-serif;font-size:26px;letter-spacing:.14em;margin-top:18px;color:#fff}
+.jersey-caption span{color:var(--red)}
+@media(max-width:640px){#jersey3d{height:430px}}
+</style>
+
+<section class="section-alt" id="bsa-jersey">
+  <div class="wrap">
+    <div class="eyebrow reveal">Official Kit</div>
+    <h2 class="reveal">The <span class="grad">BSA jersey</span></h2>
+    <p class="sub reveal">Our official match jersey in 3D — blackout base, white claw marks and the BOSS ARISE wordmark on the chest, PLAY. FIGHT. RISE. across the back. It spins on its own; drag it to turn it around.</p>
+    <div class="jersey3d-wrap reveal">
+      <canvas id="jersey3d" aria-label="3D model of the BSA jersey"></canvas>
+      <div class="jersey3d-btns"><button type="button" data-jview="front">Front</button><button type="button" data-jview="back">Back</button></div>
+      <div class="jersey3d-hint">DRAG TO ROTATE · 360°</div>
+    </div>
+    <div class="jersey-caption">BSA <span>jersey</span></div>
+    <div class="reveal" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px">
+      <span class="tag">Breathable mesh fabric</span>
+      <span class="tag">Lightweight &amp; comfortable</span>
+      <span class="tag">Moisture wicking</span>
+      <span class="tag">Durable &amp; stretchable</span>
+      <span class="tag">Bold design that stands out</span>
+    </div>
+    <div class="grid" style="margin-top:34px">
+      <div class="card tilt reveal"><div class="tag">Front</div><h3>Blackout chest, claw marks</h3><p>Deep black base with a white-striped V-neck collar, the BOSS ARISE wordmark on the chest and three white claw slashes cutting across the other side — the mark of the hunt.</p></div>
+      <div class="card tilt reveal"><div class="tag">Back</div><h3>Name, number, motto</h3><p>PLAY. FIGHT. RISE. runs across the shoulders above the player name and number — shown here as CHEETA 01, our Team Owner's kit.</p></div>
+      <div class="card tilt reveal"><div class="tag">Details</div><h3>Sleeves, mesh, patch</h3><p>White-striped sleeve cuffs, breathable white mesh side panels, sponsor marks on the sleeves and the ARISE shield patch at the hem. Built for long custom-lobby nights.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
   <div class="wrap">
     <h2 class="reveal">Mission &amp; <span class="grad">vision</span></h2>
     <div class="grid">
