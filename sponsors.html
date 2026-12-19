@@ -110,6 +110,8 @@
             <select id="fPackage"><option value="">— Select a package —</option><option>Title Partner</option><option>Jersey Partner</option><option>Content Partner</option><option>Community Partner</option><option>Other</option></select>
             <span class="err">Please select a package.</span></div>
           <div class="field full"><label for="fMessage">Tell us about your brand &amp; goals <span class="req">*</span></label><textarea id="fMessage" rows="4" placeholder="What does your brand do, and what would a successful partnership look like?"></textarea><span class="err">Please write at least a sentence or two.</span></div>
+          <div class="field full"><label for="fPhoto">Brand Logo / Photo (optional)</label><input id="fPhoto" type="file" accept="image/*"><span class="hint">Add your brand logo or a photo. It is compressed automatically before sending, and only BSA management sees it until your sponsorship is approved.</span><span class="err" id="photoErr">Please choose an image file (JPG, PNG or WebP).</span>
+            <div id="photoPreviewWrap" class="hidden" style="margin-top:10px"><img id="photoPreview" alt="Your uploaded brand photo preview" style="max-width:220px;max-height:220px;border-radius:12px;border:1px solid rgba(255,255,255,.18)"><div style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="photoRemove">Remove photo</button></div></div></div>
         </div>
         <div class="consent mt">
           <input type="checkbox" id="fConsent">
@@ -231,6 +233,62 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   $$('#sponsorForm input, #sponsorForm select, #sponsorForm textarea').forEach(el => el.addEventListener('input', () => { el.classList.remove('invalid'); const e = el.closest('.field') && el.closest('.field').querySelector('.err'); if (e) e.classList.remove('show'); }));
 
+  /* ---------- optional brand photo: compress client-side, store with inquiry ---------- */
+  let photoData = '';
+  function compressPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxSide = 800;
+          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0a0a0e'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          let q = 0.82;
+          let out = canvas.toDataURL('image/jpeg', q);
+          while (out.length > 650000 && q > 0.4) { q -= 0.12; out = canvas.toDataURL('image/jpeg', q); }
+          resolve(out);
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad-image')); };
+      img.src = url;
+    });
+  }
+  $('#fPhoto').addEventListener('change', async ev => {
+    const file = ev.target.files && ev.target.files[0];
+    const errEl = $('#photoErr');
+    errEl.classList.remove('show');
+    if (!file) { photoData = ''; $('#photoPreviewWrap').classList.add('hidden'); return; }
+    if (!/^image\//.test(file.type) || file.size > 15 * 1024 * 1024) {
+      photoData = ''; ev.target.value = '';
+      errEl.classList.add('show');
+      toast('Please choose an image file under 15 MB.');
+      return;
+    }
+    try {
+      photoData = await compressPhoto(file);
+      $('#photoPreview').src = photoData;
+      $('#photoPreviewWrap').classList.remove('hidden');
+      toast('Photo added ✅ It will be sent with your inquiry.');
+    } catch (e) {
+      photoData = ''; ev.target.value = '';
+      errEl.classList.add('show');
+      toast('That image could not be read. Please try another photo.');
+    }
+  });
+  $('#photoRemove').addEventListener('click', () => {
+    photoData = '';
+    $('#fPhoto').value = '';
+    $('#photoPreviewWrap').classList.add('hidden');
+  });
+
   $('#sponsorForm').addEventListener('submit', async ev => {
     ev.preventDefault();
     if (window.BSA.FIREBASE_READY && !user) { toast('Please sign in with Google first (Step 1 above), then submit.'); return; }
@@ -252,6 +310,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         contactName: $('#fContact').value.trim(),
         packageInterest: $('#fPackage').value,
         message: $('#fMessage').value.trim(),
+        photoData: photoData || '',
         status: 'Submitted',
         adminNotes: '',
         createdAt: new Date().toISOString()

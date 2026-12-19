@@ -204,6 +204,7 @@ service cloud.firestore {
         && isEmail(d.email) && d.emailLower == d.email.lower()
         && d.packageInterest in ['Title Partner', 'Jersey Partner', 'Content Partner', 'Community Partner', 'Other']
         && d.message is string && d.message.size() >= 10 && d.message.size() <= 2000
+        && (!('photoData' in d) || (d.photoData is string && d.photoData.size() <= 700000))
         && d.status == 'Submitted';
     }
 
@@ -243,7 +244,7 @@ service cloud.firestore {
       allow create, update: if isSuperAdmin()
         && request.resource.data.brandName is string && request.resource.data.brandName.size() >= 2
         && request.resource.data.active is bool
-        && (!('logoUrl' in request.resource.data) || (request.resource.data.logoUrl is string && request.resource.data.logoUrl.size() <= 500));
+        && (!('logoUrl' in request.resource.data) || (request.resource.data.logoUrl is string && request.resource.data.logoUrl.size() <= 700000));
       allow delete: if isSuperAdmin();
     }
 

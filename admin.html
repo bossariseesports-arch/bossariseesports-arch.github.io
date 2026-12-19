@@ -348,6 +348,7 @@
     <h2 style="font-size:1.3rem" id="smTitle">Sponsorship inquiry</h2>
     <p id="smStatusLine"></p>
     <div class="detail-grid" id="smDetails"></div>
+    <div class="field hidden" id="smPhotoWrap"><label>Brand photo / logo</label><img id="smPhoto" alt="Sponsor brand photo" style="max-width:260px;max-height:260px;border-radius:12px;border:1px solid rgba(255,255,255,.18)"></div>
     <div class="field"><label>Message</label><textarea id="smMessage" rows="4" readonly></textarea></div>
     <div class="field mt"><label for="smStatus">Status</label><select id="smStatus"><option>Submitted</option><option>Under Review</option><option>Approved</option><option>Rejected</option></select></div>
     <div class="field mt"><label for="smNotes">Private admin notes</label><textarea id="smNotes" rows="2" placeholder="Deal notes, follow-ups…"></textarea></div>
@@ -704,6 +705,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#smStatusLine').innerHTML = pill(a.status) + ' <span style="color:var(--muted);font-size:.88rem">' + esc(a.id) + '</span>';
     const rows = [['Contact', a.contactName], ['Gmail', a.email], ['Package', a.packageInterest], ['Applied', window.BSA.fmtDate(a.createdAt)]];
     $('#smDetails').innerHTML = rows.map(r => '<div><div class="d-lbl">' + esc(r[0]) + '</div><div class="d-val">' + esc(r[1]) + '</div></div>').join('');
+    if (a.photoData) { $('#smPhoto').src = a.photoData; $('#smPhotoWrap').classList.remove('hidden'); }
+    else { $('#smPhotoWrap').classList.add('hidden'); }
     $('#smMessage').value = a.message || '';
     $('#smStatus').value = window.BSA.SPONSOR_STATUSES.includes(a.status) ? a.status : 'Submitted';
     $('#smNotes').value = a.adminNotes || '';
@@ -721,7 +724,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#smApprove').addEventListener('click', async () => {
     if (!currentSponsor || !isSuper) return;
     const a = currentSponsor;
-    await Store.createSponsor({ brandName: a.brandName, logoUrl: '', packageInterest: a.packageInterest, active: true });
+    try {
+      await Store.createSponsor({ brandName: a.brandName, logoUrl: a.photoData || '', packageInterest: a.packageInterest, active: true });
+    } catch (e) {
+      await Store.createSponsor({ brandName: a.brandName, logoUrl: '', packageInterest: a.packageInterest, active: true });
+    }
     const patch = { status: 'Approved', adminNotes: $('#smNotes').value };
     await Store.updateSponsorApplication(a.id, patch);
     Object.assign(a, patch);
