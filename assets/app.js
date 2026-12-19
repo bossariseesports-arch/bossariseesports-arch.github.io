@@ -301,7 +301,7 @@
         const tex = new THREE.CanvasTexture(tc);
         const moon = new THREE.Mesh(
           new THREE.SphereGeometry(isHome ? 3.05 : 2.15, mobile ? 40 : 72, mobile ? 28 : 52),
-          new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: isHome ? .9 : .5, roughness: .95, metalness: .05 })
+          new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: isHome ? .9 : .5, roughness: .95, metalness: .05, color: 0x9d9d9d })
         );
         scene.add(moon);
         // starfield (homepage richer)
@@ -319,18 +319,19 @@
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false }));
         glow.scale.set(isHome ? 13.5 : 9.5, isHome ? 13.5 : 9.5, 1); scene.add(glow);
         scene.add(new THREE.AmbientLight(0xffffff, .32));
-        const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(5, 3, 6); scene.add(sun);
+        const sun = new THREE.DirectionalLight(0xffffff, 1.55); sun.position.set(5, 3, 6); scene.add(sun);
         const red = new THREE.PointLight(0xe50914, 55, 40); red.position.set(-6, -2, 4); scene.add(red);
         const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
         resize(); addEventListener('resize', resize);
-        const startX = isHome ? 2.35 : -2.6, startY = isHome ? 1.35 : 1.15;
+        const halfW = () => Math.tan((42 * Math.PI / 180) / 2) * 10 * (innerWidth / innerHeight);
+        const startX = (isHome ? 1 : -1) * Math.min(isHome ? 2.35 : 2.6, halfW() * .62), startY = isHome ? 1.35 : 1.15;
         let tx = startX, ty = startY, trot = 0, visible = true;
         moon.position.set(startX, startY, 0); glow.position.copy(moon.position);
         document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
         const onScroll = () => {
           const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
           const p = Math.min(1, Math.max(0, scrollY / max));
-          tx = isHome ? 2.35 - p * 4.7 : -2.6 + p * 5.2;   // homepage: right -> left; other pages left -> right
+          tx = isHome ? startX - p * startX * 2 : startX - p * startX * 2;   // travels across the visible width
           ty = startY - Math.sin(p * Math.PI) * (isHome ? 2.1 : 1.5);
           trot = p * Math.PI * (isHome ? 3.4 : 2.4);        // rotation driven by scroll
         };

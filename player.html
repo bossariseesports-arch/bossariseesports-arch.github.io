@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261219i">
+<link rel="stylesheet" href="assets/styles.css?v=20261219j">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219i" defer></script>
+<script src="assets/app.js?v=20261219j" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -86,7 +86,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const vbadge = '<span class="vbadge" title="BSA Verified team player"><svg viewBox="0 0 24 24"><path fill="#0095F6" d="M12 1.8l2.5 2 3.2-.3 1 3.1 2.9 1.4-1.2 3 1.2 3-2.9 1.4-1 3.1-3.2-.3-2.5 2-2.5-2-3.2.3-1-3.1L2.4 14l1.2-3-1.2-3 2.9-1.4 1-3.1 3.2.3z"/><path d="M8.6 12.4l2.3 2.3 4.5-4.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   let players = [];
   try { players = await Store.listPlayers(); } catch (e) { players = []; }
-  const p = players.find(x => (wantId && x.id === wantId) || (wantIgn && String(x.ign || '').toUpperCase() === wantIgn));
+  const slugOf = s => String(s || '').toLowerCase().replace(/^bsa[\s-]+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const wantSlug = slugOf(wantId);
+  const p = players.find(x => wantSlug && slugOf(x.ign) === wantSlug)
+    || players.find(x => (wantId && x.id === wantId) || (wantIgn && String(x.ign || '').toUpperCase() === wantIgn));
   if (!p) {
     wrap.innerHTML = '<div class="empty-box"><h3>Player not found</h3><p>This profile link does not match a current BOSS ARISE roster player.</p><p class="mt"><a class="btn btn-sky" href="players.html">View the full roster</a></p></div>';
     return;
@@ -115,7 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div><div class="pm-lbl">Previous Team</div><div class="pm-val">${prof && prof.previousTeam ? esc(prof.previousTeam) : '—'}</div></div>
           </div>
           ${prof ? `<p class="mt"><a class="btn btn-sky btn-sm" href="verify.html?id=${esc(prof.bsaId)}">✓ Verify BSA ID</a></p>` : ''}
-          <div class="chips" style="justify-content:center">${(p.socials || []).map(s => `<span class="chip"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></span>`).join('')}</div>
+          <div class="chips" style="justify-content:center">${(p.socials || []).map(s => `<span class="chip"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(String(s.label||'').replace(/^@+/,'@'))}</a></span>`).join('')}</div>
         </div>
       </div>
       <div>
