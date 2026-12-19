@@ -20,7 +20,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219o" defer></script>
+<script src="assets/app.js?v=20261219s" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -209,7 +209,8 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const { Store, esc, $ } = window.BSA;
   // Featured players (real data; admin edits flow through automatically)
-  const players = await Store.listPlayers();
+  let players = await Store.listPlayers();
+  function renderFeatured() {
   $('#featuredPlayers').innerHTML = players.map((p, i) => `
     <a class="roster-card reveal ${String(p.ign || '').toUpperCase() === 'BSA CHEETA' ? 'owner' : ''}" href="player.html?id=${esc(p.id)}">
       <div class="rc-num">${String(i + 1).padStart(2, '0')}</div>
@@ -217,6 +218,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="rc-role">${esc(p.role)}${p.active === false ? ' · INACTIVE' : ''}</div>
       ${(p.stats || []).length ? `<div class="rc-stat"><b>${(+p.stats[0].num || 0).toLocaleString('en-IN')}</b> ${esc(p.stats[0].lbl)}</div>` : ''}
     </a>`).join('');
+  window.BSA.initReveals();
+  }
+  renderFeatured();
+  /* Live homepage roster + sponsors without manual refresh */
+  let homeSig = JSON.stringify(players);
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const np = await Store.listPlayers();
+      const sig = JSON.stringify(np);
+      if (sig !== homeSig) { homeSig = sig; players = np; renderFeatured(); }
+    } catch (e) { /* retry next tick */ }
+  }, 20000);
   // Announcements preview (top 3)
   let ann = [];
   try { ann = await Store.listAnnouncements(3); } catch (e) { ann = []; }

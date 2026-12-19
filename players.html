@@ -20,7 +20,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219o" defer></script>
+<script src="assets/app.js?v=20261219s" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -88,9 +88,10 @@
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   const { Store, esc, $ } = window.BSA;
-  const players = await Store.listPlayers();
-  const profiles = {};
+  let players = await Store.listPlayers();
+  let profiles = {};
   await Promise.all(players.map(async p => { try { profiles[p.id] = await Store.getPlayerProfileByIgn(p.ign); } catch (e) { profiles[p.id] = null; } }));
+  function renderPlayers() {
   function splitRole(role) {
     const r = String(role || '');
     if (r.includes('/')) { const parts = r.split('/').map(x => x.trim()); return [parts[0], parts[1] || '—']; }
@@ -125,6 +126,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   }).join('');
   window.BSA.initReveals();
   if (window.BSA.initTilt) window.BSA.initTilt();
+  }
+  renderPlayers();
+  /* Live roster: Active/Inactive + card changes appear without manual refresh */
+  let rosterSig = JSON.stringify(players) + JSON.stringify(profiles);
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const np = await Store.listPlayers();
+      const nprof = {};
+      await Promise.all(np.map(async p => { try { nprof[p.id] = await Store.getPlayerProfileByIgn(p.ign); } catch (e) { nprof[p.id] = null; } }));
+      const sig = JSON.stringify(np) + JSON.stringify(nprof);
+      if (sig !== rosterSig) { rosterSig = sig; players = np; profiles = nprof; renderPlayers(); }
+    } catch (e) { /* retry next tick */ }
+  }, 20000);
   // Deep-link scroll (e.g. players.html#cheeta)
   if (location.hash) { const t = document.querySelector(location.hash); if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth' }), 350); }
 });

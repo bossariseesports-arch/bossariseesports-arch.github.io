@@ -1269,13 +1269,14 @@
     if (pages.join === false) $$('[data-join-cta]').forEach(el => { el.style.display = 'none'; });
   }
   function showPageOff(pages) {
+    document.body.dataset.bsaGateOff = '1';
     document.documentElement.style.visibility = '';
     const on = PAGE_DEFS.filter(p => pages[p.key] !== false && ['players','verify','sponsors','about'].includes(p.key));
     const links = on.map(p => '<a class="btn btn-ghost" href="' + p.href + '">' + p.label.replace(' (Player Cards)','') + '</a>').join('');
     document.title = 'BOSS ARISE — Page Unavailable';
     document.body.innerHTML =
       '<div class="site-closed">' +
-      '<div class="sc-brand">BSA<span class="logo-dot">.</span>ESPORTS</div>' +
+      '<div class="sc-brand">BSA ESPORTS</div>' +
       '<h1>This page is <span class="hero-red">unavailable</span></h1>' +
       '<p class="sc-msg">This section is currently closed. Explore the open sections of BOSS ARISE below.</p>' +
       '<p class="sc-tag">BUILD. COMPETE. DOMINATE.</p>' +
@@ -1296,15 +1297,20 @@
     const pk = currentPageKey();
     if (s.siteOpen !== false) {
       if (pk && pages[pk] === false) { showPageOff(pages); }
-      else { document.documentElement.style.visibility = ''; var eg = document.getElementById('bsa-early-gate'); if (eg) eg.remove(); hideOffNavLinks(pages); }
+      else {
+        /* Page was OFF and got switched back ON — reload to restore full content */
+        if (document.body && document.body.dataset.bsaGateOff === '1') { location.reload(); return; }
+        document.documentElement.style.visibility = ''; var eg = document.getElementById('bsa-early-gate'); if (eg) eg.remove(); hideOffNavLinks(pages);
+      }
       return;
     }
+    document.body.dataset.bsaGateOff = '1';
     const msg = String(s.closedMessage || 'Website is closed. Come tomorrow.').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
     document.documentElement.style.visibility = '';
     document.title = 'BOSS ARISE — Website Closed';
     document.body.innerHTML =
       '<div class="site-closed">' +
-      '<div class="sc-brand">BSA<span class="logo-dot">.</span>ESPORTS</div>' +
+      '<div class="sc-brand">BSA ESPORTS</div>' +
       '<h1>Website is <span class="hero-red">closed</span></h1>' +
       '<p class="sc-msg">' + msg + '</p>' +
       '<p class="sc-tag">BUILD. COMPETE. DOMINATE.</p>' +
@@ -1316,6 +1322,8 @@
   /* ---------------- boot ---------------- */
   document.addEventListener('DOMContentLoaded', () => {
     applySiteGate();
+    /* Live gate: page ON/OFF changes apply without manual refresh */
+    setInterval(() => { if (!document.hidden) applySiteGate(); }, 20000);
     initLoader();
     injectLogo();
     initNav();

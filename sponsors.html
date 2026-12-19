@@ -20,7 +20,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219r" defer></script>
+<script src="assets/app.js?v=20261219s" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="assets/payments-config.js"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
@@ -179,15 +179,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   const { Store, $, $$, esc, toast } = window.BSA;
   if (!window.BSA.FIREBASE_READY) $('#demoNote').style.display = 'block';
   let sponsors = [];
-  try { sponsors = (await Store.listSponsors()).filter(s => s.active !== false); } catch (e) { sponsors = []; }
-  $('#sponsorList').innerHTML = sponsors.length ? sponsors.map(s => `
+  function renderShowcase() {
+    $('#sponsorList').innerHTML = sponsors.length ? sponsors.map(s => `
     <div class="card reveal" style="text-align:center">
       ${s.logoUrl ? `<img class="sponsor-logo" src="${esc(s.logoUrl)}" alt="${esc(s.brandName)} logo" onerror="this.style.display='none'">` : ''}
       <div class="tag">${esc(s.packageInterest || 'Partner')}</div>
       <h3>${esc(s.brandName)}</h3>
     </div>`).join('') : `
     <div class="empty-box reveal"><h3>Sponsor showcase opens soon</h3><p>Your brand could be the first name here. Submit the inquiry below and let's build together.</p></div>`;
-  window.BSA.initReveals();
+    window.BSA.initReveals();
+  }
+  try { sponsors = (await Store.listSponsors()).filter(s => s.active !== false); } catch (e) { sponsors = []; }
+  renderShowcase();
+  /* Live showcase: newly approved sponsors appear without manual refresh */
+  let showcaseSig = JSON.stringify(sponsors);
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const ns = (await Store.listSponsors()).filter(s => s.active !== false);
+      const sig = JSON.stringify(ns);
+      if (sig !== showcaseSig) { showcaseSig = sig; sponsors = ns; renderShowcase(); }
+    } catch (e) { /* retry next tick */ }
+  }, 20000);
 
   let user = null;
   function renderAuth() {

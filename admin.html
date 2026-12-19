@@ -17,7 +17,7 @@
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261219r" defer></script>
+<script src="assets/app.js?v=20261219s" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -77,7 +77,12 @@
     <div id="dash" style="display:none">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px">
         <p style="color:var(--muted)" id="adminWho"></p>
-        <button class="btn btn-ghost btn-sm" id="lockBtn" type="button">Lock Dashboard</button>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span id="liveBadge" style="color:var(--green);font-weight:700;font-size:.9rem">● Live</span>
+          <span id="liveUpdated" style="color:var(--muted);font-size:.85rem"></span>
+          <button class="btn btn-sky btn-sm" id="refreshNowBtn" type="button">↻ Refresh Now</button>
+          <button class="btn btn-ghost btn-sm" id="lockBtn" type="button">Lock Dashboard</button>
+        </div>
       </div>
 
       <div class="admin-stats">
@@ -437,10 +442,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   const { Store, $, $$, esc, toast } = window.BSA;
   let apps = [], players = [], partnerApps = [], partnerTeams = [], sponsorApps = [], sponsorPayments = [], sponsors = [], announcements = [], tournaments = [], roles = [], attendance = [], messages = [], audit = [];
   let currentApp = null, currentPartner = null, currentSponsor = null, editingPlayerId = null, editingAnnId = null, editingTourId = null;
-  let myRole = 'Member', isSuper = false, isMgmt = false;
+  let myRole = 'Member', isSuper = false, isMgmt = false, isAuthed = false;
 
   /* ---------- gate ---------- */
   async function showDash(who) {
+    isAuthed = true;
     $('#gateCard').style.display = 'none';
     $('#dash').style.display = 'block';
     myRole = window.BSA.FIREBASE_READY ? await Store.getMyRole() : 'Super Admin';
@@ -452,7 +458,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if ((need === 'super' && !isSuper) || (need === 'mgmt' && !isMgmt)) t.style.display = 'none';
     });
     if (!isSuper) { $('#mDelete').style.display = 'none'; $('#pmApprove').style.display = 'none'; $('#pmDelete').style.display = 'none'; $('#smApprove').style.display = 'none'; $('#smDelete').style.display = 'none'; }
-    loadAll();
+    await loadAll();
+    startLive();
   }
   if (window.BSA.FIREBASE_READY) {
     $('#gateFirebase').style.display = 'block';
@@ -524,6 +531,59 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#recruitStateTxt').textContent = settings.open ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
     $('#scrimsInput').value = settings.scrimsText || '';
   }
+  /* ---------- live auto-refresh (no manual refresh needed) ---------- */
+  let liveTimer = null, liveBusy = false;
+  function sigOf(list, fn) { return list.map(fn).join('|'); }
+  async function liveTick(manual) {
+    if (liveBusy || !isAuthed) return;
+    if (document.hidden && !manual) return;
+    liveBusy = true;
+    const safe = async (fn, dflt) => { try { return await fn(); } catch (e) { return dflt; } };
+    try {
+      const prevAppIds = new Set(apps.map(a => a.id));
+      const prevSponsorIds = new Set(sponsorApps.map(a => a.id));
+      const prevPay = {}; sponsorPayments.forEach(p => { prevPay[p.id] = p.status; });
+      const [nApps, nPartners, nSponsors, nPayments, nShowcase] = await Promise.all([
+        safe(() => Store.listApplications(), apps),
+        safe(() => Store.listPartnerApplications(), partnerApps),
+        safe(() => Store.listSponsorApplications(), sponsorApps),
+        safe(() => Store.listSponsorPayments(), sponsorPayments),
+        safe(() => Store.listSponsors(), sponsors)
+      ]);
+      apps = nApps; partnerApps = nPartners; sponsorApps = nSponsors; sponsorPayments = nPayments; sponsors = nShowcase;
+      for (const sa of sponsorApps) { await Store.syncSponsorStatus(sa); }
+      renderStats(); renderApps(); renderPartners(); renderSponsors();
+      /* change alerts */
+      apps.forEach(a => { if (!prevAppIds.has(a.id)) toast('🆕 Nayi player application: ' + (a.ign || a.fullName || a.id)); });
+      sponsorApps.forEach(a => { if (!prevSponsorIds.has(a.id)) toast('🆕 Nayi sponsor inquiry: ' + (a.brandName || a.id)); });
+      sponsorPayments.forEach(p => {
+        if (!(p.id in prevPay)) toast('💳 UTR submit hua: ' + p.id + ' (₹' + (p.amount || '') + ')');
+        else if (prevPay[p.id] !== p.status) toast('💳 Payment update: ' + p.id + ' → ' + p.status);
+      });
+      /* if sponsor modal is open, refresh its payment info live (inputs untouched) */
+      if (currentSponsor && $('#sponsorModal').classList.contains('open')) {
+        const st = await Store.getSponsorStatus(currentSponsor.id).catch(() => null);
+        const pay = sponsorPayments.find(p => p.id === currentSponsor.id);
+        const payStatus = (st && st.paymentStatus) || (pay && pay.status) || 'Not Paid';
+        $('#smPayInfo').innerHTML = pay
+          ? 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b><br>UTR: <b style="color:#fff">' + esc(pay.utr || '') + '</b> · Amount: <b style="color:#fff">₹' + esc(String(pay.amount || '')) + '</b> · Ref: ' + esc(pay.txnRef || '') + '<br>Submitted: ' + esc(window.BSA.fmtDate(pay.createdAt))
+          : 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b> — sponsor ne abhi UTR submit nahi kiya.';
+      }
+      const lu = $('#liveUpdated');
+      if (lu) lu.textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (manual) toast('Refresh ho gaya ✅');
+    } catch (e) { /* next tick retries */ }
+    liveBusy = false;
+  }
+  function startLive() {
+    if (liveTimer) return;
+    liveTimer = setInterval(() => liveTick(false), 12000);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const rb = document.getElementById('refreshNowBtn');
+    if (rb) rb.addEventListener('click', () => liveTick(true));
+  });
+
   function renderStats() {
     $('#stTotal').textContent = apps.length;
     $('#stPending').textContent = apps.filter(a => ['Pending', 'Under Review'].includes(a.status)).length;
