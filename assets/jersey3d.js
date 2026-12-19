@@ -100,8 +100,8 @@
     ctx.fillStyle = white; ctx.fillRect(1336, 0, 400, 24);
     ctx.fillStyle = '#0b0b0d'; ctx.fillRect(1336, 24, 400, 6);
     ctx.fillStyle = white; ctx.textAlign = 'center';
-    ctx.font = '700 27px Inter, sans-serif';
-    ctx.fillText('P L A Y .   F I G H T .   R I S E .', 1536, 218);
+    ctx.font = '700 33px Inter, sans-serif';
+    ctx.fillText('P L A Y .   F I G H T .   R I S E .', 1536, 232);
     ctx.font = '900 138px Anton, "Arial Black", sans-serif';
     ctx.fillText('CHEETA', 1536, 354);
     ctx.font = '900 370px Anton, "Arial Black", sans-serif';
