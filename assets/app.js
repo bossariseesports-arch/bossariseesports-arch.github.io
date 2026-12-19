@@ -414,6 +414,11 @@
       if (await initFirebase()) { await fbDb.collection('players').doc(id).delete(); return; }
       LS.set('bsa_players', LS.get('bsa_players', DEFAULT_PLAYERS).filter(p => p.id !== id));
     },
+    async setPlayerActive(id, active) {
+      if (await initFirebase()) { await fbDb.collection('players').doc(id).update({ active: !!active }); return; }
+      const list = LS.get('bsa_players', DEFAULT_PLAYERS).map(p => p.id === id ? Object.assign({}, p, { active: !!active }) : p);
+      LS.set('bsa_players', list);
+    },
 
     /* ----- contact messages ----- */
     async submitMessage(msg) {

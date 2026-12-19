@@ -197,7 +197,7 @@
         <p class="sub" style="margin-bottom:18px">Manage the public player profiles shown on the Teams page. Personal contact details are never shown publicly.</p>
         <div class="toolbar"><button class="btn btn-sky btn-sm" id="addPlayerBtn" type="button">+ Add Player</button></div>
         <div class="table-wrap">
-          <table><thead><tr><th>IGN</th><th>Name</th><th>Role</th><th>BSA Player ID</th><th></th></tr></thead><tbody id="playersBody"></tbody></table>
+          <table><thead><tr><th>IGN</th><th>Name</th><th>Role</th><th>BSA Player ID</th><th>Status</th><th></th></tr></thead><tbody id="playersBody"></tbody></table>
         </div>
       </div>
 
@@ -378,6 +378,7 @@
       <div class="field full"><label for="pAch">Achievements (one per line)</label><textarea id="pAch" rows="3"></textarea></div>
       <div class="field full"><label for="pChips">Chips (comma separated)</label><input id="pChips" type="text" placeholder="e.g. FFIC #217, Road to 1K"></div>
       <div class="field full"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input id="pVerified" type="checkbox" style="width:20px;height:20px;accent-color:#E50914"> BSA Verified badge — show the verified badge on this player's public card (team members)</label></div>
+      <div class="field full"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input id="pActive" type="checkbox" style="width:20px;height:20px;accent-color:#E50914"> Active player — shown on the public roster (untick to make Inactive and hide the card)</label></div>
     </div>
     <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-sky btn-sm" id="pSave" type="button">Save Player</button>
@@ -800,10 +801,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       let prof = null;
       try { prof = await Store.getPlayerProfileByIgn(p.ign); } catch (e) { prof = null; }
       const idCell = prof ? '<b>' + esc(prof.bsaId) + '</b>' : '<button class="btn btn-sky btn-sm" data-bsaid="' + esc(p.id) + '">Create BSA ID</button>';
-      rows.push('<tr><td><b>' + esc(p.ign) + '</b></td><td>' + esc(p.name || '') + '</td><td>' + esc(p.role) + '</td><td>' + idCell + '</td><td><button class="btn btn-ghost btn-sm" data-edit="' + esc(p.id) + '">Edit</button></td></tr>');
+      const isActive = p.active !== false;
+      const statusBtn = '<button class="btn ' + (isActive ? 'btn-sky' : 'btn-ghost') + ' btn-sm" data-active-toggle="' + esc(p.id) + '" title="Click to switch">' + (isActive ? '● Active' : '○ Inactive') + '</button>';
+      rows.push('<tr><td><b>' + esc(p.ign) + '</b></td><td>' + esc(p.name || '') + '</td><td>' + esc(p.role) + '</td><td>' + idCell + '</td><td>' + statusBtn + '</td><td><button class="btn btn-ghost btn-sm" data-edit="' + esc(p.id) + '">Edit</button></td></tr>');
     }
     $('#playersBody').innerHTML = rows.join('');
     $$('#playersBody [data-edit]').forEach(b => b.addEventListener('click', () => openPlayer(b.dataset.edit)));
+    $$('#playersBody [data-active-toggle]').forEach(b => b.addEventListener('click', async () => {
+      const p = players.find(x => x.id === b.dataset.activeToggle);
+      if (!p) return;
+      const next = p.active === false;
+      b.disabled = true; b.textContent = 'Saving…';
+      try {
+        await Store.setPlayerActive(p.id, next);
+        await Store.logAudit('player.active', p.ign + ' -> ' + (next ? 'Active' : 'Inactive'));
+        p.active = next;
+        toast(p.ign + (next ? ' is now Active ✅' : ' is now Inactive — hidden from public roster'));
+        renderPlayers();
+      } catch (e) { toast('Could not change status. Try again.'); renderPlayers(); }
+    }));
     $$('#playersBody [data-bsaid]').forEach(b => b.addEventListener('click', async () => {
       const p = players.find(x => x.id === b.dataset.bsaid);
       if (!p) return;
@@ -837,6 +853,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#pFfUid').dataset.dirty = '';
     if (id) { const myId = id; Store.getPlayerProfileByIgn(p.ign).then(pr => { if (pr && editingPlayerId === myId && !$('#pFfUid').dataset.dirty) $('#pFfUid').value = pr.ffUid || ''; }).catch(() => {}); }
     $('#pVerified').checked = !!p.verified;
+    $('#pActive').checked = p.active !== false;
     $('#pAch').value = (p.achievements || []).join('\n');
     $('#pChips').value = (p.chips || []).join(', ');
     $('#pDelete').style.display = id ? 'inline-block' : 'none';
@@ -863,7 +880,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     const achievements = $('#pAch').value.split('\n').map(s => s.trim()).filter(Boolean);
     const chips = $('#pChips').value.split(',').map(s => s.trim()).filter(Boolean);
-    const updated = Object.assign({}, existing, { id: id, ign: ign, name: $('#pName').value.trim(), role: role, bio: $('#pBio').value.trim(), stats: stats, skills: skills, socials: socials, chips: chips, achievements: achievements, sortOrder: $('#pSort').value ? +$('#pSort').value : null, verified: $('#pVerified').checked, photoUrl: $('#pPhoto').value.trim() });
+    const updated = Object.assign({}, existing, { id: id, ign: ign, name: $('#pName').value.trim(), role: role, bio: $('#pBio').value.trim(), stats: stats, skills: skills, socials: socials, chips: chips, achievements: achievements, sortOrder: $('#pSort').value ? +$('#pSort').value : null, verified: $('#pVerified').checked, active: $('#pActive').checked, photoUrl: $('#pPhoto').value.trim() });
     const i = players.findIndex(p => p.id === id);
     if (i >= 0) players[i] = updated; else players.push(updated);
     await Store.savePlayers(players);
