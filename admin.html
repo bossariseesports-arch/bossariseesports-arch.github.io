@@ -10,11 +10,14 @@
 <meta property="og:description" content="BSA organization management. Authorized administrators only.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261218f">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=20261219f">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
-<script src="assets/app.js?v=20261218f" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="assets/app.js?v=20261219f" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -178,6 +181,7 @@
             <div class="field"><label for="tourDate">Date</label><input id="tourDate" type="text" placeholder="e.g. 12 Jan 2027"></div>
             <div class="field"><label for="tourStatus">Status</label><select id="tourStatus"><option>Upcoming</option><option>Ongoing</option><option>Completed</option></select></div>
             <div class="field"><label for="tourMvp">MVP</label><input id="tourMvp" type="text" placeholder="MVP IGN (verified results only)"></div>
+            <div class="field"><label for="tourPrize">Prize Pool (optional)</label><input id="tourPrize" type="text" placeholder="Only if officially confirmed"></div>
             <div class="field full"><label for="tourDesc">Description</label><textarea id="tourDesc" rows="2" placeholder="Format, prize, registration details…"></textarea></div>
             <div class="field full"><label for="tourResults">Results (verified)</label><textarea id="tourResults" rows="2" placeholder="Points table / winners — publish only after manual verification"></textarea></div>
           </div>
@@ -764,7 +768,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const t = tournaments.find(x => x.id === b.dataset.touredit); if (!t) return;
       editingTourId = t.id;
       $('#tourName').value = t.name; $('#tourDate').value = t.date || ''; $('#tourStatus').value = t.status || 'Upcoming';
-      $('#tourMvp').value = t.mvp || ''; $('#tourDesc').value = t.description || ''; $('#tourResults').value = t.resultsText || '';
+      $('#tourMvp').value = t.mvp || ''; $('#tourPrize').value = t.prizePool || ''; $('#tourDesc').value = t.description || ''; $('#tourResults').value = t.resultsText || '';
       $('#tourFormTitle').textContent = 'Edit tournament';
       $('#tourCancel').classList.remove('hidden');
     }));
@@ -778,7 +782,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   function resetTourForm() {
     editingTourId = null;
-    ['tourName', 'tourDate', 'tourMvp', 'tourDesc', 'tourResults'].forEach(id => $('#' + id).value = '');
+    ['tourName', 'tourDate', 'tourMvp', 'tourPrize', 'tourDesc', 'tourResults'].forEach(id => $('#' + id).value = '');
     $('#tourStatus').value = 'Upcoming';
     $('#tourFormTitle').textContent = 'New tournament';
     $('#tourCancel').classList.add('hidden');
@@ -787,7 +791,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#tourSave').addEventListener('click', async () => {
     const name = $('#tourName').value.trim();
     if (name.length < 2) { toast('Tournament name is required.'); return; }
-    const saved = await Store.saveTournament({ id: editingTourId, name: name, date: $('#tourDate').value.trim(), status: $('#tourStatus').value, description: $('#tourDesc').value.trim(), resultsText: $('#tourResults').value.trim(), mvp: $('#tourMvp').value.trim() });
+    const saved = await Store.saveTournament({ id: editingTourId, name: name, date: $('#tourDate').value.trim(), status: $('#tourStatus').value, description: $('#tourDesc').value.trim(), resultsText: $('#tourResults').value.trim(), mvp: $('#tourMvp').value.trim(), prizePool: $('#tourPrize').value.trim() });
     await Store.logAudit(editingTourId ? 'tournament.update' : 'tournament.create', saved.id || name);
     tournaments = await Store.listTournaments();
     resetTourForm(); renderTournaments();

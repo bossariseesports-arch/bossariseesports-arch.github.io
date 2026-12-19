@@ -136,13 +136,16 @@
 
   /* ---------------- loader ---------------- */
   function initLoader() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const l = document.createElement('div');
     l.id = 'loader';
     l.innerHTML = '<img data-logo alt="BOSS ARISE ESP logo"><div class="load-txt">BOSS ARISE ESP</div><div class="bar-wrap"><div class="bar-fill"></div></div>';
     document.body.appendChild(l);
     injectLogo();
-    window.addEventListener('load', () => setTimeout(() => l.classList.add('done'), 500));
-    setTimeout(() => l.classList.add('done'), 2600); // safety
+    const done = () => l.classList.add('done');
+    if (document.readyState === 'complete') setTimeout(done, 250);
+    else window.addEventListener('load', () => setTimeout(done, 250));
+    setTimeout(done, 900); // brand loader never exceeds ~900ms
   }
 
   /* ---------------- nav ---------------- */
@@ -158,6 +161,7 @@
 
   /* ---------------- particles ---------------- */
   function initParticles() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const c = document.createElement('canvas');
     c.id = 'particles';
     document.body.prepend(c);
@@ -166,7 +170,8 @@
     const rs = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
     rs(); addEventListener('resize', rs);
     const ps = [];
-    for (let i = 0; i < 65; i++) ps.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2 + .6, s: Math.random() * .5 + .15, o: Math.random() * .55 + .2, hue: Math.random() < .7 ? '229,9,20' : '255,255,255' });
+    const pCount = innerWidth < 700 ? 26 : 55;
+    for (let i = 0; i < pCount; i++) ps.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2 + .6, s: Math.random() * .5 + .15, o: Math.random() * .5 + .18, hue: Math.random() < .7 ? '229,9,20' : '255,255,255' });
     (function loop() {
       x.clearRect(0, 0, W, H);
       ps.forEach(p => { p.y -= p.s; if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fillStyle = 'rgba(' + p.hue + ',' + p.o + ')'; x.fill(); });
@@ -184,6 +189,20 @@
   window.BSA.animateCount = animateCount;
 
   function initReveals() {
+    const els = $$('.reveal:not(.in)');
+    if (window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('gsap-on');
+      gsap.registerPlugin(ScrollTrigger);
+      els.forEach(el => {
+        gsap.fromTo(el, { opacity: 0, y: 44 }, {
+          opacity: 1, y: 0, duration: 1.05, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+          onStart: () => { el.classList.add('in'); $$('.count', el).forEach(animateCount); $$('.bar i', el).forEach(b => { b.style.width = b.dataset.w + '%'; }); }
+        });
+      });
+      ScrollTrigger.refresh();
+      return;
+    }
     const io = new IntersectionObserver(es => {
       es.forEach(e => {
         if (!e.isIntersecting) return;
@@ -193,21 +212,141 @@
         io.unobserve(e.target);
       });
     }, { threshold: .15 });
-    $$('.reveal').forEach(el => io.observe(el));
+    els.forEach(el => io.observe(el));
   }
   window.BSA.initReveals = initReveals;
 
   function initTilt() {
-    if (matchMedia('(hover: none)').matches) return;
-    $$('.card.tilt').forEach(card => {
+    if (matchMedia('(hover: none)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    $$('.card.tilt, .player.tilt3d, .tilt3d').forEach(card => {
+      if (card.dataset.tiltBound) return; card.dataset.tiltBound = 1;
       card.addEventListener('mousemove', e => {
         const r = card.getBoundingClientRect();
-        const rx = ((e.clientY - r.top) / r.height - .5) * -7;
-        const ry = ((e.clientX - r.left) / r.width - .5) * 7;
-        card.style.transform = 'perspective(700px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) translateY(-3px)';
+        const rx = ((e.clientY - r.top) / r.height - .5) * -6;
+        const ry = ((e.clientX - r.left) / r.width - .5) * 6;
+        card.style.transform = 'perspective(900px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) translateY(-3px)';
       });
       card.addEventListener('mouseleave', () => { card.style.transform = ''; });
     });
+  }
+  window.BSA.initTilt = initTilt;
+
+  /* ---------------- smooth scroll + cinematic motion ---------------- */
+  function initMotion() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.Lenis) {
+      try {
+        const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+        window.BSA._lenis = lenis;
+        if (window.gsap && window.ScrollTrigger) {
+          lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add(t => lenis.raf(t * 1000));
+          gsap.ticker.lagSmoothing(0);
+        } else {
+          const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+          requestAnimationFrame(raf);
+        }
+        // anchor links through Lenis
+        $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+          const id = a.getAttribute('href');
+          if (id.length > 1 && $(id)) { e.preventDefault(); lenis.scrollTo(id, { offset: -80 }); }
+        }));
+      } catch (e) { /* native scroll fallback */ }
+    }
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      $$('[data-parallax]').forEach(el => {
+        const amt = parseFloat(el.dataset.parallax) || 40;
+        gsap.fromTo(el, { y: -amt / 2 }, { y: amt / 2, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+      });
+    }
+  }
+
+  /* ---------------- Three.js cinematic hero ---------------- */
+  function initHero3D() {
+    const canvas = $('#hero3d');
+    if (!canvas) return;
+    const small = innerWidth < 700;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || small || !window.WebGLRenderingContext) { canvas.remove(); return; }
+    const start = () => {
+      if (!window.THREE) { canvas.remove(); return; }
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050505, 0.055);
+        const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
+        camera.position.set(0, 0, 9);
+        // red atmospheric lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+        const redLight = new THREE.PointLight(0xe50914, 60, 30); redLight.position.set(-4, 2.5, 4); scene.add(redLight);
+        const deepLight = new THREE.PointLight(0x790000, 45, 30); deepLight.position.set(4.5, -2, 3); scene.add(deepLight);
+        // logo plane
+        let logoMesh = null;
+        if (window.BSA_LOGO) {
+          const tex = new THREE.TextureLoader().load(window.BSA_LOGO);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          logoMesh = new THREE.Mesh(new THREE.CircleGeometry(1.65, 64), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.35, metalness: 0.25 }));
+          logoMesh.position.set(0, 1.15, 0);
+          scene.add(logoMesh);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.035, 12, 90), new THREE.MeshStandardMaterial({ color: 0xe50914, emissive: 0xe50914, emissiveIntensity: 0.7, roughness: 0.3 }));
+          ring.position.copy(logoMesh.position); scene.add(ring);
+          logoMesh.userData.ring = ring;
+        }
+        // particle field
+        const pCount = 420, pos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) { pos[i * 3] = (Math.random() - 0.5) * 22; pos[i * 3 + 1] = (Math.random() - 0.5) * 13; pos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2; }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xff4d55, size: 0.045, transparent: true, opacity: 0.75 }));
+        scene.add(particles);
+        // floating shards
+        const shards = [];
+        const shardGeo = new THREE.IcosahedronGeometry(0.16, 0);
+        const shardMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x790000, emissiveIntensity: 0.55, roughness: 0.4, metalness: 0.6 });
+        for (let i = 0; i < 14; i++) {
+          const m = new THREE.Mesh(shardGeo, shardMat);
+          m.position.set((Math.random() - 0.5) * 13, (Math.random() - 0.5) * 7, -1 - Math.random() * 4);
+          m.userData.s = 0.3 + Math.random() * 0.8;
+          scene.add(m); shards.push(m);
+        }
+        const resize = () => {
+          const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+          renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+        };
+        resize(); addEventListener('resize', resize);
+        let running = true, scrollP = 0;
+        new IntersectionObserver(es => { running = es[0].isIntersecting; }, { threshold: 0.02 }).observe(canvas);
+        const onScroll = () => {
+          const hero = canvas.parentElement;
+          const r = hero.getBoundingClientRect();
+          scrollP = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+        };
+        addEventListener('scroll', onScroll, { passive: true }); onScroll();
+        const clock = new THREE.Clock();
+        (function animate() {
+          requestAnimationFrame(animate);
+          if (!running) return;
+          const t = clock.getElapsedTime();
+          if (logoMesh) {
+            logoMesh.rotation.y = Math.sin(t * 0.45) * 0.28 + scrollP * 0.9;
+            logoMesh.rotation.x = Math.cos(t * 0.35) * 0.08;
+            logoMesh.position.y = 1.15 + Math.sin(t * 0.7) * 0.07 - scrollP * 0.7;
+            logoMesh.userData.ring.rotation.z = t * 0.25;
+            logoMesh.userData.ring.position.y = logoMesh.position.y;
+            logoMesh.userData.ring.rotation.y = logoMesh.rotation.y;
+          }
+          particles.rotation.y = t * 0.02;
+          shards.forEach((m, i) => { m.rotation.x = t * m.userData.s; m.rotation.y = t * m.userData.s * 0.8; m.position.y += Math.sin(t * m.userData.s + i) * 0.0016; });
+          camera.position.z = 9 - scrollP * 2.4;
+          camera.position.y = scrollP * -0.9;
+          camera.lookAt(0, 0.4, 0);
+          renderer.render(scene, camera);
+        })();
+      } catch (e) { canvas.remove(); }
+    };
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start);
   }
 
   /* ---------------- ticker + typewriter ---------------- */
@@ -407,18 +546,28 @@
         const batch = fbDb.batch();
         players.forEach(p => batch.set(fbDb.collection('players').doc(p.id), p));
         await batch.commit();
-        return;
+      } else {
+        LS.set('bsa_players', players);
       }
-      LS.set('bsa_players', players);
+      for (const p of players) { await this._syncProfileStatus(p.ign, p.active !== false); }
     },
     async deletePlayer(id) {
       if (await initFirebase()) { await fbDb.collection('players').doc(id).delete(); return; }
       LS.set('bsa_players', LS.get('bsa_players', DEFAULT_PLAYERS).filter(p => p.id !== id));
     },
     async setPlayerActive(id, active) {
-      if (await initFirebase()) { await fbDb.collection('players').doc(id).set({ active: !!active }, { merge: true }); return; }
-      const list = LS.get('bsa_players', DEFAULT_PLAYERS).map(p => p.id === id ? Object.assign({}, p, { active: !!active }) : p);
+      const next = !!active;
+      if (await initFirebase()) {
+        const ref = fbDb.collection('players').doc(id);
+        const snap = await ref.get();
+        await ref.set({ active: next }, { merge: true });
+        await this._syncProfileStatus(snap.exists ? snap.data().ign : '', next);
+        return;
+      }
+      const list = LS.get('bsa_players', DEFAULT_PLAYERS).map(p => p.id === id ? Object.assign({}, p, { active: next }) : p);
       LS.set('bsa_players', list);
+      const me = list.find(p => p.id === id);
+      await this._syncProfileStatus(me ? me.ign : '', next);
     },
 
     /* ----- contact messages ----- */
@@ -737,7 +886,7 @@
       const profile = {
         bsaId: bsaId, uid: player.uid || '', name: player.name || '', ign: player.ign || '',
         ffUid: player.ffUid || '', primaryRole: parts[0] || '', secondaryRole: parts[1] || '',
-        experienceYears: null, previousTeam: '', team: 'BOSS ARISE', status: 'Active',
+        experienceYears: null, previousTeam: '', team: 'BOSS ARISE', status: player.active === false ? 'Inactive' : 'Active',
         photoUrl: player.photoUrl || ''
       };
       if (await this._fb()) {
@@ -795,6 +944,20 @@
       }
       const all = LS.get('bsa_player_profiles', {});
       return Object.values(all).find(p => this._ignSlug(p.ign) === slug) || null;
+    },
+    async _syncProfileStatus(ign, active) {
+      if (!ign) return false;
+      const prof = await this.getPlayerProfileByIgn(ign);
+      if (!prof || !prof.bsaId) return false;
+      const status = active ? 'Active' : 'Inactive';
+      if (prof.status === status) return true;
+      if (await this._fb()) {
+        await fbDb.collection('playerProfiles').doc(prof.bsaId).update({ status: status });
+        return true;
+      }
+      const all = LS.get('bsa_player_profiles', {});
+      if (all[prof.bsaId]) { all[prof.bsaId].status = status; LS.set('bsa_player_profiles', all); }
+      return true;
     },
     async setPlayerFfUid(ign, ffUid) {
       const prof = await this.getPlayerProfileByIgn(ign);
@@ -890,6 +1053,8 @@
     initTilt();
     initTicker();
     initTypewriter();
+    initMotion();
+    initHero3D();
     if (FIREBASE_READY) initFirebase();
   });
 })();

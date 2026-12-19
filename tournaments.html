@@ -10,11 +10,16 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bossariseesports-arch.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261219d">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=20261219f">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
-<script src="assets/app.js?v=20261219d" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
+<script src="assets/app.js?v=20261219f" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -43,6 +48,7 @@
   </div>
 </header>
 
+
 <div class="page-head">
   <div class="wrap">
     <h1>Tournaments &amp; <span class="grad">Scrims</span></h1>
@@ -52,12 +58,18 @@
 
 <section style="padding-top:36px">
   <div class="wrap">
-    <h2 class="reveal">Upcoming <span class="grad">tournaments</span></h2>
+    <div class="filter-tabs" id="tourTabs">
+      <button class="filter-tab active" data-filter="All">All</button>
+      <button class="filter-tab" data-filter="Upcoming">Upcoming</button>
+      <button class="filter-tab" data-filter="Ongoing">Ongoing</button>
+      <button class="filter-tab" data-filter="Completed">Completed</button>
+    </div>
+    <h2 class="reveal" style="margin-top:26px">Upcoming <span class="grad">tournaments</span></h2>
     <div class="grid" id="upcomingList"><p style="color:var(--muted)"><span class="spinner"></span>Loading…</p></div>
   </div>
 </section>
 
-<section class="section-alt">
+<section class="section-alt" id="resultsSection">
   <div class="wrap">
     <h2 class="reveal">Verified <span class="grad">results</span></h2>
     <div class="grid" id="resultsList"></div>
@@ -79,6 +91,7 @@
     </div>
   </div>
 </section>
+
 
 <footer>
   <div class="wrap">
@@ -102,29 +115,50 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (settings.scrimsText) $('#scrimsText').textContent = settings.scrimsText;
   let tours = [];
   try { tours = await Store.listTournaments(); } catch (e) { tours = []; }
-  const upcoming = tours.filter(t => t.status === 'Upcoming' || t.status === 'Ongoing');
-  const done = tours.filter(t => t.status === 'Completed');
-  $('#upcomingList').innerHTML = upcoming.length ? upcoming.map(t => `
-    <div class="card tilt reveal">
-      <div class="tag">${esc(t.status)}${t.date ? ' · ' + esc(t.date) : ''}</div>
-      <h3>${esc(t.name)}</h3>
-      <p>${esc(t.description || '')}</p>
-    </div>`).join('') : `
-    <div class="empty-box reveal"><h3>Next tournament — to be announced</h3><p>We're preparing for the next official season. Dates and brackets will be announced here and on Instagram as soon as they're confirmed. No rumours, only real announcements.</p><p class="mt"><a class="btn btn-ghost btn-sm" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Follow @bsa_esports_</a></p></div>`;
+  const deriveStatus = t => {
+    if (t.status === 'Upcoming' || t.status === 'Ongoing' || t.status === 'Completed') return t.status;
+    const d = t.date ? new Date(t.date) : null;
+    if (d && !isNaN(d)) return d.getTime() >= Date.now() ? 'Upcoming' : 'Completed';
+    return 'Upcoming';
+  };
+  const prizeLine = t => t.prizePool ? `<p class="mt"><b>Prize pool:</b> ${esc(t.prizePool)}</p>` : '';
   const ffic = `
     <div class="card tilt reveal">
       <div class="tag">Completed · Official</div>
       <h3>FFIC Open Qualifiers — #217</h3>
       <p>BOSS ARISE competed in the Free Fire India Championship open qualifiers and finished <b>#217</b>. Our first official credential — and the standard we now grind to beat.</p>
     </div>`;
-  $('#resultsList').innerHTML = ffic + done.map(t => `
-    <div class="card tilt reveal">
-      <div class="tag">Completed${t.date ? ' · ' + esc(t.date) : ''}</div>
-      <h3>${esc(t.name)}</h3>
-      ${t.resultsText ? `<p>${esc(t.resultsText)}</p>` : ''}
-      ${t.mvp ? `<p class="mt"><b>MVP:</b> ${esc(t.mvp)}</p>` : ''}
-    </div>`).join('');
-  window.BSA.initReveals();
+  function render(filter) {
+    const upcoming = tours.filter(t => { const s = deriveStatus(t); return (s === 'Upcoming' || s === 'Ongoing') && (filter === 'All' || s === filter); });
+    const done = tours.filter(t => deriveStatus(t) === 'Completed');
+    $('#upcomingList').innerHTML = upcoming.length ? upcoming.map(t => `
+      <div class="card tilt reveal">
+        <div class="tag">${esc(deriveStatus(t))}${t.date ? ' · ' + esc(t.date) : ''}</div>
+        <h3>${esc(t.name)}</h3>
+        <p>${esc(t.description || '')}</p>
+        ${prizeLine(t)}
+        ${t.resultsText ? `<p class="mt">${esc(t.resultsText)}</p>` : ''}
+        ${t.mvp ? `<p class="mt"><b>MVP:</b> ${esc(t.mvp)}</p>` : ''}
+      </div>`).join('') : (filter === 'Completed' ? `
+      <div class="empty-box reveal"><h3>No upcoming tournaments in this view</h3><p>Completed tournaments and verified results are listed below.</p></div>` : `
+      <div class="empty-box reveal"><h3>Next tournament — to be announced</h3><p>We're preparing for the next official season. Dates and brackets will be announced here and on Instagram as soon as they're confirmed. No rumours, only real announcements.</p><p class="mt"><a class="btn btn-ghost btn-sm" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Follow @bsa_esports_</a></p></div>`);
+    $('#resultsList').innerHTML = ffic + done.map(t => `
+      <div class="card tilt reveal">
+        <div class="tag">Completed${t.date ? ' · ' + esc(t.date) : ''}</div>
+        <h3>${esc(t.name)}</h3>
+        ${prizeLine(t)}
+        ${t.resultsText ? `<p>${esc(t.resultsText)}</p>` : ''}
+        ${t.mvp ? `<p class="mt"><b>MVP:</b> ${esc(t.mvp)}</p>` : ''}
+      </div>`).join('');
+    window.BSA.initReveals();
+    if (window.BSA.initTilt) window.BSA.initTilt();
+  }
+  render('All');
+  document.querySelectorAll('#tourTabs .filter-tab').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tourTabs .filter-tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    render(b.dataset.filter);
+  }));
 });
 </script>
 </body>
