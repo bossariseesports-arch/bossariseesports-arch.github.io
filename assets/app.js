@@ -238,6 +238,8 @@
       try {
         const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
         window.BSA._lenis = lenis;
+        window.BSA.stopScroll = () => { try { lenis.stop(); } catch (e) {} };
+        window.BSA.startScroll = () => { try { lenis.start(); } catch (e) {} };
         if (window.gsap && window.ScrollTrigger) {
           lenis.on('scroll', ScrollTrigger.update);
           gsap.ticker.add(t => lenis.raf(t * 1000));
@@ -695,10 +697,10 @@
       if (await this._fb()) {
         const doc = await fbDb.collection('settings').doc('recruitment').get();
         const d = doc.exists ? doc.data() : {};
-        return { open: d.open !== false, scrimsText: d.scrimsText || '', siteOpen: d.siteOpen !== false, closedMessage: d.closedMessage || 'Website is closed. Come tomorrow.' };
+        return { open: d.open !== false, scrimsText: d.scrimsText || '', siteOpen: d.siteOpen !== false, closedMessage: d.closedMessage || 'Website is closed. Come tomorrow.', pages: Object.assign({}, DEFAULT_PAGES, d.pages || {}) };
       }
       const s = LS.get('bsa_settings', {});
-      return { open: s.recruitmentOpen !== false, scrimsText: s.scrimsText || '', siteOpen: s.siteOpen !== false, closedMessage: s.closedMessage || 'Website is closed. Come tomorrow.' };
+      return { open: s.recruitmentOpen !== false, scrimsText: s.scrimsText || '', siteOpen: s.siteOpen !== false, closedMessage: s.closedMessage || 'Website is closed. Come tomorrow.', pages: Object.assign({}, DEFAULT_PAGES, s.pages || {}) };
     },
     async setSettings(patch) {
       if (await this._fb()) {
@@ -710,6 +712,7 @@
       if (patch.scrimsText != null) s.scrimsText = patch.scrimsText;
       if (patch.siteOpen != null) s.siteOpen = !!patch.siteOpen;
       if (patch.closedMessage != null) s.closedMessage = patch.closedMessage;
+      if (patch.pages != null) s.pages = Object.assign({}, DEFAULT_PAGES, s.pages || {}, patch.pages);
       LS.set('bsa_settings', s);
     },
 
@@ -1124,12 +1127,66 @@
   };
   window.BSA.Store = Store;
 
+
+  /* ---------------- page access (per-page ON/OFF) ---------------- */
+  const PAGE_DEFS = [
+    { key: 'home', label: 'Home', href: 'index.html' },
+    { key: 'players', label: 'Players (Player Cards)', href: 'players.html' },
+    { key: 'player', label: 'Player Profile', href: 'player.html' },
+    { key: 'verify', label: 'BSA ID Card Verify', href: 'verify.html' },
+    { key: 'tournaments', label: 'Tournaments', href: 'tournaments.html' },
+    { key: 'join', label: 'Join BSA (Recruitment Form)', href: 'join.html' },
+    { key: 'sponsors', label: 'Sponsors', href: 'sponsors.html' },
+    { key: 'news', label: 'News', href: 'news.html' },
+    { key: 'organization', label: 'Organization', href: 'organization.html' },
+    { key: 'about', label: 'About BOSS ARISE', href: 'about.html' },
+    { key: 'contact', label: 'Contact', href: 'contact.html' },
+    { key: 'dashboard', label: 'Dashboard', href: 'dashboard.html' },
+    { key: 'legal', label: 'Legal', href: 'legal.html' }
+  ];
+  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, tournaments: false, join: false, sponsors: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true };
+  window.BSA.PAGE_DEFS = PAGE_DEFS;
+  window.BSA.DEFAULT_PAGES = DEFAULT_PAGES;
+  function currentPageKey() {
+    const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const d = PAGE_DEFS.find(p => p.href === f);
+    return d ? d.key : null;
+  }
+  function hideOffNavLinks(pages) {
+    $$('.nav-links a').forEach(a => {
+      const href = (a.getAttribute('href') || '').split('#')[0].split('?')[0];
+      const d = PAGE_DEFS.find(p => p.href === href);
+      if (d && pages[d.key] === false) a.style.display = 'none';
+    });
+  }
+  function showPageOff(pages) {
+    const on = PAGE_DEFS.filter(p => pages[p.key] !== false && ['players','verify','sponsors','about'].includes(p.key));
+    const links = on.map(p => '<a class="btn btn-ghost" href="' + p.href + '">' + p.label.replace(' (Player Cards)','') + '</a>').join('');
+    document.title = 'BOSS ARISE — Page Unavailable';
+    document.body.innerHTML =
+      '<div class="site-closed">' +
+      '<div class="sc-brand">BSA<span class="logo-dot">.</span>ESPORTS</div>' +
+      '<h1>This page is <span class="hero-red">unavailable</span></h1>' +
+      '<p class="sc-msg">This section is currently closed. Explore the open sections of BOSS ARISE below.</p>' +
+      '<p class="sc-tag">BUILD. COMPETE. DOMINATE.</p>' +
+      '<div class="btns" style="justify-content:center;flex-wrap:wrap">' + links + '<a class="btn btn-sky" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Follow @bsa_esports_</a></div>' +
+      '<p class="sc-admin"><a href="admin.html">Admin login</a></p>' +
+      '</div>';
+  }
+
   /* ---------------- site on/off gate ---------------- */
   async function applySiteGate() {
     if (/admin\.html$/i.test(location.pathname)) return;
     let s = null;
     try { s = await Store.getSettings(); } catch (e) { return; }
-    if (!s || s.siteOpen !== false) return;
+    if (!s) return;
+    const pages = Object.assign({}, DEFAULT_PAGES, s.pages || {});
+    hideOffNavLinks(pages);
+    const pk = currentPageKey();
+    if (s.siteOpen !== false) {
+      if (pk && pages[pk] === false) showPageOff(pages);
+      return;
+    }
     const msg = String(s.closedMessage || 'Website is closed. Come tomorrow.').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
     document.title = 'BOSS ARISE — Website Closed';
     document.body.innerHTML =

@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261219l">
+<link rel="stylesheet" href="assets/styles.css?v=20261219n">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261219l" defer></script>
+<script src="assets/app.js?v=20261219n" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -265,6 +265,13 @@
           <div class="field mt"><label for="closedMsgInput">Message shown when website is OFF</label><input id="closedMsgInput" type="text" placeholder="Website is closed. Come tomorrow."></div>
           <div class="mt"><button class="btn btn-sky btn-sm" id="closedMsgSave" type="button">Save Closed Message</button></div>
         </div>
+
+        <div class="card mb">
+          <h3 style="margin:0 0 6px">Page Access — per page ON / OFF</h3>
+          <p style="color:var(--muted);font-size:.92rem;margin:0 0 8px">OFF pages show visitors an “unavailable” screen and disappear from the menu. Admin always stays open. Changes apply immediately.</p>
+          <div id="pageAccessList"></div>
+          <p id="pageAccessState" style="color:var(--muted);font-size:.9rem;margin-top:10px">Loading…</p>
+        </div>
         <div class="card mb">
           <div class="toggle-row">
             <div><h3 style="margin:0">Recruitment status</h3><p id="recruitStateTxt" style="color:var(--muted);font-size:.92rem">Loading…</p></div>
@@ -469,6 +476,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   }));
   $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modal-bg').classList.remove('open')));
   $$('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+  // While any modal is open, pause smooth scroll so Space/arrows type in fields instead of scrolling the page.
+  function syncModalScroll() {
+    const anyOpen = $$('.modal-bg.open').length > 0;
+    if (anyOpen) { if (window.BSA && BSA.stopScroll) BSA.stopScroll(); }
+    else if (window.BSA && BSA.startScroll) BSA.startScroll();
+  }
+  $$('.modal-bg').forEach(m => new MutationObserver(syncModalScroll).observe(m, { attributes: true, attributeFilter: ['class'] }));
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.closest('.modal-bg')) e.stopPropagation();
+  }, true);
+  const normTxt = v => String(v || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 
   /* ---------- data ---------- */
   async function loadAll() {
@@ -490,6 +509,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#siteStateTxt').textContent = settings.siteOpen !== false ? 'Website is ON — all public pages are live.' : 'Website is OFF — visitors see the closed message. Admin page stays open.';
     $('#closedMsgInput').value = settings.closedMessage || '';
     $('#recruitToggle').checked = settings.open;
+    renderPageAccess(settings.pages || {});
     $('#recruitStateTxt').textContent = settings.open ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
     $('#scrimsInput').value = settings.scrimsText || '';
   }
@@ -869,7 +889,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#pFfUid').addEventListener('input', e => { e.target.dataset.dirty = '1'; });
   $('#addPlayerBtn').addEventListener('click', () => openPlayer(null));
   $('#pSave').addEventListener('click', async () => {
-    const ign = $('#pIgn').value.trim(), role = $('#pRole').value.trim();
+    const ign = normTxt($('#pIgn').value), role = normTxt($('#pRole').value);
     if (!ign || !role) { toast('IGN and role are required.'); return; }
     const id = editingPlayerId || ign.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const existing = players.find(p => p.id === id) || {};
@@ -883,14 +903,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     else { const py = prevSocials.find(s => /youtube/i.test(s.url)); if (py) socials.push(py); }
     const stats = [], skills = [];
     [1, 2, 3].forEach(i => {
-      const lbl = $('#pStat' + i + 'l').value.replace(/ /g, ' ').trim();
+      const lbl = normTxt($('#pStat' + i + 'l').value);
       if (lbl) stats.push({ num: +$('#pStat' + i + 'n').value || 0, lbl: lbl });
-      const sn = $('#pSkill' + i + 'n').value.replace(/ /g, ' ').trim();
+      const sn = normTxt($('#pSkill' + i + 'n').value);
       if (sn) skills.push({ name: sn, val: Math.min(100, Math.max(0, +$('#pSkill' + i + 'v').value || 0)) });
     });
     const achievements = $('#pAch').value.split('\n').map(s => s.trim()).filter(Boolean);
     const chips = $('#pChips').value.split(',').map(s => s.trim()).filter(Boolean);
-    const updated = Object.assign({}, existing, { id: id, ign: ign, name: $('#pName').value.trim(), role: role, bio: $('#pBio').value.trim(), stats: stats, skills: skills, socials: socials, chips: chips, achievements: achievements, sortOrder: $('#pSort').value ? +$('#pSort').value : null, verified: $('#pVerified').checked, active: $('#pActive').checked, photoUrl: $('#pPhoto').value.trim() });
+    const updated = Object.assign({}, existing, { id: id, ign: ign, name: normTxt($('#pName').value), role: role, bio: normTxt($('#pBio').value), stats: stats, skills: skills, socials: socials, chips: chips, achievements: achievements, sortOrder: $('#pSort').value ? +$('#pSort').value : null, verified: $('#pVerified').checked, active: $('#pActive').checked, photoUrl: $('#pPhoto').value.trim() });
     const i = players.findIndex(p => p.id === id);
     if (i >= 0) players[i] = updated; else players.push(updated);
     await Store.savePlayers(players);
@@ -980,6 +1000,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#siteStateTxt').textContent = e.target.checked ? 'Website is ON — all public pages are live.' : 'Website is OFF — visitors see the closed message. Admin page stays open.';
     toast(e.target.checked ? 'Website ON ✅' : 'Website OFF 🔒');
   });
+
+  function renderPageAccess(pages) {
+    const defs = window.BSA.PAGE_DEFS || [];
+    const merged = Object.assign({}, window.BSA.DEFAULT_PAGES || {}, pages || {});
+    const list = $('#pageAccessList');
+    list.innerHTML = defs.map(p =>
+      '<div class="toggle-row" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)">' +
+      '<div><b>' + p.label + '</b> <span style="color:var(--muted);font-size:.85rem">(' + p.href + ')</span></div>' +
+      '<label class="switch"><input type="checkbox" data-page-toggle="' + p.key + '"' + (merged[p.key] !== false ? ' checked' : '') + '><span class="track"></span></label></div>'
+    ).join('');
+    const onCount = defs.filter(p => merged[p.key] !== false).length;
+    $('#pageAccessState').textContent = onCount + ' of ' + defs.length + ' pages are ON for visitors.';
+    $$('#pageAccessList [data-page-toggle]').forEach(t => t.addEventListener('change', async e => {
+      const key = e.target.getAttribute('data-page-toggle');
+      const cur = Object.assign({}, window.BSA.DEFAULT_PAGES || {});
+      $$('#pageAccessList [data-page-toggle]').forEach(x => { cur[x.getAttribute('data-page-toggle')] = x.checked; });
+      e.target.disabled = true;
+      try {
+        await Store.setSettings({ pages: cur });
+        await Store.logAudit('settings.pages', key + ' ' + (e.target.checked ? 'ON' : 'OFF'));
+        const n = Object.values(cur).filter(Boolean).length;
+        $('#pageAccessState').textContent = n + ' of ' + defs.length + ' pages are ON for visitors.';
+        toast((defs.find(p => p.key === key) || {}).label + (e.target.checked ? ' ON ✅' : ' OFF 🔒'));
+      } catch (err) {
+        e.target.checked = !e.target.checked;
+        toast('Save failed — try again');
+      }
+      e.target.disabled = false;
+    }));
+  }
   $('#closedMsgSave').addEventListener('click', async () => {
     await Store.setSettings({ closedMessage: $('#closedMsgInput').value.trim() || 'Website is closed. Come tomorrow.' });
     await Store.logAudit('settings.closedMessage', 'updated');
