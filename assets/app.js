@@ -301,7 +301,7 @@
         const tex = new THREE.CanvasTexture(tc);
         const moon = new THREE.Mesh(
           new THREE.SphereGeometry(isHome ? 3.05 : 2.15, mobile ? 40 : 72, mobile ? 28 : 52),
-          new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: isHome ? .9 : .5, roughness: .95, metalness: .05, color: 0x9d9d9d })
+          new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: isHome ? .9 : .5, roughness: .95, metalness: .05, color: 0x7d7d7d })
         );
         scene.add(moon);
         // starfield (homepage richer)

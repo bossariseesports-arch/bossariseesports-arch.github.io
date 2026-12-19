@@ -417,3 +417,15 @@ section{background:linear-gradient(rgba(5,5,5,.38),rgba(5,5,5,.38))}
 .err.show{display:block}
 #consentErr{display:none}
 #consentErr.show{display:block}
+
+/* ===== Readability round 3 (19 Dec 2026) ===== */
+.section-alt{background:linear-gradient(180deg,rgba(5,5,5,.62),rgba(10,10,12,.78),rgba(5,5,5,.62))}
+section{background:linear-gradient(rgba(5,5,5,.52),rgba(5,5,5,.52))}
+.join-banner{background:linear-gradient(150deg,rgba(20,8,10,.9),rgba(10,10,12,.88) 55%,rgba(30,8,10,.85));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(229,9,20,.35);box-shadow:0 20px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+.btn-sky,.btn-purple{background:linear-gradient(160deg,#f0141e,#c20812);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(229,9,20,.4),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn-sky:hover,.btn-purple:hover{background:linear-gradient(160deg,#ff1a26,#d40a14)}
+.card,.player,.form-card,.roster-card,.stat-band,.match-card,.service-card,.news-card,.sponsor-card,.partner-card,.id-card,.dash-card,.admin-card,.announce-card,.tour-card,.empty-box,.check-item,.stat{
+  background:linear-gradient(150deg,rgba(11,11,13,.93),rgba(8,8,10,.9) 55%,rgba(22,7,9,.88));backdrop-filter:blur(12px) saturate(130%);-webkit-backdrop-filter:blur(12px) saturate(130%)}
+.roster-card.owner{background:linear-gradient(160deg,rgba(229,9,20,.95),rgba(121,0,0,.95))}
+section h2,.page-head h1{text-shadow:0 3px 26px rgba(0,0,0,.9),0 1px 5px rgba(0,0,0,.95)}
+section .sub,section p{text-shadow:0 1px 10px rgba(0,0,0,.65)}
