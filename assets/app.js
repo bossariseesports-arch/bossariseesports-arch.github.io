@@ -316,8 +316,8 @@
         const rg = gg.createRadialGradient(128, 128, 40, 128, 128, 128);
         rg.addColorStop(0, 'rgba(229,9,20,.34)'); rg.addColorStop(.55, 'rgba(229,9,20,.12)'); rg.addColorStop(1, 'rgba(229,9,20,0)');
         gg.fillStyle = rg; gg.fillRect(0, 0, 256, 256);
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false }));
-        glow.scale.set(isHome ? 13.5 : 9.5, isHome ? 13.5 : 9.5, 1); scene.add(glow);
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, opacity: .5 }));
+        glow.scale.set(isHome ? 11 : 8, isHome ? 11 : 8, 1); scene.add(glow);
         scene.add(new THREE.AmbientLight(0xffffff, .32));
         const sun = new THREE.DirectionalLight(0xffffff, 1.55); sun.position.set(5, 3, 6); scene.add(sun);
         const red = new THREE.PointLight(0xe50914, 55, 40); red.position.set(-6, -2, 4); scene.add(red);
@@ -413,6 +413,7 @@
         const resize = () => {
           const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
           renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+          if (logoMesh) { const s = camera.aspect < 1 ? .62 : 1; logoMesh.scale.set(s, s, 1); logoMesh.userData.ring.scale.set(s, s, 1); }
         };
         resize(); addEventListener('resize', resize);
         let running = true, scrollP = 0;
@@ -431,7 +432,7 @@
           if (logoMesh) {
             logoMesh.rotation.y = Math.sin(t * 0.45) * 0.28 + scrollP * 0.9;
             logoMesh.rotation.x = Math.cos(t * 0.35) * 0.08;
-            logoMesh.position.y = 1.15 + Math.sin(t * 0.7) * 0.07 - scrollP * 0.7;
+            logoMesh.position.y = (camera.aspect < 1 ? 1.85 : 1.15) + Math.sin(t * 0.7) * 0.07 - scrollP * 0.7;
             logoMesh.userData.ring.rotation.z = t * 0.25;
             logoMesh.userData.ring.position.y = logoMesh.position.y;
             logoMesh.userData.ring.rotation.y = logoMesh.rotation.y;

@@ -402,3 +402,18 @@ header{background:rgba(8,8,8,.86)}
 .table-wrap{overflow-x:auto}
 .pm-val{white-space:nowrap;word-break:keep-all}
 .btn-ghost,.btn-outline{color:#fff}
+
+/* ===== Readability round 2 (19 Dec 2026 retest) ===== */
+#planet3d{opacity:.6}
+.card::before,.player::before,.roster-card::before,.match-card::before{opacity:.22;background:linear-gradient(115deg,rgba(255,255,255,.06),transparent 30%)}
+.card,.player,.form-card,.roster-card,.stat-band,.match-card,.service-card,.news-card,.sponsor-card,.partner-card,.id-card,.dash-card,.admin-card,.announce-card,.tour-card,.hero-glass,.glass,.empty-box,.check-item,.stat{
+  background:linear-gradient(150deg,rgba(12,12,14,.88),rgba(8,8,10,.82) 55%,rgba(24,7,9,.8))}
+.roster-card.owner{background:linear-gradient(160deg,rgba(229,9,20,.95),rgba(121,0,0,.95))}
+section{background:linear-gradient(rgba(5,5,5,.38),rgba(5,5,5,.38))}
+.hero::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 78% 62% at 50% 46%,rgba(0,0,0,.42),transparent 70%),linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.3))}
+.hero .wrap,.hero-content{position:relative;z-index:2}
+.hero h1 .grad{color:#ff3138;text-shadow:0 3px 26px rgba(0,0,0,.9),0 1px 6px rgba(0,0,0,.95)}
+.hero p{text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.err.show{display:block}
+#consentErr{display:none}
+#consentErr.show{display:block}

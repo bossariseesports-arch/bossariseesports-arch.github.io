@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261219j">
+<link rel="stylesheet" href="assets/styles.css?v=20261219k">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219j" defer></script>
+<script src="assets/app.js?v=20261219k" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ${t.resultsText ? `<p class="mt">${esc(t.resultsText)}</p>` : ''}
         ${t.mvp ? `<p class="mt"><b>MVP:</b> ${esc(t.mvp)}</p>` : ''}
       </div>`).join('') : (filter === 'Completed' ? `
-      <div class="empty-box reveal"><h3>No upcoming tournaments in this view</h3><p>Completed tournaments and verified results are listed below.</p></div>` : `
+      <div class="empty-box reveal"><h3>No ${esc(filter.toLowerCase())} tournaments in this view</h3><p>Completed tournaments and verified results are listed below.</p></div>` : `
       <div class="empty-box reveal"><h3>Next tournament — to be announced</h3><p>We're preparing for the next official season. Dates and brackets will be announced here and on Instagram as soon as they're confirmed. No rumours, only real announcements.</p><p class="mt"><a class="btn btn-ghost btn-sm" href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Follow @bsa_esports_</a></p></div>`);
     $('#resultsList').innerHTML = ffic + done.map(t => `
       <div class="card tilt reveal">
