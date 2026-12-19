@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
   const UPI_ID = '9199596731@yespop';
   const WA_NUMBER = '919199596731';
-  let statusPoll = null, qrTimer = null, currentStatus = null, currentRef = '', qrSeconds = 0;
+  let statusPoll = null, qrTimer = null, currentStatus = null, currentRef = '', qrSeconds = 0, retryMode = false;
 
   function waHelpLink(s, note) {
     const lines = [
@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       amountField +
       '<div id="qrArea" style="margin-top:14px"></div>' +
       '<div id="utrArea" style="margin-top:16px"></div>' +
-      '<p style="color:var(--muted);margin-top:12px">Pay only to the official UPI ID <b>' + UPI_ID + '</b>. Payment ke baad UTR number yahi submit karein — BSA management verify karke yahi status update karegi.</p>' +
+      '<p style="color:var(--muted);margin-top:12px">Payment ke baad UTR number yahi submit karein — BSA management verify karke yahi status update karegi.</p>' +
       '<div class="mt"><a class="btn btn-ghost" target="_blank" rel="noopener" href="' + waHelpLink(s, 'Mujhe sponsor payment karne me help chahiye.') + '">💬 Customer Help — WhatsApp</a></div></div>';
   }
 
@@ -493,6 +493,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const again = $('#payAgainBtn');
     if (again) again.addEventListener('click', async () => {
+      retryMode = true;
       currentStatus.paymentStatus = 'Not Paid';
       renderStatus(currentStatus);
     });
@@ -503,6 +504,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const s = await Store.getSponsorStatus(currentStatus.id);
       if (!s) return;
+      /* While the sponsor is retrying after a failed payment, keep the QR panel
+         open — only leave retry mode when the server status moves on. */
+      if (retryMode && (s.paymentStatus || 'Not Paid') === 'Payment Failed' && !force) return;
+      if ((s.paymentStatus || 'Not Paid') !== 'Payment Failed') retryMode = false;
       const changed = s.status !== currentStatus.status || (s.paymentStatus || 'Not Paid') !== (currentStatus.paymentStatus || 'Not Paid') || s.amount !== currentStatus.amount;
       if (changed || force) {
         const wasTyping = document.activeElement && document.activeElement.id === 'utrInput';
