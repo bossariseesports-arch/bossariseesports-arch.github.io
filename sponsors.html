@@ -20,7 +20,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219o" defer></script>
+<script src="assets/app.js?v=20261219p" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -123,12 +123,27 @@
       <div class="success-box hidden" id="successBox">
         <div class="big-check">✅</div>
         <h2>Inquiry submitted!</h2>
-        <p style="color:var(--muted)">Track your sponsorship status in your dashboard. BSA management will reply on your Gmail.</p>
+        <p style="color:var(--muted)">Save your Sponsor ID below. You can check your status anytime with this ID in the <a href="#status" style="color:var(--red);font-weight:700">status check</a> on this page, or track it in your dashboard. BSA management will reply on your Gmail.</p>
         <div class="app-id" id="successId">BSA-SA-0000-XXXXXX</div>
         <div class="btns"><a class="btn btn-sky" href="dashboard.html">Open My Dashboard</a><a class="btn btn-ghost" href="index.html">Back to Home</a></div>
       </div>
     </div>
     <p class="center mt" style="color:var(--muted)">Prefer email or chat? Reach us via the <a href="contact.html" style="color:var(--red);font-weight:700">contact page</a> or <a href="https://wa.me/919199596731" target="_blank" rel="noopener" style="color:var(--red);font-weight:700">WhatsApp</a>.</p>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap">
+    <div class="kicker reveal">Track</div>
+    <h2 class="reveal">Check your sponsorship <span class="grad">status</span></h2>
+    <p class="sub reveal">Already applied? Enter your Sponsor ID (for example BSA-SA-2026-XXXXXX) to see where your sponsorship stands — before and after payment.</p>
+    <div class="form-card reveal">
+      <div class="form-grid">
+        <div class="field"><label for="fStatusId">Sponsor ID</label><input id="fStatusId" type="text" placeholder="BSA-SA-2026-XXXXXX" style="text-transform:uppercase"><span class="hint">You got this ID when you submitted the inquiry above.</span></div>
+        <div class="field" style="align-self:end"><button class="btn btn-sky" type="button" id="statusBtn">Check Status</button></div>
+      </div>
+      <div id="statusResult" class="hidden" style="margin-top:18px"></div>
+    </div>
   </div>
 </section>
 
@@ -288,6 +303,47 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#fPhoto').value = '';
     $('#photoPreviewWrap').classList.add('hidden');
   });
+
+  /* ---------- sponsorship status check by Sponsor ID ---------- */
+  const STATUS_HELP = {
+    'Submitted': 'Your inquiry is with BSA management. We will review it and reply on your Gmail.',
+    'Under Review': 'BSA management is reviewing your inquiry. Please wait for our reply on your Gmail.',
+    'Approved': 'Your sponsorship is approved. Pay only through the official UPI QR in the payment section below, then send the payment screenshot and UTR number on WhatsApp so we can confirm and activate your sponsorship.',
+    'Rejected': 'This inquiry was not approved. For details, contact BSA management on WhatsApp or email.'
+  };
+  async function checkStatus() {
+    const id = $('#fStatusId').value.trim().toUpperCase();
+    const box = $('#statusResult');
+    box.classList.remove('hidden');
+    if (!/^BSA-SA-\d{4}-[A-Z0-9]{6}$/.test(id)) {
+      box.innerHTML = '<p style="color:var(--muted)">Please enter a valid Sponsor ID like <b>BSA-SA-2026-XXXXXX</b>.</p>';
+      return;
+    }
+    box.innerHTML = '<p style="color:var(--muted)"><span class="spinner"></span>Checking…</p>';
+    try {
+      const s = await Store.getSponsorStatus(id);
+      if (!s) {
+        box.innerHTML = '<p style="color:var(--muted)">No sponsorship found with ID <b>' + esc(id) + '</b>. Please check the ID and try again. If you applied very recently, wait a minute and retry — or sign in and track it in your dashboard.</p>';
+        return;
+      }
+      const st = s.status || 'Submitted';
+      box.innerHTML =
+        '<div class="detail-grid">' +
+        '<div><div class="d-lbl">Sponsor ID</div><div class="d-val">' + esc(s.id) + '</div></div>' +
+        '<div><div class="d-lbl">Brand</div><div class="d-val">' + esc(s.brandName || '') + '</div></div>' +
+        '<div><div class="d-lbl">Package</div><div class="d-val">' + esc(s.packageInterest || '') + '</div></div>' +
+        '<div><div class="d-lbl">Status</div><div class="d-val">' + esc(st) + '</div></div>' +
+        '<div><div class="d-lbl">Applied</div><div class="d-val">' + esc(window.BSA.fmtDate(s.createdAt)) + '</div></div>' +
+        '</div>' +
+        '<p style="color:var(--muted);margin-top:12px">' + esc(STATUS_HELP[st] || '') + '</p>' +
+        (st === 'Approved' ? '<div class="mt"><a class="btn btn-sky" href="#pay">Go to Payment</a></div>' : '');
+    } catch (e) {
+      console.error(e);
+      box.innerHTML = '<p style="color:var(--muted)">Status check failed. Please check your connection and try again.</p>';
+    }
+  }
+  $('#statusBtn').addEventListener('click', checkStatus);
+  $('#fStatusId').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); checkStatus(); } });
 
   $('#sponsorForm').addEventListener('submit', async ev => {
     ev.preventDefault();

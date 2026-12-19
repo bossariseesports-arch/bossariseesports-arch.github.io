@@ -17,7 +17,7 @@
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261219o" defer></script>
+<script src="assets/app.js?v=20261219p" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -498,6 +498,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     partnerApps = await safe(() => Store.listPartnerApplications(), []);
     partnerTeams = await safe(() => Store.listPartnerTeams(), []);
     sponsorApps = await safe(() => Store.listSponsorApplications(), []);
+    for (const sa of sponsorApps) { await Store.syncSponsorStatus(sa); }
     sponsors = await safe(() => Store.listSponsors(), []);
     announcements = await safe(() => Store.listAnnouncements(50), []);
     tournaments = await safe(() => Store.listTournaments(), []);

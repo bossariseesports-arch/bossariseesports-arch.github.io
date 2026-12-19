@@ -894,11 +894,30 @@
         const batch = fbDb.batch();
         batch.set(fbDb.collection('sponsorApplications').doc(app.id), Object.assign({}, app, { emailLower: app.email.toLowerCase(), createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
         batch.set(fbDb.collection('sponsorApplicationsByUid').doc(app.uid), { appId: app.id, emailLower: app.email.toLowerCase(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        batch.set(fbDb.collection('sponsorStatus').doc(app.id), { id: app.id, brandName: app.brandName, packageInterest: app.packageInterest, status: 'Submitted', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         await batch.commit();
         return app;
       }
       const all = LS.get('bsa_sponsor_apps', []); all.push(app); LS.set('bsa_sponsor_apps', all);
       return app;
+    },
+    async getSponsorStatus(id) {
+      const key = String(id || '').trim().toUpperCase();
+      if (!key) return null;
+      if (await this._fb()) {
+        const doc = await fbDb.collection('sponsorStatus').doc(key).get();
+        return doc.exists ? this._doc(doc) : null;
+      }
+      const a = LS.get('bsa_sponsor_apps', []).find(x => x.id === key);
+      return a ? { id: a.id, brandName: a.brandName, packageInterest: a.packageInterest, status: a.status, createdAt: a.createdAt } : null;
+    },
+    async syncSponsorStatus(app) {
+      if (!app || !app.id) return;
+      if (await this._fb()) {
+        try {
+          await fbDb.collection('sponsorStatus').doc(app.id).set({ id: app.id, brandName: app.brandName || '', packageInterest: app.packageInterest || '', status: app.status || 'Submitted', createdAt: app.createdAt || firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        } catch (e) { /* status sync is best-effort */ }
+      }
     },
     async findMySponsorApplication() {
       if (await this._fb()) {
@@ -922,7 +941,11 @@
       return LS.get('bsa_sponsor_apps', []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     },
     async updateSponsorApplication(id, patch) {
-      if (await this._fb()) { await fbDb.collection('sponsorApplications').doc(id).update(Object.assign({}, patch, { updatedAt: firebase.firestore.FieldValue.serverTimestamp() })); return; }
+      if (await this._fb()) {
+        await fbDb.collection('sponsorApplications').doc(id).update(Object.assign({}, patch, { updatedAt: firebase.firestore.FieldValue.serverTimestamp() }));
+        if (patch && patch.status) { try { await fbDb.collection('sponsorStatus').doc(id).set({ status: patch.status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); } catch (e) {} }
+        return;
+      }
       const all = LS.get('bsa_sponsor_apps', []); const i = all.findIndex(a => a.id === id);
       if (i >= 0) { all[i] = Object.assign({}, all[i], patch, { updatedAt: new Date().toISOString() }); LS.set('bsa_sponsor_apps', all); }
     },
@@ -932,6 +955,7 @@
         const doc = await ref.get();
         const uid = doc.exists ? doc.data().uid : null;
         await ref.delete();
+        try { await fbDb.collection('sponsorStatus').doc(id).delete(); } catch (e) {}
         if (uid) { try { await fbDb.collection('sponsorApplicationsByUid').doc(uid).delete(); } catch (e) {} }
         return;
       }
@@ -1158,8 +1182,10 @@
       const d = PAGE_DEFS.find(p => p.href === href);
       if (d && pages[d.key] === false) a.style.display = 'none';
     });
+    if (pages.join === false) $$('[data-join-cta]').forEach(el => { el.style.display = 'none'; });
   }
   function showPageOff(pages) {
+    document.documentElement.style.visibility = '';
     const on = PAGE_DEFS.filter(p => pages[p.key] !== false && ['players','verify','sponsors','about'].includes(p.key));
     const links = on.map(p => '<a class="btn btn-ghost" href="' + p.href + '">' + p.label.replace(' (Player Cards)','') + '</a>').join('');
     document.title = 'BOSS ARISE — Page Unavailable';
@@ -1178,16 +1204,19 @@
   async function applySiteGate() {
     if (/admin\.html$/i.test(location.pathname)) return;
     let s = null;
-    try { s = await Store.getSettings(); } catch (e) { return; }
+    try { s = await Store.getSettings(); } catch (e) { document.documentElement.style.visibility = ''; return; }
     if (!s) return;
     const pages = Object.assign({}, DEFAULT_PAGES, s.pages || {});
+    try { localStorage.setItem('bsa_pages_cache', JSON.stringify(pages)); } catch (e) {}
     hideOffNavLinks(pages);
     const pk = currentPageKey();
     if (s.siteOpen !== false) {
-      if (pk && pages[pk] === false) showPageOff(pages);
+      if (pk && pages[pk] === false) { showPageOff(pages); }
+      else { document.documentElement.style.visibility = ''; var eg = document.getElementById('bsa-early-gate'); if (eg) eg.remove(); hideOffNavLinks(pages); }
       return;
     }
     const msg = String(s.closedMessage || 'Website is closed. Come tomorrow.').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+    document.documentElement.style.visibility = '';
     document.title = 'BOSS ARISE — Website Closed';
     document.body.innerHTML =
       '<div class="site-closed">' +

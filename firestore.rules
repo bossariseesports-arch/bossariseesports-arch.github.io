@@ -239,6 +239,23 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
+    // Public sponsorship status by Sponsor ID (no private fields).
+    match /sponsorStatus/{appId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isStaff()
+        || (isSignedIn()
+          && request.resource.data.id == appId
+          && request.resource.data.status == 'Submitted'
+          && request.resource.data.brandName is string && request.resource.data.brandName.size() >= 2 && request.resource.data.brandName.size() <= 100
+          && request.resource.data.packageInterest in ['Title Partner', 'Jersey Partner', 'Content Partner', 'Community Partner', 'Other']
+          && existsAfter(/databases/$(database)/documents/sponsorApplicationsByUid/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/sponsorApplicationsByUid/$(request.auth.uid)).data.appId == appId);
+      allow update: if isStaff()
+        && request.resource.data.status in ['Submitted', 'Under Review', 'Approved', 'Rejected'];
+      allow delete: if isSuperAdmin();
+    }
+
     match /sponsors/{sponsorId} {
       allow read: if true;
       allow create, update: if isSuperAdmin()
