@@ -378,7 +378,7 @@
       <div class="field full"><label for="pAch">Achievements (one per line)</label><textarea id="pAch" rows="3"></textarea></div>
       <div class="field full"><label for="pChips">Chips (comma separated)</label><input id="pChips" type="text" placeholder="e.g. FFIC #217, Road to 1K"></div>
       <div class="field full"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input id="pVerified" type="checkbox" style="width:20px;height:20px;accent-color:#E50914"> BSA Verified badge — show the verified badge on this player's public card (team members)</label></div>
-      <div class="field full"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input id="pActive" type="checkbox" style="width:20px;height:20px;accent-color:#E50914"> Active player — shown on the public roster (untick to make Inactive and hide the card)</label></div>
+      <div class="field full"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input id="pActive" type="checkbox" style="width:20px;height:20px;accent-color:#E50914"> Active player — card shows ACTIVE (untick to show INACTIVE on the card; the card stays visible)</label></div>
     </div>
     <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-sky btn-sm" id="pSave" type="button">Save Player</button>
@@ -816,7 +816,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await Store.setPlayerActive(p.id, next);
         await Store.logAudit('player.active', p.ign + ' -> ' + (next ? 'Active' : 'Inactive'));
         p.active = next;
-        toast(p.ign + (next ? ' is now Active ✅' : ' is now Inactive — hidden from public roster'));
+        toast(p.ign + (next ? ' is now Active ✅' : ' is now Inactive — card shows INACTIVE'));
         renderPlayers();
       } catch (e) { toast('Could not change status. Try again.'); renderPlayers(); }
     }));

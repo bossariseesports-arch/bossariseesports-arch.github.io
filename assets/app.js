@@ -112,6 +112,7 @@
       case 'Meeting Required': return 'status-meeting';
       case 'Submitted': return 'status-submitted';
       case 'Active': return 'status-active';
+      case 'Inactive': return 'status-inactive';
       default: return 'status-pending';
     }
   };
