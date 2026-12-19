@@ -280,25 +280,36 @@
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
         camera.position.set(0, 0, 10);
-        // procedural moon texture (craters, no external asset)
-        const tc = document.createElement('canvas'); tc.width = 512; tc.height = 256;
+        // procedural moon texture (craters, no external asset) — detailed on homepage
+        const isHome = /(^\/$|index\.html$)/.test(location.pathname);
+        const TW = isHome ? 1024 : 512, TH = TW / 2;
+        const tc = document.createElement('canvas'); tc.width = TW; tc.height = TH;
         const g = tc.getContext('2d');
-        const grad = g.createLinearGradient(0, 0, 512, 256);
-        grad.addColorStop(0, '#9a9a9e'); grad.addColorStop(.5, '#7c7c80'); grad.addColorStop(1, '#5d5d61');
-        g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
-        for (let i = 0; i < 900; i++) { g.fillStyle = 'rgba(' + (Math.random() > .5 ? '255,255,255' : '0,0,0') + ',' + (Math.random() * .05) + ')'; g.beginPath(); g.arc(Math.random() * 512, Math.random() * 256, Math.random() * 14 + 2, 0, 7); g.fill(); }
-        for (let i = 0; i < 46; i++) {
-          const x = Math.random() * 512, y = Math.random() * 256, r = Math.random() * 16 + 3;
-          const cg = g.createRadialGradient(x - r * .3, y - r * .3, r * .15, x, y, r);
-          cg.addColorStop(0, 'rgba(0,0,0,.38)'); cg.addColorStop(.75, 'rgba(0,0,0,.16)'); cg.addColorStop(1, 'rgba(255,255,255,.10)');
+        const grad = g.createLinearGradient(0, 0, TW, TH);
+        grad.addColorStop(0, '#a8a8ac'); grad.addColorStop(.5, '#838387'); grad.addColorStop(1, '#606064');
+        g.fillStyle = grad; g.fillRect(0, 0, TW, TH);
+        // dark maria patches
+        for (let i = 0; i < (isHome ? 26 : 12); i++) { g.fillStyle = 'rgba(30,30,34,' + (Math.random() * .16 + .06) + ')'; g.beginPath(); g.ellipse(Math.random() * TW, Math.random() * TH, Math.random() * TW * .09 + 18, Math.random() * TH * .12 + 10, Math.random() * 3, 0, 7); g.fill(); }
+        for (let i = 0; i < (isHome ? 2600 : 900); i++) { g.fillStyle = 'rgba(' + (Math.random() > .5 ? '255,255,255' : '0,0,0') + ',' + (Math.random() * .06) + ')'; g.beginPath(); g.arc(Math.random() * TW, Math.random() * TH, Math.random() * (isHome ? 20 : 14) + 2, 0, 7); g.fill(); }
+        for (let i = 0; i < (isHome ? 130 : 46); i++) {
+          const x = Math.random() * TW, y = Math.random() * TH, r = Math.random() * (isHome ? 30 : 16) + 3;
+          const cg = g.createRadialGradient(x - r * .3, y - r * .3, r * .12, x, y, r);
+          cg.addColorStop(0, 'rgba(0,0,0,.45)'); cg.addColorStop(.7, 'rgba(0,0,0,.20)'); cg.addColorStop(.88, 'rgba(255,255,255,.16)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
           g.fillStyle = cg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+          g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = Math.max(1, r * .07); g.beginPath(); g.arc(x, y, r * .94, Math.PI * 1.05, Math.PI * 1.75); g.stroke();
         }
         const tex = new THREE.CanvasTexture(tc);
         const moon = new THREE.Mesh(
-          new THREE.SphereGeometry(2.15, mobile ? 32 : 56, mobile ? 24 : 40),
-          new THREE.MeshStandardMaterial({ map: tex, roughness: .95, metalness: .05 })
+          new THREE.SphereGeometry(isHome ? 3.05 : 2.15, mobile ? 40 : 72, mobile ? 28 : 52),
+          new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: isHome ? .9 : .5, roughness: .95, metalness: .05 })
         );
         scene.add(moon);
+        // starfield (homepage richer)
+        const starCount = isHome ? 700 : 260;
+        const sp = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) { sp[i * 3] = (Math.random() - .5) * 46; sp[i * 3 + 1] = (Math.random() - .5) * 26; sp[i * 3 + 2] = -8 - Math.random() * 14; }
+        const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+        scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .055, transparent: true, opacity: .8 })));
         // atmosphere glow sprite
         const gc = document.createElement('canvas'); gc.width = gc.height = 256;
         const gg = gc.getContext('2d');
@@ -306,20 +317,22 @@
         rg.addColorStop(0, 'rgba(229,9,20,.34)'); rg.addColorStop(.55, 'rgba(229,9,20,.12)'); rg.addColorStop(1, 'rgba(229,9,20,0)');
         gg.fillStyle = rg; gg.fillRect(0, 0, 256, 256);
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false }));
-        glow.scale.set(9.5, 9.5, 1); scene.add(glow);
+        glow.scale.set(isHome ? 13.5 : 9.5, isHome ? 13.5 : 9.5, 1); scene.add(glow);
         scene.add(new THREE.AmbientLight(0xffffff, .32));
         const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(5, 3, 6); scene.add(sun);
         const red = new THREE.PointLight(0xe50914, 55, 40); red.position.set(-6, -2, 4); scene.add(red);
         const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
         resize(); addEventListener('resize', resize);
-        let tx = -2.6, ty = 1.15, trot = 0, visible = true;
+        const startX = isHome ? 2.35 : -2.6, startY = isHome ? 1.35 : 1.15;
+        let tx = startX, ty = startY, trot = 0, visible = true;
+        moon.position.set(startX, startY, 0); glow.position.copy(moon.position);
         document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
         const onScroll = () => {
           const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
           const p = Math.min(1, Math.max(0, scrollY / max));
-          tx = -2.6 + p * 5.2;                       // travels left -> right across the page
-          ty = 1.15 - Math.sin(p * Math.PI) * 1.5;   // gentle arc down and back up
-          trot = p * Math.PI * 2.4;                  // rotation driven by scroll
+          tx = isHome ? 2.35 - p * 4.7 : -2.6 + p * 5.2;   // homepage: right -> left; other pages left -> right
+          ty = startY - Math.sin(p * Math.PI) * (isHome ? 2.1 : 1.5);
+          trot = p * Math.PI * (isHome ? 3.4 : 2.4);        // rotation driven by scroll
         };
         onScroll(); addEventListener('scroll', onScroll, { passive: true });
         let t = 0;
@@ -336,7 +349,7 @@
           camera.lookAt(moon.position.x * .55, moon.position.y * .5, 0);
           renderer.render(scene, camera);
         };
-        if (reduced) { moon.position.set(-2.6, 1.15, 0); glow.position.copy(moon.position); renderer.render(scene, camera); }
+        if (reduced) { moon.position.set(startX, startY, 0); glow.position.copy(moon.position); renderer.render(scene, camera); }
         else loop();
       } catch (e) { canvas.remove(); }
     };
