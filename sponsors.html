@@ -296,8 +296,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /* ---------- sponsorship status check + payment by Sponsor ID ---------- */
   const STATUS_HELP = {
-    'Submitted': 'Your inquiry is with BSA management. We will review it and reply on your Gmail.',
-    'Under Review': 'BSA management is reviewing your inquiry. Please wait for our reply on your Gmail.',
+    'Submitted': 'Your inquiry is with BSA management. Approval ke baad payment ka QR yahi page par apne aap aa jayega — page khula rakho ya apni Sponsor ID se kabhi bhi wapas aakar check karo. Hum Gmail par bhi reply karenge.',
+    'Under Review': 'BSA management is reviewing your inquiry. Approval milte hi payment QR yahi dikh jayega. Please wait for our reply on your Gmail.',
     'Approved': 'Your sponsorship is approved. Complete your payment below — a fresh UPI QR is generated for you.',
     'Rejected': 'This inquiry was not approved. For details, contact BSA management on WhatsApp or email.'
   };
@@ -580,9 +580,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('#sponsorForm').classList.add('hidden');
       $('.google-box').classList.add('hidden');
       $('#successId').textContent = app.id;
-      $('#successBox').classList.remove('hidden');
-      $('#successBox').scrollIntoView({ behavior: 'smooth' });
-      toast('Sponsorship inquiry submitted ✅');
+      toast('Sponsorship inquiry submitted ✅ — payment page par le ja rahe hain…');
+      /* Redirect to the status & payment section with the new Sponsor ID prefilled.
+         The status auto-refreshes: once BSA approves, the payment QR panel appears here. */
+      const idInput = document.getElementById('fStatusId');
+      if (idInput) idInput.value = app.id;
+      const statusSection = document.getElementById('status');
+      if (statusSection) statusSection.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => {
+        const sb = document.getElementById('statusBtn');
+        if (sb) sb.click();
+      }, 600);
     } catch (e) {
       console.error(e);
       btn.disabled = false; btn.textContent = 'Submit Sponsorship Inquiry';
