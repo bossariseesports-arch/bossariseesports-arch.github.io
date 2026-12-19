@@ -339,7 +339,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         (st === 'Approved' ? '<div class="mt"><a class="btn btn-sky" href="#pay">Go to Payment</a></div>' : '');
     } catch (e) {
       console.error(e);
-      box.innerHTML = '<p style="color:var(--muted)">Status check failed. Please check your connection and try again.</p>';
+      if (e && e.code === 'permission-denied') {
+        box.innerHTML = '<p style="color:var(--muted)">Status check is being set up right now. Please wait a minute and try again — your sponsorship record is safe.</p>';
+      } else {
+        box.innerHTML = '<p style="color:var(--muted)">Status check failed. Please check your connection and try again.</p>';
+      }
     }
   }
   $('#statusBtn').addEventListener('click', checkStatus);
