@@ -1,18 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>/* early page-access gate: hide OFF-page links/content before first paint */
-(function(){try{
-var DEF={home:false,players:true,player:true,verify:true,tournaments:false,join:false,sponsors:true,news:false,organization:false,about:true,contact:false,dashboard:false,legal:true};
-var HREF={home:'index.html',players:'players.html',player:'player.html',verify:'verify.html',tournaments:'tournaments.html',join:'join.html',sponsors:'sponsors.html',news:'news.html',organization:'organization.html',about:'about.html',contact:'contact.html',dashboard:'dashboard.html',legal:'legal.html'};
-var pages=DEF; try{var c=JSON.parse(localStorage.getItem('bsa_pages_cache')||'null'); if(c) pages=Object.assign({},DEF,c);}catch(e){}
-var f=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-var cur=null; for(var k in HREF){ if(HREF[k]===f) cur=k; }
-var css=''; for(var k2 in HREF){ if(pages[k2]===false) css+='a[href^="'+HREF[k2]+'"]{display:none!important}'; } if(pages.join===false) css+='[data-join-cta]{display:none!important}';
-if(css){var st=document.createElement('style'); st.id='bsa-early-gate'; st.textContent=css; document.head.appendChild(st);}
-if(cur && pages[cur]===false){ document.documentElement.style.visibility='hidden'; }
-}catch(e){}})();
-</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About Us — BOSS ARISE ESPORTS & ORGANIZATION</title>
