@@ -22,6 +22,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
 <script src="assets/app.js?v=20261219q" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="assets/payments-config.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -151,21 +153,8 @@
 <section id="pay">
   <div class="wrap">
     <h2 class="reveal">Sponsor <span class="grad">payment</span></h2>
-    <p class="sub reveal">Approved sponsors can pay via UPI. Please pay only after BSA management approves your sponsorship inquiry above.</p>
-    <div class="pay-card reveal">
-      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjQAAAI0AQAAAAAi8I6uAAADHklEQVR42u2dW27rMAxEiW5A+9+lduB7k8bUDOWH0vYrOEZQJK5zPgQMSI4oJrY/uXrAgQMHDhw4cODA+RxOj7wed56vx/vvf7X9SXnYvvK4+RV/c8GB80mcMLXuIvqvqccrXvfrm9TaUCjrDAfOub72qKTBbYSweEaxjFlt+gr6ggNnRV+9xrURvNp4oS84cH6or7araZdPPkn8ggPnl/VX0dfQ1PPm6y/1Fxw4y/oaH/vqywmsMxw4J/ryqySNryjWNk0UJ5+fdYYD50pfmfVpQpjmod4Zj6WHj77gwLnQ177tZTvIYhXmjrOGM/kK6wwHznn9VXTUZR/Z/5u6M6GhLzhwzuNXxiNtiMr0rxRfGsjwD+HAuddXjA4NvZP3D+qyJkY9+oID5zw/HD7G7BO6xZHZ40uP5Idw4Kzkh92Mi1FwiaeR8WuIi/gFB86CvubcL9RFTE1pm2LDP4QDZyE/LC791Oibigv2l+HAeb/+0iimdZaa9poo+qFL1hkOnNP8UNO/Q2fDDjLLoRX0BQfOkr5KLZaXHPuyj4G/AQfOmr8Rspvs0Sr3udK6L74i+oID5yZ+9WnChvRpVDd+4/wXHDjvxK8mgUlaEC1maThjfxkOnEV9He0dmyff6qC2iOJysM5w4FzpSxvpo8yS8rkBY6LUxvkvOHDW8kMdu1Hs+m4N86+rUX/BgbMcv0Q42uVbjlKm+ohfcOAs6suOgHlHvfVvlEEB9EfBgbOYH4a5FmOXeW79jbBBo+gLDpxLfR1Oxh7iijBPo02DENEXHDgX+aHP1hhHLOUcSq2/jMA6w4FzHr8274CSokwdRbU7OJ8CB866v2Ebx236cYdp6GhWZ+gLDpz7+OVnUsqbceyrW68U9RccOLfxSz+quCLqT4OpyoL+KDhwFvNDaZsf+eE0iENilv6KJesMB865vrxn3to5jmQ4eSOsMxw4C/oqx/83G0Ff88OGvuDAeS9+zRZH6e7Q0gx/Aw6ct+qvecih9nXYKWZ+PwUOnAV92cfNOwy9AdhiGfNF4cC51dfvrw4HDhw4cODAgQPnMzj/AGiod/gWDkR6AAAAAElFTkSuQmCC" alt="BOSS ARISE UPI payment QR code" width="240" height="240">
-      <div class="pay-info">
-        <h3>Pay via UPI</h3>
-        <p>Scan the QR with any UPI app (PhonePe, Google Pay, Paytm), or pay to this UPI ID:</p>
-        <p class="upi-id">9199596731@yespop <button class="btn btn-ghost btn-sm" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('9199596731@yespop');this.textContent='Copied ✓'">Copy</button></p>
-        <ol class="pay-steps">
-          <li>Submit the sponsorship inquiry above and wait for approval.</li>
-          <li>Pay the agreed amount via this QR / UPI ID.</li>
-          <li>Send the payment screenshot and UTR number on <a href="https://wa.me/919199596731" target="_blank" rel="noopener" style="color:var(--red);font-weight:700">WhatsApp</a> so we can confirm and activate your sponsorship.</li>
-        </ol>
-        <p style="color:var(--muted)">Your sponsor logo goes live on this page only after payment confirmation. Never pay anyone claiming to represent BSA through a different UPI ID.</p>
-      </div>
-    </div>
+    <p class="sub reveal">Payment sirf approved sponsors ke liye hai. Apni Sponsor ID se upar status check karo — approval ke baad wahi tumhe 2-minute wala UPI QR milega. Payment ke baad UTR submit karo, BSA management verify karke Payment Successful kar degi.</p>
+    <p class="reveal"><a class="btn btn-sky" href="#status">Check Status &amp; Pay</a></p>
   </div>
 </section>
 
@@ -367,13 +356,49 @@ document.addEventListener('DOMContentLoaded', async () => {
       '<div class="mt"><a class="btn btn-ghost" target="_blank" rel="noopener" href="' + waHelpLink(s, 'Mujhe sponsor payment karne me help chahiye.') + '">💬 Customer Help — WhatsApp</a></div></div>';
   }
 
+  async function payWithRazorpay(s) {
+    const cfg = window.BSA_RAZORPAY || {};
+    if (!cfg.backend || !cfg.keyId || typeof Razorpay === 'undefined') { toast('Razorpay abhi setup ho raha hai — UPI QR se pay karein.'); return; }
+    try {
+      toast('Payment window khul raha hai…');
+      const r = await fetch(cfg.backend + '/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sponsorId: s.id }) });
+      const data = await r.json();
+      if (!r.ok || !data.orderId) { toast('Order nahi bana: ' + (data.error || 'try again')); return; }
+      const rzp = new Razorpay({
+        key: cfg.keyId,
+        amount: Math.round(data.amount * 100),
+        currency: 'INR',
+        name: 'BOSS ARISE ESP',
+        description: 'Sponsorship ' + s.id,
+        order_id: data.orderId,
+        prefill: { name: s.brandName || '' },
+        theme: { color: '#e50914' },
+        handler: async function (resp) {
+          try {
+            const v = await fetch(cfg.backend + '/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sponsorId: s.id, razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature }) });
+            const vd = await v.json();
+            if (v.ok && vd.ok) { toast('Payment Successful ✅'); await refreshStatus(true); }
+            else toast('Payment verify nahi hua — status page par live update dekhein ya WhatsApp help lein.');
+          } catch (e) { toast('Verify me dikkat aayi — status kuch der me apne aap update ho jayega.'); }
+        },
+        modal: { ondismiss: function () { toast('Payment window band ho gaya — chaaho to dobara try karo.'); } }
+      });
+      rzp.on('payment.failed', function () { toast('Payment failed — dobara try karo ya WhatsApp help lo.'); refreshStatus(true); });
+      rzp.open();
+    } catch (e) { console.error(e); toast('Razorpay se connect nahi ho paya — UPI QR se pay karein.'); }
+  }
+
   function renderQr(s) {
     const area = $('#qrArea'); if (!area) return;
     const amount = (s.amount != null) ? Number(s.amount) : Number(($('#payAmount') || {}).value || 0);
     if (!amount || amount < 1) { area.innerHTML = '<p style="color:var(--muted)">Pehle amount daalein, phir QR generate hoga.</p>'; return; }
     currentRef = 'BSA' + Date.now().toString(36).toUpperCase().slice(-8);
     const upi = 'upi://pay?pa=' + UPI_ID + '&pn=' + encodeURIComponent('BOSS ARISE') + '&cu=INR&am=' + amount.toFixed(2) + '&tn=' + encodeURIComponent(s.id) + '&tr=' + currentRef;
-    area.innerHTML =
+    const rzpCfg = window.BSA_RAZORPAY || {};
+    const rzpBtn = (rzpCfg.backend && rzpCfg.keyId)
+      ? '<div style="margin-bottom:16px"><button class="btn btn-sky" type="button" id="rzpPayBtn" style="font-size:1.05rem;padding:14px 26px">⚡ Pay ₹' + amount + ' with Razorpay (Auto-Confirm)</button><p style="color:var(--muted);margin-top:8px">Razorpay se pay karne par status apne aap Payment Successful ho jayega. Ya neeche UPI QR se pay karke UTR submit karein.</p></div>'
+      : '';
+    area.innerHTML = rzpBtn +
       '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">' +
       '<div id="qrBox" style="background:#fff;padding:12px;border-radius:12px;width:224px;height:224px"></div>' +
       '<div style="flex:1;min-width:220px">' +
@@ -383,6 +408,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       '<a class="btn btn-sky" href="' + upi + '">Open UPI App &amp; Pay</a>' +
       '<p style="color:var(--muted);margin-top:10px">Phone par ho to button dabao, dusre phone se pay karna hai to QR scan karo.</p>' +
       '</div></div>';
+    const rzpBtnEl = $('#rzpPayBtn');
+    if (rzpBtnEl) rzpBtnEl.addEventListener('click', () => payWithRazorpay(s));
     try {
       new QRCode(document.getElementById('qrBox'), { text: upi, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
     } catch (e) {
