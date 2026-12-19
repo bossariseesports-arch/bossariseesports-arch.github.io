@@ -22,7 +22,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
 <script src="assets/app.js?v=20261219o" defer></script>
 <script src="assets/jersey-images.js?v=20261219a"></script>
-<script>document.querySelectorAll('[data-jersey-img]').forEach(function(el){var k=el.getAttribute('data-jersey-img');if(window.JERSEY_IMAGES&&JERSEY_IMAGES[k])el.src=JERSEY_IMAGES[k];});</script>
+<script>document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-jersey-img]').forEach(function(el){var k=el.getAttribute('data-jersey-img');if(window.JERSEY_IMAGES&&JERSEY_IMAGES[k])el.src=JERSEY_IMAGES[k];});});</script>
 <script src="assets/jersey3d.js?v=20261219c" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
