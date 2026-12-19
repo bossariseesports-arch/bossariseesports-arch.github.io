@@ -17,7 +17,7 @@
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261219p" defer></script>
+<script src="assets/app.js?v=20261219q" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -351,6 +351,12 @@
     <div class="field hidden" id="smPhotoWrap"><label>Brand photo / logo</label><img id="smPhoto" alt="Sponsor brand photo" style="max-width:260px;max-height:260px;border-radius:12px;border:1px solid rgba(255,255,255,.18)"></div>
     <div class="field"><label>Message</label><textarea id="smMessage" rows="4" readonly></textarea></div>
     <div class="field mt"><label for="smStatus">Status</label><select id="smStatus"><option>Submitted</option><option>Under Review</option><option>Approved</option><option>Rejected</option></select></div>
+    <div class="field mt"><label for="smAmount">Sponsorship Amount (₹)</label><input id="smAmount" type="number" min="1" step="1" placeholder="e.g. 5000"><span class="hint">Approved hone par sponsor ko isi amount ka UPI QR dikhega.</span></div>
+    <div class="field mt" id="smPayWrap"><label>Payment</label><div id="smPayInfo" style="color:var(--muted)">No payment submitted yet.</div>
+      <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-green btn-sm" id="smPayOk" type="button">✓ Payment Successful</button>
+        <button class="btn btn-danger btn-sm" id="smPayFail" type="button">✕ Payment Failed</button>
+      </div></div>
     <div class="field mt"><label for="smNotes">Private admin notes</label><textarea id="smNotes" rows="2" placeholder="Deal notes, follow-ups…"></textarea></div>
     <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-sky btn-sm" id="smSave" type="button">Save Status</button>
@@ -427,7 +433,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
   const { Store, $, $$, esc, toast } = window.BSA;
-  let apps = [], players = [], partnerApps = [], partnerTeams = [], sponsorApps = [], sponsors = [], announcements = [], tournaments = [], roles = [], attendance = [], messages = [], audit = [];
+  let apps = [], players = [], partnerApps = [], partnerTeams = [], sponsorApps = [], sponsorPayments = [], sponsors = [], announcements = [], tournaments = [], roles = [], attendance = [], messages = [], audit = [];
   let currentApp = null, currentPartner = null, currentSponsor = null, editingPlayerId = null, editingAnnId = null, editingTourId = null;
   let myRole = 'Member', isSuper = false, isMgmt = false;
 
@@ -498,6 +504,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     partnerApps = await safe(() => Store.listPartnerApplications(), []);
     partnerTeams = await safe(() => Store.listPartnerTeams(), []);
     sponsorApps = await safe(() => Store.listSponsorApplications(), []);
+    sponsorPayments = await safe(() => Store.listSponsorPayments(), []);
     for (const sa of sponsorApps) { await Store.syncSponsorStatus(sa); }
     sponsors = await safe(() => Store.listSponsors(), []);
     announcements = await safe(() => Store.listAnnouncements(50), []);
@@ -698,7 +705,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderSponsors(); toast('Sponsor removed');
     }));
   }
-  function openSponsor(id) {
+  async function openSponsor(id) {
     currentSponsor = sponsorApps.find(a => a.id === id);
     if (!currentSponsor) return;
     const a = currentSponsor;
@@ -711,17 +718,45 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#smMessage').value = a.message || '';
     $('#smStatus').value = window.BSA.SPONSOR_STATUSES.includes(a.status) ? a.status : 'Submitted';
     $('#smNotes').value = a.adminNotes || '';
+    const st = await Store.getSponsorStatus(a.id).catch(() => null);
+    $('#smAmount').value = (st && st.amount != null) ? st.amount : '';
+    const pay = sponsorPayments.find(p => p.id === a.id);
+    const payStatus = (st && st.paymentStatus) || (pay && pay.status) || 'Not Paid';
+    $('#smPayInfo').innerHTML = pay
+      ? 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b><br>UTR: <b style="color:#fff">' + esc(pay.utr || '') + '</b> · Amount: <b style="color:#fff">₹' + esc(String(pay.amount || '')) + '</b> · Ref: ' + esc(pay.txnRef || '') + '<br>Submitted: ' + esc(window.BSA.fmtDate(pay.createdAt))
+      : 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b> — sponsor ne abhi UTR submit nahi kiya.';
     $('#sponsorModal').classList.add('open');
+  }
+  async function saveSponsorAmount() {
+    const v = $('#smAmount').value.trim();
+    if (v === '') return;
+    const amt = Number(v);
+    if (!amt || amt < 1) { toast('Amount sahi daalein (₹1 ya zyada).'); return; }
+    await Store.setSponsorAmount(currentSponsor.id, amt);
   }
   $('#smSave').addEventListener('click', async () => {
     if (!currentSponsor) return;
     const patch = { status: $('#smStatus').value, adminNotes: $('#smNotes').value };
     await Store.updateSponsorApplication(currentSponsor.id, patch);
     Object.assign(currentSponsor, patch);
+    await saveSponsorAmount();
     await Store.logAudit('sponsor.status', currentSponsor.id + ' -> ' + patch.status);
     renderSponsors(); openSponsor(currentSponsor.id);
     toast('Sponsor inquiry updated ✅');
   });
+  async function markPayment(status) {
+    if (!currentSponsor) return;
+    const pay = sponsorPayments.find(p => p.id === currentSponsor.id);
+    if (!pay) { toast('Sponsor ne abhi payment/UTR submit nahi kiya hai.'); return; }
+    if (!(await askConfirm('Mark payment as ' + status + ' for ' + currentSponsor.id + '?'))) return;
+    await Store.updateSponsorPayment(currentSponsor.id, status);
+    pay.status = status;
+    await Store.logAudit('sponsor.payment', currentSponsor.id + ' -> ' + status);
+    renderSponsors(); openSponsor(currentSponsor.id);
+    toast('Payment ' + status + ' ✅ Sponsor ko status page par live dikh jayega.');
+  }
+  $('#smPayOk').addEventListener('click', () => markPayment('Payment Successful'));
+  $('#smPayFail').addEventListener('click', () => markPayment('Payment Failed'));
   $('#smApprove').addEventListener('click', async () => {
     if (!currentSponsor || !isSuper) return;
     const a = currentSponsor;
@@ -733,6 +768,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const patch = { status: 'Approved', adminNotes: $('#smNotes').value };
     await Store.updateSponsorApplication(a.id, patch);
     Object.assign(a, patch);
+    await saveSponsorAmount();
     await Store.logAudit('sponsor.approve', a.id + ' (' + a.brandName + ')');
     sponsors = await Store.listSponsors();
     renderSponsors(); openSponsor(a.id);

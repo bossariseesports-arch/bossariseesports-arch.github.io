@@ -246,13 +246,39 @@ service cloud.firestore {
       allow create: if isStaff()
         || (isSignedIn()
           && request.resource.data.id == appId
+          && request.resource.data.uid == request.auth.uid
           && request.resource.data.status == 'Submitted'
+          && request.resource.data.paymentStatus == 'Not Paid'
           && request.resource.data.brandName is string && request.resource.data.brandName.size() >= 2 && request.resource.data.brandName.size() <= 100
           && request.resource.data.packageInterest in ['Title Partner', 'Jersey Partner', 'Content Partner', 'Community Partner', 'Other']
           && existsAfter(/databases/$(database)/documents/sponsorApplicationsByUid/$(request.auth.uid))
           && getAfter(/databases/$(database)/documents/sponsorApplicationsByUid/$(request.auth.uid)).data.appId == appId);
+      allow update: if (isStaff()
+          && request.resource.data.status in ['Submitted', 'Under Review', 'Approved', 'Rejected']
+          && (!('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus in ['Not Paid', 'Verification Pending', 'Payment Successful', 'Payment Failed'])
+          && (!('amount' in request.resource.data) || request.resource.data.amount == null || (request.resource.data.amount is number && request.resource.data.amount >= 1 && request.resource.data.amount <= 10000000)))
+        || (isSignedIn()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus', 'utr', 'txnRef', 'paymentUpdatedAt', 'updatedAt'])
+          && request.resource.data.paymentStatus == 'Verification Pending'
+          && request.resource.data.utr is string && request.resource.data.utr.size() >= 6 && request.resource.data.utr.size() <= 30);
+      allow delete: if isSuperAdmin();
+    }
+
+    // Sponsor payment submissions (UTR) — owner submits, staff verifies.
+    match /sponsorPayments/{appId} {
+      allow get: if isStaff() || (isSignedIn() && resource != null && resource.data.uid == request.auth.uid);
+      allow list: if isStaff();
+      allow create: if isSignedIn()
+        && request.resource.data.id == appId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'Verification Pending'
+        && request.resource.data.utr is string && request.resource.data.utr.size() >= 6 && request.resource.data.utr.size() <= 30
+        && request.resource.data.amount is number && request.resource.data.amount >= 1 && request.resource.data.amount <= 10000000
+        && exists(/databases/$(database)/documents/sponsorApplicationsByUid/$(request.auth.uid))
+        && get(/databases/$(database)/documents/sponsorApplicationsByUid/$(request.auth.uid)).data.appId == appId;
       allow update: if isStaff()
-        && request.resource.data.status in ['Submitted', 'Under Review', 'Approved', 'Rejected'];
+        && request.resource.data.status in ['Verification Pending', 'Payment Successful', 'Payment Failed'];
       allow delete: if isSuperAdmin();
     }
 

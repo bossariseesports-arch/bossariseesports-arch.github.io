@@ -894,7 +894,7 @@
         const batch = fbDb.batch();
         batch.set(fbDb.collection('sponsorApplications').doc(app.id), Object.assign({}, app, { emailLower: app.email.toLowerCase(), createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
         batch.set(fbDb.collection('sponsorApplicationsByUid').doc(app.uid), { appId: app.id, emailLower: app.email.toLowerCase(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        batch.set(fbDb.collection('sponsorStatus').doc(app.id), { id: app.id, brandName: app.brandName, packageInterest: app.packageInterest, status: 'Submitted', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        batch.set(fbDb.collection('sponsorStatus').doc(app.id), { id: app.id, uid: app.uid, brandName: app.brandName, packageInterest: app.packageInterest, status: 'Submitted', paymentStatus: 'Not Paid', amount: null, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         await batch.commit();
         return app;
       }
@@ -909,15 +909,71 @@
         return doc.exists ? this._doc(doc) : null;
       }
       const a = LS.get('bsa_sponsor_apps', []).find(x => x.id === key);
-      return a ? { id: a.id, brandName: a.brandName, packageInterest: a.packageInterest, status: a.status, createdAt: a.createdAt } : null;
+      return a ? { id: a.id, uid: a.uid, brandName: a.brandName, packageInterest: a.packageInterest, status: a.status, paymentStatus: a.paymentStatus || 'Not Paid', amount: (a.amount != null ? a.amount : null), utr: a.utr || '', txnRef: a.txnRef || '', createdAt: a.createdAt } : null;
     },
     async syncSponsorStatus(app) {
       if (!app || !app.id) return;
       if (await this._fb()) {
         try {
-          await fbDb.collection('sponsorStatus').doc(app.id).set({ id: app.id, brandName: app.brandName || '', packageInterest: app.packageInterest || '', status: app.status || 'Submitted', createdAt: app.createdAt || firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          const ref = fbDb.collection('sponsorStatus').doc(app.id);
+          const cur = await ref.get();
+          const prev = cur.exists ? cur.data() : {};
+          await ref.set({
+            id: app.id,
+            uid: app.uid || prev.uid || '',
+            brandName: app.brandName || '',
+            packageInterest: app.packageInterest || '',
+            status: app.status || 'Submitted',
+            paymentStatus: prev.paymentStatus || app.paymentStatus || 'Not Paid',
+            amount: (prev.amount != null ? prev.amount : (app.amount != null ? app.amount : null)),
+            createdAt: app.createdAt || firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
         } catch (e) { /* status sync is best-effort */ }
       }
+    },
+    async setSponsorAmount(id, amount) {
+      if (await this._fb()) {
+        await fbDb.collection('sponsorStatus').doc(id).set({ amount: amount, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        return;
+      }
+      const all = LS.get('bsa_sponsor_apps', []); const i = all.findIndex(a => a.id === id);
+      if (i >= 0) { all[i].amount = amount; LS.set('bsa_sponsor_apps', all); }
+    },
+    async submitSponsorPayment(appId, pay) {
+      const u = this.currentUser();
+      const doc = { id: appId, uid: u ? u.uid : 'guest', utr: pay.utr, amount: pay.amount, txnRef: pay.txnRef || '', status: 'Verification Pending', createdAt: new Date().toISOString() };
+      if (await this._fb()) {
+        const batch = fbDb.batch();
+        batch.set(fbDb.collection('sponsorPayments').doc(appId), Object.assign({}, doc, { createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
+        batch.update(fbDb.collection('sponsorStatus').doc(appId), { paymentStatus: 'Verification Pending', utr: pay.utr, txnRef: pay.txnRef || '', paymentUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await batch.commit();
+        return doc;
+      }
+      const all = LS.get('bsa_sponsor_payments', []).filter(p => p.id !== appId); all.push(doc); LS.set('bsa_sponsor_payments', all);
+      const apps = LS.get('bsa_sponsor_apps', []); const i = apps.findIndex(a => a.id === appId);
+      if (i >= 0) { apps[i].paymentStatus = 'Verification Pending'; apps[i].utr = pay.utr; apps[i].txnRef = pay.txnRef || ''; LS.set('bsa_sponsor_apps', apps); }
+      return doc;
+    },
+    async listSponsorPayments() {
+      if (await this._fb()) {
+        const snap = await fbDb.collection('sponsorPayments').orderBy('createdAt', 'desc').get();
+        return snap.docs.map(d => this._doc(d));
+      }
+      return LS.get('bsa_sponsor_payments', []);
+    },
+    async updateSponsorPayment(appId, status) {
+      if (await this._fb()) {
+        const batch = fbDb.batch();
+        batch.update(fbDb.collection('sponsorPayments').doc(appId), { status: status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        batch.update(fbDb.collection('sponsorStatus').doc(appId), { paymentStatus: status, paymentUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await batch.commit();
+        return;
+      }
+      const all = LS.get('bsa_sponsor_payments', []); const i = all.findIndex(p => p.id === appId);
+      if (i >= 0) { all[i].status = status; LS.set('bsa_sponsor_payments', all); }
+      const apps = LS.get('bsa_sponsor_apps', []); const j = apps.findIndex(a => a.id === appId);
+      if (j >= 0) { apps[j].paymentStatus = status; LS.set('bsa_sponsor_apps', apps); }
     },
     async findMySponsorApplication() {
       if (await this._fb()) {

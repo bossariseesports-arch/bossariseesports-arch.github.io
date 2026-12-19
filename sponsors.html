@@ -20,7 +20,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219p" defer></script>
+<script src="assets/app.js?v=20261219q" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -304,17 +305,183 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#photoPreviewWrap').classList.add('hidden');
   });
 
-  /* ---------- sponsorship status check by Sponsor ID ---------- */
+  /* ---------- sponsorship status check + payment by Sponsor ID ---------- */
   const STATUS_HELP = {
     'Submitted': 'Your inquiry is with BSA management. We will review it and reply on your Gmail.',
     'Under Review': 'BSA management is reviewing your inquiry. Please wait for our reply on your Gmail.',
-    'Approved': 'Your sponsorship is approved. Pay only through the official UPI QR in the payment section below, then send the payment screenshot and UTR number on WhatsApp so we can confirm and activate your sponsorship.',
+    'Approved': 'Your sponsorship is approved. Complete your payment below — a fresh UPI QR is generated for you.',
     'Rejected': 'This inquiry was not approved. For details, contact BSA management on WhatsApp or email.'
   };
+  const UPI_ID = '9199596731@yespop';
+  const WA_NUMBER = '919199596731';
+  let statusPoll = null, qrTimer = null, currentStatus = null, currentRef = '', qrSeconds = 0;
+
+  function waHelpLink(s, note) {
+    const lines = [
+      'Hello BSA Management, mujhe sponsor payment me help chahiye.',
+      'Sponsor ID: ' + (s.id || ''),
+      'Brand: ' + (s.brandName || ''),
+      'Package: ' + (s.packageInterest || ''),
+      'Amount: ' + (s.amount != null ? '₹' + s.amount : '—'),
+      'UTR: ' + (s.utr || '—'),
+      'Transaction Ref: ' + (s.txnRef || currentRef || '—'),
+      'Sponsorship Status: ' + (s.status || ''),
+      'Payment Status: ' + (s.paymentStatus || 'Not Paid'),
+      note || 'Maine payment kiya tha, please check karke confirm karein.'
+    ];
+    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  function paymentPanelHtml(s) {
+    const ps = s.paymentStatus || 'Not Paid';
+    if (ps === 'Payment Successful') {
+      return '<div class="success-box" style="margin-top:16px"><div class="big-check">✅</div><h2>Payment Successful</h2>' +
+        '<p style="color:var(--muted)">Payment confirmed by BSA management. Your sponsorship is active — welcome to BOSS ARISE! 🎉</p>' +
+        '<div class="app-id">' + esc(s.id) + '</div></div>';
+    }
+    if (ps === 'Payment Failed') {
+      return '<div style="margin-top:16px;border:1px solid rgba(229,9,20,.5);border-radius:14px;padding:18px;background:rgba(229,9,20,.08)">' +
+        '<h3 style="margin:0 0 8px">❌ Payment Failed</h3>' +
+        '<p style="color:var(--muted)">Your payment could not be confirmed' + (s.utr ? ' (UTR: <b>' + esc(s.utr) + '</b>)' : '') + '. If money was deducted from your account, do not pay again — tap Customer Help below and our team will check it with your details already filled in.</p>' +
+        '<div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<a class="btn btn-sky" target="_blank" rel="noopener" href="' + waHelpLink(s, 'Maine payment kiya tha lekin status Payment Failed dikh raha hai. Please check karein.') + '">💬 Customer Help — WhatsApp</a>' +
+        '<button class="btn btn-ghost" type="button" id="payAgainBtn">Try Payment Again</button></div></div>';
+    }
+    if (ps === 'Verification Pending') {
+      return '<div style="margin-top:16px;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px">' +
+        '<h3 style="margin:0 0 8px">⏳ Payment Verification Pending</h3>' +
+        '<p style="color:var(--muted)">We received your UTR <b>' + esc(s.utr || '') + '</b>. BSA management is verifying your payment — this page updates automatically, no need to refresh. Please do not pay again.</p>' +
+        '<p style="color:var(--muted)">Payment me zyada time lag raha hai ya koi dikkat hai?</p>' +
+        '<div class="mt"><a class="btn btn-ghost" target="_blank" rel="noopener" href="' + waHelpLink(s, 'Maine payment karke UTR submit kiya hai, verification pending hai. Please check karein.') + '">💬 Customer Help — WhatsApp</a></div></div>';
+    }
+    /* Not Paid → QR payment panel */
+    const amountField = (s.amount != null)
+      ? '<p style="color:var(--muted)">Amount to pay: <b style="color:#fff;font-size:1.15rem">₹' + esc(String(s.amount)) + '</b></p>'
+      : '<div class="field" style="max-width:320px"><label for="payAmount">Agreed Amount (₹)</label><input id="payAmount" type="number" min="1" step="1" placeholder="e.g. 5000"><span class="hint">Enter the amount agreed with BSA management, then tap Generate QR.</span></div><div class="mt"><button class="btn btn-sky" type="button" id="genQrBtn">Generate QR</button></div>';
+    return '<div style="margin-top:16px;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px">' +
+      '<h3 style="margin:0 0 8px">💳 Complete Your Payment</h3>' +
+      amountField +
+      '<div id="qrArea" style="margin-top:14px"></div>' +
+      '<div id="utrArea" style="margin-top:16px"></div>' +
+      '<p style="color:var(--muted);margin-top:12px">Pay only to the official UPI ID <b>' + UPI_ID + '</b>. Payment ke baad UTR number yahi submit karein — BSA management verify karke yahi status update karegi.</p>' +
+      '<div class="mt"><a class="btn btn-ghost" target="_blank" rel="noopener" href="' + waHelpLink(s, 'Mujhe sponsor payment karne me help chahiye.') + '">💬 Customer Help — WhatsApp</a></div></div>';
+  }
+
+  function renderQr(s) {
+    const area = $('#qrArea'); if (!area) return;
+    const amount = (s.amount != null) ? Number(s.amount) : Number(($('#payAmount') || {}).value || 0);
+    if (!amount || amount < 1) { area.innerHTML = '<p style="color:var(--muted)">Pehle amount daalein, phir QR generate hoga.</p>'; return; }
+    currentRef = 'BSA' + Date.now().toString(36).toUpperCase().slice(-8);
+    const upi = 'upi://pay?pa=' + UPI_ID + '&pn=' + encodeURIComponent('BOSS ARISE') + '&cu=INR&am=' + amount.toFixed(2) + '&tn=' + encodeURIComponent(s.id) + '&tr=' + currentRef;
+    area.innerHTML =
+      '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">' +
+      '<div id="qrBox" style="background:#fff;padding:12px;border-radius:12px;width:224px;height:224px"></div>' +
+      '<div style="flex:1;min-width:220px">' +
+      '<p style="margin:0 0 6px"><b>₹' + amount + '</b> · UPI ID: <b>' + UPI_ID + '</b></p>' +
+      '<p style="color:var(--muted);margin:0 0 6px">Transaction Ref: <b>' + currentRef + '</b></p>' +
+      '<p style="color:var(--muted);margin:0 0 10px">⏱ Ye QR <b id="qrCount">2:00</b> me expire hoga — time khatm hone par naya QR apne aap ban jayega.</p>' +
+      '<a class="btn btn-sky" href="' + upi + '">Open UPI App &amp; Pay</a>' +
+      '<p style="color:var(--muted);margin-top:10px">Phone par ho to button dabao, dusre phone se pay karna hai to QR scan karo.</p>' +
+      '</div></div>';
+    try {
+      new QRCode(document.getElementById('qrBox'), { text: upi, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+    } catch (e) {
+      document.getElementById('qrBox').innerHTML = '<p style="color:#111;padding:10px">QR load nahi hua — UPI ID par pay karein: ' + UPI_ID + '</p>';
+    }
+    qrSeconds = 120;
+    clearInterval(qrTimer);
+    qrTimer = setInterval(() => {
+      qrSeconds--;
+      const c = $('#qrCount');
+      if (c) c.textContent = Math.floor(qrSeconds / 60) + ':' + String(qrSeconds % 60).padStart(2, '0');
+      if (qrSeconds <= 0) { clearInterval(qrTimer); renderQr(currentStatus); }
+    }, 1000);
+    const utrArea = $('#utrArea');
+    if (utrArea) {
+      utrArea.innerHTML =
+        '<div class="field" style="max-width:380px"><label for="utrInput">Payment ke baad UTR / Transaction ID</label>' +
+        '<input id="utrInput" type="text" placeholder="e.g. 512345678901" autocomplete="off">' +
+        '<span class="hint">UPI app ki payment details me UTR / Transaction ID milta hai.</span></div>' +
+        '<div class="mt"><button class="btn btn-sky" type="button" id="utrSubmitBtn">Maine Payment Kar Diya — UTR Submit Karo</button></div>' +
+        '<p style="color:var(--muted);margin-top:8px" id="utrMsg"></p>';
+      $('#utrSubmitBtn').addEventListener('click', () => submitUtr(s, amount));
+    }
+  }
+
+  async function submitUtr(s, amount) {
+    const msg = $('#utrMsg');
+    const utr = ($('#utrInput') || {}).value ? $('#utrInput').value.trim() : '';
+    if (!/^[A-Za-z0-9]{6,30}$/.test(utr)) { if (msg) msg.textContent = 'Please enter a valid UTR / Transaction ID (6–30 characters).'; return; }
+    if (window.BSA.FIREBASE_READY && !user) {
+      if (msg) msg.textContent = 'UTR submit karne ke liye pehle upar Step 1 me usi Google account se sign in karein jisse apply kiya tha.';
+      toast('Please sign in with Google first (Step 1 above), then submit the UTR.');
+      return;
+    }
+    const btn = $('#utrSubmitBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Submitting…';
+    try {
+      await Store.submitSponsorPayment(s.id, { utr: utr, amount: amount, txnRef: currentRef });
+      clearInterval(qrTimer);
+      toast('UTR submitted ✅ Verification pending hai.');
+      await refreshStatus(true);
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false; btn.textContent = 'Maine Payment Kar Diya — UTR Submit Karo';
+      if (msg) msg.textContent = (e && e.code === 'permission-denied')
+        ? 'Submit nahi hua — kripya usi Google account se sign in karein jisse sponsorship apply ki thi, phir dobara try karein.'
+        : 'Submit failed. Please check your connection and try again.';
+    }
+  }
+
+  function renderStatus(s) {
+    currentStatus = s;
+    const st = s.status || 'Submitted';
+    const box = $('#statusResult');
+    box.innerHTML =
+      '<div class="detail-grid">' +
+      '<div><div class="d-lbl">Sponsor ID</div><div class="d-val">' + esc(s.id) + '</div></div>' +
+      '<div><div class="d-lbl">Brand</div><div class="d-val">' + esc(s.brandName || '') + '</div></div>' +
+      '<div><div class="d-lbl">Package</div><div class="d-val">' + esc(s.packageInterest || '') + '</div></div>' +
+      '<div><div class="d-lbl">Status</div><div class="d-val">' + esc(st) + '</div></div>' +
+      (st === 'Approved' ? '<div><div class="d-lbl">Payment Status</div><div class="d-val">' + esc(s.paymentStatus || 'Not Paid') + '</div></div>' : '') +
+      '<div><div class="d-lbl">Applied</div><div class="d-val">' + esc(window.BSA.fmtDate(s.createdAt)) + '</div></div>' +
+      '</div>' +
+      '<p style="color:var(--muted);margin-top:12px">' + esc(STATUS_HELP[st] || '') + '</p>' +
+      (st === 'Approved' ? paymentPanelHtml(s) : '');
+    if (st === 'Approved' && (s.paymentStatus || 'Not Paid') === 'Not Paid') {
+      if (s.amount != null) renderQr(s);
+      const g = $('#genQrBtn');
+      if (g) g.addEventListener('click', () => renderQr(s));
+    }
+    const again = $('#payAgainBtn');
+    if (again) again.addEventListener('click', async () => {
+      currentStatus.paymentStatus = 'Not Paid';
+      renderStatus(currentStatus);
+    });
+  }
+
+  async function refreshStatus(force) {
+    if (!currentStatus) return;
+    try {
+      const s = await Store.getSponsorStatus(currentStatus.id);
+      if (!s) return;
+      const changed = s.status !== currentStatus.status || (s.paymentStatus || 'Not Paid') !== (currentStatus.paymentStatus || 'Not Paid') || s.amount !== currentStatus.amount;
+      if (changed || force) {
+        const wasTyping = document.activeElement && document.activeElement.id === 'utrInput';
+        if (!wasTyping || force) renderStatus(s);
+        if (changed && s.paymentStatus === 'Payment Successful') toast('Payment Successful ✅');
+        if (changed && s.paymentStatus === 'Payment Failed') toast('Payment Failed — Customer Help option neeche hai.');
+      } else {
+        currentStatus = s;
+      }
+    } catch (e) { /* keep polling quietly */ }
+  }
+
   async function checkStatus() {
     const id = $('#fStatusId').value.trim().toUpperCase();
     const box = $('#statusResult');
     box.classList.remove('hidden');
+    clearInterval(statusPoll); clearInterval(qrTimer);
     if (!/^BSA-SA-\d{4}-[A-Z0-9]{6}$/.test(id)) {
       box.innerHTML = '<p style="color:var(--muted)">Please enter a valid Sponsor ID like <b>BSA-SA-2026-XXXXXX</b>.</p>';
       return;
@@ -326,17 +493,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         box.innerHTML = '<p style="color:var(--muted)">No sponsorship found with ID <b>' + esc(id) + '</b>. Please check the ID and try again. If you applied very recently, wait a minute and retry — or sign in and track it in your dashboard.</p>';
         return;
       }
-      const st = s.status || 'Submitted';
-      box.innerHTML =
-        '<div class="detail-grid">' +
-        '<div><div class="d-lbl">Sponsor ID</div><div class="d-val">' + esc(s.id) + '</div></div>' +
-        '<div><div class="d-lbl">Brand</div><div class="d-val">' + esc(s.brandName || '') + '</div></div>' +
-        '<div><div class="d-lbl">Package</div><div class="d-val">' + esc(s.packageInterest || '') + '</div></div>' +
-        '<div><div class="d-lbl">Status</div><div class="d-val">' + esc(st) + '</div></div>' +
-        '<div><div class="d-lbl">Applied</div><div class="d-val">' + esc(window.BSA.fmtDate(s.createdAt)) + '</div></div>' +
-        '</div>' +
-        '<p style="color:var(--muted);margin-top:12px">' + esc(STATUS_HELP[st] || '') + '</p>' +
-        (st === 'Approved' ? '<div class="mt"><a class="btn btn-sky" href="#pay">Go to Payment</a></div>' : '');
+      renderStatus(s);
+      statusPoll = setInterval(() => refreshStatus(false), 10000);
     } catch (e) {
       console.error(e);
       if (e && e.code === 'permission-denied') {
