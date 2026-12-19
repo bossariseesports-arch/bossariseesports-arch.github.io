@@ -17,7 +17,7 @@
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261219q" defer></script>
+<script src="assets/app.js?v=20261219r" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -356,7 +356,9 @@
       <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-green btn-sm" id="smPayOk" type="button">✓ Payment Successful</button>
         <button class="btn btn-danger btn-sm" id="smPayFail" type="button">✕ Payment Failed</button>
-      </div></div>
+        <button class="btn btn-sky btn-sm" id="smBypass" type="button">⚡ Bypass Approve (bina UTR)</button>
+      </div>
+      <span class="hint">Sponsor ne pay kar diya lekin UTR yahan nahi dikh raha? Bypass Approve dabao — payment bina UTR ke Successful ho jayega.</span></div>
     <div class="field mt"><label for="smNotes">Private admin notes</label><textarea id="smNotes" rows="2" placeholder="Deal notes, follow-ups…"></textarea></div>
     <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-sky btn-sm" id="smSave" type="button">Save Status</button>
@@ -747,7 +749,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function markPayment(status) {
     if (!currentSponsor) return;
     const pay = sponsorPayments.find(p => p.id === currentSponsor.id);
-    if (!pay) { toast('Sponsor ne abhi payment/UTR submit nahi kiya hai.'); return; }
+    if (!pay) {
+      /* Bypass: sponsor paid but no UTR reached the site — admin can still approve. */
+      if (!(await askConfirm('UTR submit nahi hua hai. Bypass karke payment ko "' + status + '" mark karein for ' + currentSponsor.id + '?'))) return;
+      const amt = Number($('#smAmount').value) || 0;
+      await Store.bypassSponsorPayment(currentSponsor.id, status, { uid: currentSponsor.uid || '', amount: amt });
+      sponsorPayments.push({ id: currentSponsor.id, status: status, utr: '', amount: amt, txnRef: '', bypass: true, createdAt: new Date().toISOString() });
+      await Store.logAudit('sponsor.payment.bypass', currentSponsor.id + ' -> ' + status + ' (bypass, no UTR)');
+      renderSponsors(); openSponsor(currentSponsor.id);
+      toast('Bypass ' + status + ' ✅ Sponsor ko status page par live dikh jayega.');
+      return;
+    }
     if (!(await askConfirm('Mark payment as ' + status + ' for ' + currentSponsor.id + '?'))) return;
     await Store.updateSponsorPayment(currentSponsor.id, status);
     pay.status = status;
@@ -757,6 +769,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   $('#smPayOk').addEventListener('click', () => markPayment('Payment Successful'));
   $('#smPayFail').addEventListener('click', () => markPayment('Payment Failed'));
+  $('#smBypass').addEventListener('click', async () => {
+    if (!currentSponsor) return;
+    if (!(await askConfirm('Bypass Approve: ' + currentSponsor.id + ' ka payment bina UTR ke "Payment Successful" mark karein?'))) return;
+    const amt = Number($('#smAmount').value) || 0;
+    const pay = sponsorPayments.find(p => p.id === currentSponsor.id);
+    await Store.bypassSponsorPayment(currentSponsor.id, 'Payment Successful', { uid: currentSponsor.uid || '', amount: amt || (pay && pay.amount) || 0, utr: (pay && pay.utr) || '', txnRef: (pay && pay.txnRef) || '' });
+    if (pay) pay.status = 'Payment Successful';
+    else sponsorPayments.push({ id: currentSponsor.id, status: 'Payment Successful', utr: '', amount: amt, txnRef: '', bypass: true, createdAt: new Date().toISOString() });
+    await Store.logAudit('sponsor.payment.bypass', currentSponsor.id + ' -> Payment Successful (bypass)');
+    renderSponsors(); openSponsor(currentSponsor.id);
+    toast('Bypass Approve ho gaya ✅ Sponsor ko Payment Successful live dikh jayega.');
+  });
   $('#smApprove').addEventListener('click', async () => {
     if (!currentSponsor || !isSuper) return;
     const a = currentSponsor;

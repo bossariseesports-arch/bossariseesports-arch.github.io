@@ -962,6 +962,34 @@
       }
       return LS.get('bsa_sponsor_payments', []);
     },
+    /* Admin bypass: mark payment Successful/Failed even when no UTR was submitted
+       (e.g. sponsor paid but the UTR never reached the site). */
+    async bypassSponsorPayment(appId, status, meta) {
+      meta = meta || {};
+      if (await this._fb()) {
+        const batch = fbDb.batch();
+        batch.set(fbDb.collection('sponsorPayments').doc(appId), {
+          id: appId,
+          uid: meta.uid || '',
+          status: status,
+          utr: meta.utr || '',
+          amount: meta.amount || 0,
+          txnRef: meta.txnRef || '',
+          gateway: 'upi',
+          bypass: true,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        batch.update(fbDb.collection('sponsorStatus').doc(appId), { paymentStatus: status, paymentUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await batch.commit();
+        return;
+      }
+      const all = LS.get('bsa_sponsor_payments', []); const i = all.findIndex(p => p.id === appId);
+      const rec = { id: appId, uid: meta.uid || '', status: status, utr: meta.utr || '', amount: meta.amount || 0, txnRef: meta.txnRef || '', bypass: true, createdAt: new Date().toISOString() };
+      if (i >= 0) Object.assign(all[i], rec); else all.push(rec);
+      LS.set('bsa_sponsor_payments', all);
+      const apps = LS.get('bsa_sponsor_apps', []); const j = apps.findIndex(a => a.id === appId);
+      if (j >= 0) { apps[j].paymentStatus = status; LS.set('bsa_sponsor_apps', apps); }
+    },
     async updateSponsorPayment(appId, status) {
       if (await this._fb()) {
         const batch = fbDb.batch();
