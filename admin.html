@@ -811,11 +811,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       const p = players.find(x => x.id === b.dataset.activeToggle);
       if (!p) return;
       const next = p.active === false;
-      b.disabled = true; b.textContent = 'Saving…';
+      $$('#playersBody [data-active-toggle]').forEach(x => { x.disabled = true; });
+      b.textContent = 'Saving…';
       try {
         await Store.setPlayerActive(p.id, next);
         await Store.logAudit('player.active', p.ign + ' -> ' + (next ? 'Active' : 'Inactive'));
-        p.active = next;
+        players = await Store.listPlayers();
+        const saved = players.find(x => x.id === p.id);
+        if (!saved || (saved.active !== false) !== next) throw new Error('status did not persist');
         toast(p.ign + (next ? ' is now Active ✅' : ' is now Inactive — card shows INACTIVE'));
         renderPlayers();
       } catch (e) { toast('Could not change status. Try again.'); renderPlayers(); }
