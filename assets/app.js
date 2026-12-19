@@ -1153,7 +1153,7 @@
     return d ? d.key : null;
   }
   function hideOffNavLinks(pages) {
-    $$('.nav-links a').forEach(a => {
+    $$('.nav-links a, footer a, a.btn[href], a.nav-cta').forEach(a => {
       const href = (a.getAttribute('href') || '').split('#')[0].split('?')[0];
       const d = PAGE_DEFS.find(p => p.href === href);
       if (d && pages[d.key] === false) a.style.display = 'none';
