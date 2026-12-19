@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* early page-access gate: hide OFF-page links/content before first paint */
+(function(){try{
+var DEF={home:false,players:true,player:true,verify:true,tournaments:false,join:false,sponsors:true,news:false,organization:false,about:true,contact:false,dashboard:false,legal:true};
+var HREF={home:'index.html',players:'players.html',player:'player.html',verify:'verify.html',tournaments:'tournaments.html',join:'join.html',sponsors:'sponsors.html',news:'news.html',organization:'organization.html',about:'about.html',contact:'contact.html',dashboard:'dashboard.html',legal:'legal.html'};
+var pages=DEF; try{var c=JSON.parse(localStorage.getItem('bsa_pages_cache')||'null'); if(c) pages=Object.assign({},DEF,c);}catch(e){}
+var f=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+var cur=null; for(var k in HREF){ if(HREF[k]===f) cur=k; }
+var css=''; for(var k2 in HREF){ if(pages[k2]===false) css+='a[href^="'+HREF[k2]+'"]{display:none!important}'; } if(pages.join===false) css+='[data-join-cta]{display:none!important}';
+if(css){var st=document.createElement('style'); st.id='bsa-early-gate'; st.textContent=css; document.head.appendChild(st);}
+if(cur && pages[cur]===false){ document.documentElement.style.visibility='hidden'; }
+}catch(e){}})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About Us — BOSS ARISE ESPORTS & ORGANIZATION</title>
@@ -20,6 +32,8 @@
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
 <script src="assets/app.js?v=20261219o" defer></script>
+<script src="assets/jersey-images.js?v=20261219a"></script>
+<script>document.querySelectorAll('[data-jersey-img]').forEach(function(el){var k=el.getAttribute('data-jersey-img');if(window.JERSEY_IMAGES&&JERSEY_IMAGES[k])el.src=JERSEY_IMAGES[k];});</script>
 <script src="assets/jersey3d.js?v=20261219c" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -89,6 +103,12 @@
 .jersey3d-hint{position:absolute;left:14px;bottom:12px;color:rgba(255,255,255,.65);font-size:12px;letter-spacing:.04em}
 .jersey-caption{text-align:center;font-family:Anton,sans-serif;font-size:26px;letter-spacing:.14em;margin-top:18px;color:#fff}
 .jersey-caption span{color:var(--red)}
+.jersey-views{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:26px auto 0}
+.jersey-views figure{margin:0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0a0a0e}
+.jersey-views img{display:block;width:100%;height:auto}
+.jersey-views figcaption{font-family:Anton,sans-serif;letter-spacing:.16em;text-align:center;padding:12px 0 14px;color:#fff;font-size:15px}
+.jersey-views figcaption span{color:var(--red)}
+@media(max-width:560px){.jersey-views{grid-template-columns:1fr}}
 @media(max-width:640px){#jersey3d{height:430px}}
 </style>
 
@@ -109,6 +129,10 @@
       <span class="tag">Moisture wicking</span>
       <span class="tag">Durable &amp; stretchable</span>
       <span class="tag">Bold design that stands out</span>
+    </div>
+    <div class="jersey-views reveal">
+      <figure><img data-jersey-img="front" alt="BSA jersey front view" loading="lazy"><figcaption>FRONT <span>VIEW</span></figcaption></figure>
+      <figure><img data-jersey-img="back" alt="BSA jersey back view" loading="lazy"><figcaption>BACK <span>VIEW</span></figcaption></figure>
     </div>
     <div class="grid" style="margin-top:34px">
       <div class="card tilt reveal"><div class="tag">Front</div><h3>Blackout chest, claw marks</h3><p>Deep black base with a white-striped V-neck collar, the BOSS ARISE wordmark on the chest and three white claw slashes cutting across the other side — the mark of the hunt.</p></div>
