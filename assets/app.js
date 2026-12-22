@@ -783,7 +783,7 @@
     },
     async saveAnnouncement(a) {
       if (await this._fb()) {
-        const data = { title: a.title, body: a.body, tag: a.tag || 'Announcement', authorEmail: (this.currentUser() || {}).email ? this.currentUser().email.toLowerCase() : '' };
+        const data = { title: a.title, body: a.body, tag: a.tag || 'Announcement', image: a.image || '', authorEmail: (this.currentUser() || {}).email ? this.currentUser().email.toLowerCase() : '' };
         if (a.id) { await fbDb.collection('announcements').doc(a.id).update(Object.assign({}, data, { updatedAt: firebase.firestore.FieldValue.serverTimestamp() })); return Object.assign({}, a, data); }
         const ref = await fbDb.collection('announcements').add(Object.assign({}, data, { createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
         return Object.assign({ id: ref.id }, data);
@@ -1264,9 +1264,12 @@
     $$('.nav-links a, footer a, a.btn[href], a.nav-cta').forEach(a => {
       const href = (a.getAttribute('href') || '').split('#')[0].split('?')[0];
       const d = PAGE_DEFS.find(p => p.href === href);
-      if (d && pages[d.key] === false) a.style.display = 'none';
+      if (!d) return;
+      /* Restore links whose page is ON again, so an OFF -> ON switch
+         shows up live without a manual reload. */
+      a.style.display = pages[d.key] === false ? 'none' : '';
     });
-    if (pages.join === false) $$('[data-join-cta]').forEach(el => { el.style.display = 'none'; });
+    $$('[data-join-cta]').forEach(el => { el.style.display = pages.join === false ? 'none' : ''; });
   }
   function showPageOff(pages) {
     document.body.dataset.bsaGateOff = '1';
@@ -1293,6 +1296,9 @@
     if (!s) return;
     const pages = Object.assign({}, DEFAULT_PAGES, s.pages || {});
     try { localStorage.setItem('bsa_pages_cache', JSON.stringify(pages)); } catch (e) {}
+    /* Cache site open/closed so the early gate can hide the page before
+       first paint on the next load instead of flashing content first. */
+    try { localStorage.setItem('bsa_site_open', s.siteOpen === false ? '0' : '1'); } catch (e) {}
     hideOffNavLinks(pages);
     const pk = currentPageKey();
     if (s.siteOpen !== false) {
