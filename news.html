@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>News & Media — BOSS ARISE</title>
@@ -13,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261219n">
+<link rel="stylesheet" href="assets/styles.css?v=20261222a">
 <script src="firebase-config.js"></script>
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261219s" defer></script>
+<script src="assets/app.js?v=20261219t" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -113,6 +112,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!items.length) items = window.BSA.DEFAULT_ANNOUNCEMENTS;
   $('#newsList').innerHTML = items.map(a => `
     <div class="card news-card reveal">
+      ${a.image ? `<img class="news-img" src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onerror="this.remove()">` : ''}
       <div class="tag">${esc(a.tag || 'Announcement')}</div>
       <h3>${esc(a.title)}</h3>
       <p>${esc(a.body)}</p>
