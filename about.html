@@ -19,7 +19,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261224a" defer></script>
+<script src="assets/app.js?v=20261224b" defer></script>
 <script src="assets/jersey-images.js?v=20261219a"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-jersey-img]').forEach(function(el){var k=el.getAttribute('data-jersey-img');if(window.JERSEY_IMAGES&&JERSEY_IMAGES[k])el.src=JERSEY_IMAGES[k];});});</script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -150,24 +150,17 @@
 
 <section id="paid-scrims">
   <div class="wrap">
-    <div class="eyebrow reveal">Paid Scrims</div>
-    <h2 class="reveal">BSA Paid <span class="grad">Scrims</span></h2>
-    <p class="sub reveal">Daily paid custom lobbies by BOSS ARISE — small entry, real competition. Win the lobby and take home double your entry fee.</p>
-    <div class="stats-grid reveal" style="margin-top:34px">
-      <div><strong>₹25</strong><span>Entry fee per lobby</span></div>
-      <div><strong>6</strong><span>Matches per lobby</span></div>
-      <div><strong>₹50</strong><span>Winner prize — double</span></div>
-      <div><strong id="scrimsBalance">₹0</strong><span>BSA scrims account balance</span></div>
-    </div>
-    <div class="card tilt reveal" style="margin-top:26px;text-align:center">
+    <div class="card tilt reveal" style="text-align:center;max-width:560px;margin:0 auto">
       <div class="tag">BSA Scrims Account</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px">
         <img data-logo alt="BOSS ARISE logo" style="width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 22px rgba(229,9,20,.45)">
         <h3 id="scrimsAccountId" style="letter-spacing:.08em;margin:0">BSA-SCRIM-Y2NBYA</h3>
       </div>
-      <p>Entry fees and winner payouts run through this BSA scrims account. The balance above is updated live by the BSA admin as lobbies are played.</p>
-      <p id="scrimsUpdated" style="color:var(--muted);font-size:.88rem;margin-top:8px"></p>
-      <p class="mt"><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener" style="color:var(--red);font-weight:700">Book your slot on Instagram @bsa_esports_ →</a></p>
+      <div style="margin-top:22px">
+        <div style="color:var(--muted);font-size:.9rem;letter-spacing:.14em;text-transform:uppercase">Account Balance</div>
+        <strong id="scrimsBalance" style="display:block;font-family:Anton,sans-serif;font-size:clamp(2.6rem,8vw,4rem);line-height:1.1;margin-top:6px">₹0</strong>
+      </div>
+      <p id="scrimsUpdated" style="color:var(--muted);font-size:.88rem;margin-top:10px"></p>
     </div>
   </div>
 </section>
