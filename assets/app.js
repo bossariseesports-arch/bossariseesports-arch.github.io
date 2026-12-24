@@ -726,10 +726,10 @@
       if (await this._fb()) {
         const doc = await fbDb.collection('settings').doc('scrims').get();
         const d = doc.exists ? doc.data() : {};
-        return { accountId: d.accountId || 'BSA-SCRIM-Y2NBYA', balance: typeof d.balance === 'number' ? d.balance : 0, updatedAt: d.updatedAt || null };
+        return { accountId: d.accountId || 'BSA-SCRIM-Y2NBYA', balance: typeof d.balance === 'number' ? d.balance : 0, updatedAt: d.updatedAt || null, logoData: d.logoData || '' };
       }
       const s = LS.get('bsa_scrims_account', {});
-      return { accountId: s.accountId || 'BSA-SCRIM-Y2NBYA', balance: typeof s.balance === 'number' ? s.balance : 0, updatedAt: s.updatedAt || null };
+      return { accountId: s.accountId || 'BSA-SCRIM-Y2NBYA', balance: typeof s.balance === 'number' ? s.balance : 0, updatedAt: s.updatedAt || null, logoData: s.logoData || '' };
     },
     async setScrimsBalance(balance) {
       const cur = await this.getScrimsAccount();
@@ -738,12 +738,22 @@
         await fbDb.collection('settings').doc('scrims').set({ accountId: cur.accountId, balance: value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         return this.getScrimsAccount();
       }
-      LS.set('bsa_scrims_account', { accountId: cur.accountId, balance: value, updatedAt: new Date().toISOString() });
+      LS.set('bsa_scrims_account', { accountId: cur.accountId, balance: value, updatedAt: new Date().toISOString(), logoData: cur.logoData || '' });
       return this.getScrimsAccount();
     },
     async addScrimsBalance(amount) {
       const cur = await this.getScrimsAccount();
       return this.setScrimsBalance(cur.balance + (Number(amount) || 0));
+    },
+    async setScrimsLogo(logoData) {
+      const cur = await this.getScrimsAccount();
+      const value = typeof logoData === 'string' ? logoData : '';
+      if (await this._fb()) {
+        await fbDb.collection('settings').doc('scrims').set({ accountId: cur.accountId, logoData: value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        return this.getScrimsAccount();
+      }
+      LS.set('bsa_scrims_account', { accountId: cur.accountId, balance: cur.balance, updatedAt: new Date().toISOString(), logoData: value });
+      return this.getScrimsAccount();
     },
 
     async logAudit(action, target) {

@@ -19,7 +19,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261224f" defer></script>
+<script src="assets/app.js?v=20261224g" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -81,7 +81,7 @@
 
     <!-- PIN screen -->
     <div class="ac-card" id="acPinCard">
-      <img data-logo alt="BOSS ARISE logo" style="width:74px;height:74px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px rgba(91,33,182,.35)">
+      <img data-logo id="acLogoPin" alt="BOSS ARISE logo" style="width:74px;height:74px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px rgba(91,33,182,.35)">
       <p class="ac-ok" style="margin-top:16px">BSA Scrims Account</p>
       <p style="color:#6b7280;margin:-12px 0 20px;font-size:.95rem">Enter the account PIN to check the balance</p>
       <input class="ac-pin-input" id="acPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="•••••" aria-label="Account PIN">
@@ -94,7 +94,7 @@
       <div class="ac-tick"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <p class="ac-ok">Available Balance fetched<br>successfully</p>
       <div class="ac-bankline">
-        <img data-logo alt="BOSS ARISE logo">
+        <img data-logo id="acLogoBal" alt="BOSS ARISE logo">
         <span>BSA Scrims Account · <span id="acAccountId">BSA-SCRIM-Y2NBYA</span></span>
       </div>
       <div class="ac-bal-label">Available Balance</div>
@@ -139,6 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!window.BSA || !BSA.Store) return;
     BSA.Store.getScrimsAccount().then(function (a) {
       balEl.textContent = fmt(a.balance);
+      if (a.logoData) { var lp = document.getElementById('acLogoPin'), lb = document.getElementById('acLogoBal'); if (lp) lp.src = a.logoData; if (lb) lb.src = a.logoData; }
       if (a.accountId) idEl.textContent = a.accountId;
       if (a.updatedAt) {
         var d = a.updatedAt.toDate ? a.updatedAt.toDate() : new Date(a.updatedAt);
@@ -169,6 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }).catch(function () { errEl.textContent = 'Kuch gadbad hui, dobara try karo.'; });
   }
+  loadBalance();
   document.getElementById('acCheckBtn').addEventListener('click', tryUnlock);
   pinInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
   document.getElementById('acDoneBtn').addEventListener('click', function () {
