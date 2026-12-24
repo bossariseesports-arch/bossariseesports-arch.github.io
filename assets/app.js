@@ -99,7 +99,6 @@
   window.BSA.PACKAGES = ['Title Partner', 'Jersey Partner', 'Content Partner', 'Community Partner', 'Other'];
   window.BSA.STAFF_ROLES = ['Super Admin', 'Management', 'Team Manager', 'Coach'];
   window.BSA.DEFAULT_ANNOUNCEMENTS = [
-    { id: 'default-recruit', title: 'Player recruitment is open', body: 'BOSS ARISE is scouting the next generation of Free Fire players. Apply on the JOIN BSA page — trials happen through custom lobbies.', tag: 'Recruitment', createdAt: '2026-12-18T00:00:00+05:30' },
     { id: 'default-ffic', title: 'FFIC Open Qualifiers — #217', body: 'BOSS ARISE finished #217 in the Free Fire India Championship open qualifiers — our first official credential and the standard we now grind to beat.', tag: 'Milestone', createdAt: '2026-12-17T00:00:00+05:30' }
   ];
   window.BSA.statusClass = function (status) {
@@ -1274,7 +1273,6 @@
     { key: 'player', label: 'Player Profile', href: 'player.html' },
     { key: 'verify', label: 'BSA ID Card Verify', href: 'verify.html' },
     { key: 'tournaments', label: 'Tournaments', href: 'tournaments.html' },
-    { key: 'join', label: 'Join BSA (Recruitment Form)', href: 'join.html' },
     { key: 'sponsors', label: 'Sponsors', href: 'sponsors.html' },
     { key: 'news', label: 'News', href: 'news.html' },
     { key: 'organization', label: 'Organization', href: 'organization.html' },
@@ -1284,7 +1282,7 @@
     { key: 'legal', label: 'Legal', href: 'legal.html' },
     { key: 'account', label: 'Account Check', href: 'account-check.html' }
   ];
-  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, tournaments: false, join: false, sponsors: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true, account: true };
+  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, tournaments: false, sponsors: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true, account: true };
   window.BSA.PAGE_DEFS = PAGE_DEFS;
   window.BSA.DEFAULT_PAGES = DEFAULT_PAGES;
   function currentPageKey() {
@@ -1301,7 +1299,6 @@
          shows up live without a manual reload. */
       a.style.display = pages[d.key] === false ? 'none' : '';
     });
-    $$('[data-join-cta]').forEach(el => { el.style.display = pages.join === false ? 'none' : ''; });
   }
   function showPageOff(pages) {
     document.body.dataset.bsaGateOff = '1';

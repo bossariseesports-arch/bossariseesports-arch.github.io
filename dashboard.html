@@ -19,7 +19,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261222a" defer></script>
+<script src="assets/app.js?v=20261224f" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -45,7 +45,6 @@
         <a href="sponsors.html">Sponsors</a>
         <a href="contact.html">Contact</a>
         <a href="dashboard.html">Dashboard</a>
-        <a class="nav-cta" href="join.html">JOIN BSA</a>
       </div>
     </nav>
   </div>
@@ -129,7 +128,7 @@
         <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
       </div>
       <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
-      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
       <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
       <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
     </div>
@@ -159,7 +158,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let app = null;
     try { app = await Store.findMyApplication(); } catch (e) { app = null; }
     if (!app || !app.id) {
-      el.innerHTML = '<p class="muted">No player application found for this account yet.</p><p class="mt"><a class="btn btn-sky btn-sm" href="join.html">Apply to Join BSA</a></p>';
+      el.innerHTML = '<p class="muted">No player application found for this account.</p>';
       return;
     }
     el.innerHTML = timeline(app.status) +
@@ -173,7 +172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       (app.bsaId ? '<dt>BSA Player ID</dt><dd>' + esc(app.bsaId) + '</dd>' : '') +
       '</dl>' +
       (app.status === 'Approved' || app.status === 'Accepted' ? '<p class="mt">🎉 Welcome to BOSS ARISE! Your digital ID card is below.</p>' : '') +
-      (app.status === 'Rejected' ? '<p class="mt muted">This application was not selected this time. Keep grinding — future recruitment rounds will be announced on Instagram.</p>' : '');
+      (app.status === 'Rejected' ? '<p class="mt muted">This application was not selected this time. Keep grinding and follow @bsa_esports_ on Instagram.</p>' : '');
   }
 
   async function renderPartner() {
