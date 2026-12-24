@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Check — BOSS ARISE ESPORTS & ORGANIZATION</title>
+<meta name="description" content="Check the BSA Scrims Account balance. Enter the account PIN to view the available balance.">
+<meta property="og:title" content="Account Check — BOSS ARISE ESPORTS & ORGANIZATION">
+<meta property="og:description" content="Check the BSA Scrims Account balance in seconds.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bossariseesports-arch.github.io/account-check.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=20261219n">
+<script src="firebase-config.js"></script>
+<script src="assets/logo.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
+<script src="assets/app.js?v=20261224c" defer></script>
+<meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
+<style>
+  .ac-wrap{background:linear-gradient(160deg,#3b0764 0%,#5b21b6 55%,#7c3aed 100%);border-radius:28px;padding:44px 20px 52px;margin:34px auto 60px;max-width:560px;text-align:center;box-shadow:0 30px 80px rgba(76,29,149,.45)}
+  .ac-wrap h1{color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.2;margin:0 0 30px;letter-spacing:.02em}
+  .ac-card{background:#fff;border-radius:26px;padding:34px 24px 26px;color:#1f2430;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+  .ac-tick{width:74px;height:74px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 10px 26px rgba(34,197,94,.4)}
+  .ac-tick svg{width:38px;height:38px}
+  .ac-ok{font-weight:700;font-size:1.02rem;margin:0 0 20px}
+  .ac-bankline{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;color:#374151;flex-wrap:wrap}
+  .ac-bankline img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+  .ac-bal-label{color:#6b7280;font-size:.92rem;margin-top:24px}
+  .ac-bal{font-size:clamp(2.4rem,10vw,3.4rem);font-weight:800;letter-spacing:.01em;line-height:1.15;color:#111827}
+  .ac-updated{color:#9ca3af;font-size:.82rem;margin-top:8px;min-height:1em}
+  .ac-icons{display:flex;justify-content:space-around;gap:8px;margin:28px 0 6px;border-top:1px solid #eef0f4;padding-top:20px}
+  .ac-icons div{flex:1;font-size:.72rem;color:#6b7280;line-height:1.3}
+  .ac-icons .ic{width:46px;height:46px;border-radius:50%;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+  .ac-done{display:block;width:100%;margin-top:24px;background:#ede9fe;color:#5b21b6;border:0;border-radius:14px;padding:16px;font-weight:800;letter-spacing:.14em;font-size:.95rem;cursor:pointer}
+  .ac-done:active{background:#ddd6fe}
+  .ac-pin-input{width:100%;box-sizing:border-box;text-align:center;font-size:1.7rem;letter-spacing:.45em;padding:16px 10px 16px 24px;border:2px solid #e5e7eb;border-radius:14px;outline:none;font-weight:700;color:#111827}
+  .ac-pin-input:focus{border-color:#7c3aed}
+  .ac-pin-btn{display:block;width:100%;margin-top:18px;background:#5b21b6;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:800;letter-spacing:.12em;font-size:.95rem;cursor:pointer}
+  .ac-pin-btn:active{background:#4c1d95}
+  .ac-err{color:#dc2626;font-weight:600;font-size:.92rem;margin-top:14px;min-height:1.2em}
+  .ac-shake{animation:acShake .4s}
+  @keyframes acShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA ESPORTS</a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="players.html">Teams</a>
+        <a href="organization.html">Organization</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="news.html">News</a>
+        <a href="sponsors.html">Sponsors</a>
+        <a href="contact.html">Contact</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="nav-cta" href="join.html">JOIN BSA</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ac-wrap">
+    <h1>Check BSA Account<br>Balance in Seconds</h1>
+
+    <!-- PIN screen -->
+    <div class="ac-card" id="acPinCard">
+      <img data-logo alt="BOSS ARISE logo" style="width:74px;height:74px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px rgba(91,33,182,.35)">
+      <p class="ac-ok" style="margin-top:16px">BSA Scrims Account</p>
+      <p style="color:#6b7280;margin:-12px 0 20px;font-size:.95rem">Enter the account PIN to check the balance</p>
+      <input class="ac-pin-input" id="acPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="•••••" aria-label="Account PIN">
+      <button class="ac-pin-btn" id="acCheckBtn" type="button">CHECK BALANCE</button>
+      <p class="ac-err" id="acErr"></p>
+    </div>
+
+    <!-- Balance screen (screenshot style) -->
+    <div class="ac-card" id="acBalCard" style="display:none">
+      <div class="ac-tick"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <p class="ac-ok">Available Balance fetched<br>successfully</p>
+      <div class="ac-bankline">
+        <img data-logo alt="BOSS ARISE logo">
+        <span>BSA Scrims Account · <span id="acAccountId">BSA-SCRIM-Y2NBYA</span></span>
+      </div>
+      <div class="ac-bal-label">Available Balance</div>
+      <div class="ac-bal" id="acBalance">₹0</div>
+      <p class="ac-updated" id="acUpdated"></p>
+      <div class="ac-icons">
+        <div><div class="ic" style="background:#cffafe">🏆</div>Paid<br>Scrims</div>
+        <div><div class="ic" style="background:#dbeafe">🎮</div>6-Match<br>Lobbies</div>
+        <div><div class="ic" style="background:#ede9fe">👥</div>Team<br>Slots</div>
+        <div><div class="ic" style="background:#fef3c7">⭐</div>BOSS<br>ARISE</div>
+      </div>
+      <button class="ac-done" id="acDoneBtn" type="button">DONE</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA ESPORTS</a>
+        <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
+      </div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>JOIN</h4><a href="join.html">Player Recruitment</a><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var PIN_HASH = '5b728740f683d30755293cb16a8a89d5c0f5599461c2db08c6fae39f752ff035';
+  var pinCard = document.getElementById('acPinCard');
+  var balCard = document.getElementById('acBalCard');
+  var pinInput = document.getElementById('acPin');
+  var errEl = document.getElementById('acErr');
+  var balEl = document.getElementById('acBalance');
+  var idEl = document.getElementById('acAccountId');
+  var updEl = document.getElementById('acUpdated');
+  var unlocked = false, timer = null;
+
+  function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  function loadBalance() {
+    if (!window.BSA || !BSA.Store) return;
+    BSA.Store.getScrimsAccount().then(function (a) {
+      balEl.textContent = fmt(a.balance);
+      if (a.accountId) idEl.textContent = a.accountId;
+      if (a.updatedAt) {
+        var d = a.updatedAt.toDate ? a.updatedAt.toDate() : new Date(a.updatedAt);
+        if (!isNaN(d)) updEl.textContent = 'Balance last updated: ' + d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+      }
+    }).catch(function () { /* keep last shown values */ });
+  }
+  function sha256Hex(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function tryUnlock() {
+    var pin = (pinInput.value || '').trim();
+    if (!pin) { errEl.textContent = 'PIN daalo pehle.'; return; }
+    sha256Hex('bsa-scrims-' + pin).then(function (h) {
+      if (h === PIN_HASH) {
+        unlocked = true;
+        errEl.textContent = '';
+        pinCard.style.display = 'none';
+        balCard.style.display = '';
+        loadBalance();
+        timer = setInterval(loadBalance, 20000);
+      } else {
+        errEl.textContent = 'Galat PIN. Dobara try karo.';
+        pinCard.classList.remove('ac-shake'); void pinCard.offsetWidth; pinCard.classList.add('ac-shake');
+        pinInput.value = ''; pinInput.focus();
+      }
+    }).catch(function () { errEl.textContent = 'Kuch gadbad hui, dobara try karo.'; });
+  }
+  document.getElementById('acCheckBtn').addEventListener('click', tryUnlock);
+  pinInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+  document.getElementById('acDoneBtn').addEventListener('click', function () {
+    unlocked = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    balCard.style.display = 'none';
+    pinCard.style.display = '';
+    pinInput.value = ''; errEl.textContent = '';
+    pinInput.focus();
+  });
+});
+</script>
+</body>
+</html>

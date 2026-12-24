@@ -152,6 +152,12 @@
   function initNav() {
     const burger = $('#burger'), links = $('#navLinks');
     if (burger && links) burger.addEventListener('click', () => links.classList.toggle('open'));
+    if (links && !links.querySelector('a[href="account-check.html"]')) {
+      const ac = document.createElement('a');
+      ac.href = 'account-check.html'; ac.textContent = 'Account Check';
+      const cta = links.querySelector('.nav-cta');
+      if (cta) links.insertBefore(ac, cta); else links.appendChild(ac);
+    }
     const page = location.pathname.split('/').pop() || 'index.html';
     $$('.nav-links a').forEach(a => {
       const href = (a.getAttribute('href') || '').split('#')[0];
@@ -1275,9 +1281,10 @@
     { key: 'about', label: 'About BOSS ARISE', href: 'about.html' },
     { key: 'contact', label: 'Contact', href: 'contact.html' },
     { key: 'dashboard', label: 'Dashboard', href: 'dashboard.html' },
-    { key: 'legal', label: 'Legal', href: 'legal.html' }
+    { key: 'legal', label: 'Legal', href: 'legal.html' },
+    { key: 'account', label: 'Account Check', href: 'account-check.html' }
   ];
-  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, tournaments: false, join: false, sponsors: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true };
+  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, tournaments: false, join: false, sponsors: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true, account: true };
   window.BSA.PAGE_DEFS = PAGE_DEFS;
   window.BSA.DEFAULT_PAGES = DEFAULT_PAGES;
   function currentPageKey() {
