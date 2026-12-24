@@ -12,12 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261222a">
-<script src="firebase-config.js"></script>
-<script src="assets/logo.js"></script>
+<link rel="icon" href="og-image.jpg" type="image/jpeg">
+<link rel="stylesheet" href="assets/styles.css?v=20261224i">
+<script src="firebase-config.js?v=20261224i"></script>
+<script src="assets/logo.js?v=20261224i"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261224h" defer></script>
+<script src="assets/app.js?v=20261224i" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -141,7 +142,7 @@
           <h3 id="annFormTitle">New announcement</h3>
           <div class="form-grid mt">
             <div class="field"><label for="annTitle">Title *</label><input id="annTitle" type="text" placeholder="Announcement title"></div>
-            <div class="field"><label for="annTag">Tag</label><input id="annTag" type="text" placeholder="e.g. Recruitment, Tournament, Milestone"></div>
+            <div class="field"><label for="annTag">Tag</label><input id="annTag" type="text" placeholder="e.g. Milestone, Match Result, Announcement"></div>
             <div class="field full"><label for="annBody">Body *</label><textarea id="annBody" rows="3" placeholder="Announcement text…"></textarea></div>
             <div class="field full"><label for="annImage">Image URL (optional)</label><input id="annImage" type="url" placeholder="https://… (news card image, shown at top of card)"></div>
           </div>
@@ -234,7 +235,7 @@
         </div>
         <div class="card mb" style="margin-top:18px">
           <h3 style="margin:0 0 6px">Paid Scrims account</h3>
-          <p style="color:var(--muted);font-size:.92rem;margin:0 0 8px">Shown publicly on the About page (Paid Scrims section). Entry ₹25 · 6 matches · winner gets double (₹50).</p>
+          <p style="color:var(--muted);font-size:.92rem;margin:0 0 8px">Balance shows on the Account Check page after PIN entry. Entry ₹25 · 6 matches · winner gets double (₹50).</p>
           <p style="margin:0 0 4px">Account ID: <b id="scrimsAccountIdTxt">BSA-SCRIM-Y2NBYA</b></p>
           <p style="margin:0 0 14px">Current balance: <b id="scrimsBalanceTxt">Loading…</b> <span id="scrimsUpdatedTxt" style="color:var(--muted);font-size:.88rem"></span></p>
           <div class="field" style="max-width:320px"><label for="scrimsAmountInput">Amount (₹)</label><input id="scrimsAmountInput" type="number" min="0" step="1" placeholder="e.g. 25"></div>
@@ -360,7 +361,7 @@
       </div>
       <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="news.html">News &amp; Media</a></div>
       <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
-      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram DM</a><a href="contact.html">Discord — Coming Soon</a></div>
       <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
     </div>
     <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION. All rights reserved.</div>
@@ -396,7 +397,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const need = t.dataset.role;
       if ((need === 'super' && !isSuper) || (need === 'mgmt' && !isMgmt)) t.style.display = 'none';
     });
-    if (!isSuper) { $('#mDelete').style.display = 'none'; $('#pmApprove').style.display = 'none'; $('#pmDelete').style.display = 'none'; $('#smApprove').style.display = 'none'; $('#smDelete').style.display = 'none'; }
+    if (!isSuper) { $('#mDelete').style.display = 'none'; $('#pmApprove').style.display = 'none'; $('#pmDelete').style.display = 'none'; }
     await loadAll();
     startLive();
   }

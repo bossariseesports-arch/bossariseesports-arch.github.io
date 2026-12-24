@@ -20,15 +20,15 @@
   const DEFAULT_PLAYERS = [
     {
       id: 'cheeta', ign: 'BSA CHEETA', verified: true, name: 'Cheeta', role: 'Allrounder · Team Owner',
-      bio: 'Cheeta for a reason. The team owner and allrounder — sniper clutch specialist and in-game leader whose collab reels bring in 76% non-follower reach. 97 posts deep and still grinding toward 1K followers, one headshot at a time.',
-      stats: [ { num: 256, lbl: 'IG Followers' }, { num: 97, lbl: 'Posts' }, { num: 1867, lbl: 'Best Reel Views' } ],
+      bio: 'Cheeta for a reason. The team owner and allrounder — sniper clutch specialist and in-game leader whose collab reels bring in 76% non-follower reach. 67 posts deep and still grinding toward 1K followers, one headshot at a time.',
+      stats: [ { num: 289, lbl: 'IG Followers' }, { num: 67, lbl: 'Posts' }, { num: 581759, lbl: 'Best Reel Views' } ],
       skills: [ { name: 'Sniping', val: 94 }, { name: 'Clutch Play', val: 90 }, { name: 'Game Sense (IGL)', val: 89 } ],
       chips: ['\u{1F3AF} Road to 1K', '\u{1F480} Cheeta for a reason'],
       socials: [
         { label: '@bsa_cheeta', url: 'https://www.instagram.com/bsa_cheeta/' },
         { label: 'YouTube @bsacheeta', url: 'https://www.youtube.com/@bsacheeta' }
       ],
-      achievements: ['Team Owner — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)', 'Best collab reel: 1,867 views / 120 likes']
+      achievements: ['Team Owner — BOSS ARISE ESP', 'FFIC OPEN QLY #217 (team credential)', 'Best reel: 5,81,759 views']
     },
     {
       id: 'falcon', ign: 'BSA FALCON', verified: true, name: 'Falcon', role: 'Sniper / Rusher',
@@ -36,7 +36,7 @@
       stats: [ { num: 296, lbl: 'Signature Headshot' }, { num: 4, lbl: 'Showcase Cuts' } ],
       skills: [ { name: 'Headshots', val: 96 }, { name: 'Speed', val: 91 }, { name: 'Aggression', val: 93 } ],
       chips: ['\u{1F3AE} IGN: BSA FALCON', '\u{1F480} 296 Headshot', '\u26A1 Scope Kills'],
-      socials: [],
+      socials: [ { label: '@ig.bsa_falcon', url: 'https://www.instagram.com/ig.bsa_falcon/' } ],
       achievements: ['FFIC OPEN QLY #217 (team credential)', 'Signature 296-damage headshot']
     },
     {
@@ -90,13 +90,10 @@
   window.BSA.newBsaPlayerId = function () { return 'BSA-' + new Date().getFullYear() + '-' + randCode(6); };
   window.BSA.newPartnerTeamId = function () { return 'BSA-ORG-' + randCode(6); };
   window.BSA.newPartnerApplicationId = function () { return 'BSA-PA-' + new Date().getFullYear() + '-' + randCode(6); };
-  window.BSA.newSponsorApplicationId = function () { return 'BSA-SA-' + new Date().getFullYear() + '-' + randCode(6); };
 
   window.BSA.ROLES = ['Primary', 'Secondary', 'Sniper', 'Rusher', 'Assaulter', 'Support', 'IGL'];
   window.BSA.APP_STATUSES = ['Pending', 'Under Review', 'Shortlisted', 'Trial Scheduled', 'Approved', 'Rejected'];
   window.BSA.PARTNER_STATUSES = ['Submitted', 'Under Review', 'Meeting Required', 'Approved', 'Rejected'];
-  window.BSA.SPONSOR_STATUSES = ['Submitted', 'Under Review', 'Approved', 'Rejected'];
-  window.BSA.PACKAGES = ['Title Partner', 'Jersey Partner', 'Content Partner', 'Community Partner', 'Other'];
   window.BSA.STAFF_ROLES = ['Super Admin', 'Management', 'Team Manager', 'Coach'];
   window.BSA.DEFAULT_ANNOUNCEMENTS = [
     { id: 'default-ffic', title: 'FFIC Open Qualifiers — #217', body: 'BOSS ARISE finished #217 in the Free Fire India Championship open qualifiers — our first official credential and the standard we now grind to beat.', tag: 'Milestone', createdAt: '2026-12-17T00:00:00+05:30' }
@@ -835,26 +832,6 @@
       this._demoRemove('bsa_announcements', id);
     },
 
-    async listTournaments() {
-      if (await this._fb()) {
-        const snap = await fbDb.collection('tournaments').orderBy('createdAt', 'desc').get();
-        return snap.docs.map(d => this._doc(d));
-      }
-      return LS.get('bsa_tournaments', []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    },
-    async saveTournament(t) {
-      const data = { name: t.name, date: t.date || '', status: t.status || 'Upcoming', description: t.description || '', resultsText: t.resultsText || '', mvp: t.mvp || '' };
-      if (await this._fb()) {
-        if (t.id) { await fbDb.collection('tournaments').doc(t.id).update(Object.assign({}, data, { updatedAt: firebase.firestore.FieldValue.serverTimestamp() })); return Object.assign({}, t, data); }
-        const ref = await fbDb.collection('tournaments').add(Object.assign({}, data, { createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
-        return Object.assign({ id: ref.id }, data);
-      }
-      return this._demoUpsert('bsa_tournaments', Object.assign({}, data, { id: t.id || this._newId('tour'), createdAt: t.createdAt || new Date().toISOString() }));
-    },
-    async deleteTournament(id) {
-      if (await this._fb()) { await fbDb.collection('tournaments').doc(id).delete(); return; }
-      this._demoRemove('bsa_tournaments', id);
-    },
 
     async submitPartnerApplication(app) {
       if (await this._fb()) {
@@ -929,180 +906,6 @@
       this._demoRemove('bsa_partner_teams', partnerTeamId);
     },
 
-    async submitSponsorApplication(app) {
-      if (await this._fb()) {
-        const batch = fbDb.batch();
-        batch.set(fbDb.collection('sponsorApplications').doc(app.id), Object.assign({}, app, { emailLower: app.email.toLowerCase(), createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
-        batch.set(fbDb.collection('sponsorApplicationsByUid').doc(app.uid), { appId: app.id, emailLower: app.email.toLowerCase(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        batch.set(fbDb.collection('sponsorStatus').doc(app.id), { id: app.id, uid: app.uid, brandName: app.brandName, packageInterest: app.packageInterest, status: 'Submitted', paymentStatus: 'Not Paid', amount: null, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        await batch.commit();
-        return app;
-      }
-      const all = LS.get('bsa_sponsor_apps', []); all.push(app); LS.set('bsa_sponsor_apps', all);
-      return app;
-    },
-    async getSponsorStatus(id) {
-      const key = String(id || '').trim().toUpperCase();
-      if (!key) return null;
-      if (await this._fb()) {
-        const doc = await fbDb.collection('sponsorStatus').doc(key).get();
-        return doc.exists ? this._doc(doc) : null;
-      }
-      const a = LS.get('bsa_sponsor_apps', []).find(x => x.id === key);
-      return a ? { id: a.id, uid: a.uid, brandName: a.brandName, packageInterest: a.packageInterest, status: a.status, paymentStatus: a.paymentStatus || 'Not Paid', amount: (a.amount != null ? a.amount : null), utr: a.utr || '', txnRef: a.txnRef || '', createdAt: a.createdAt } : null;
-    },
-    async syncSponsorStatus(app) {
-      if (!app || !app.id) return;
-      if (await this._fb()) {
-        try {
-          const ref = fbDb.collection('sponsorStatus').doc(app.id);
-          const cur = await ref.get();
-          const prev = cur.exists ? cur.data() : {};
-          await ref.set({
-            id: app.id,
-            uid: app.uid || prev.uid || '',
-            brandName: app.brandName || '',
-            packageInterest: app.packageInterest || '',
-            status: app.status || 'Submitted',
-            paymentStatus: prev.paymentStatus || app.paymentStatus || 'Not Paid',
-            amount: (prev.amount != null ? prev.amount : (app.amount != null ? app.amount : null)),
-            createdAt: app.createdAt || firebase.firestore.FieldValue.serverTimestamp(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-        } catch (e) { /* status sync is best-effort */ }
-      }
-    },
-    async setSponsorAmount(id, amount) {
-      if (await this._fb()) {
-        await fbDb.collection('sponsorStatus').doc(id).set({ amount: amount, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-        return;
-      }
-      const all = LS.get('bsa_sponsor_apps', []); const i = all.findIndex(a => a.id === id);
-      if (i >= 0) { all[i].amount = amount; LS.set('bsa_sponsor_apps', all); }
-    },
-    async submitSponsorPayment(appId, pay) {
-      const u = this.currentUser();
-      const doc = { id: appId, uid: u ? u.uid : 'guest', utr: pay.utr, amount: pay.amount, txnRef: pay.txnRef || '', status: 'Verification Pending', createdAt: new Date().toISOString() };
-      if (await this._fb()) {
-        const batch = fbDb.batch();
-        batch.set(fbDb.collection('sponsorPayments').doc(appId), Object.assign({}, doc, { createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
-        batch.update(fbDb.collection('sponsorStatus').doc(appId), { paymentStatus: 'Verification Pending', utr: pay.utr, txnRef: pay.txnRef || '', paymentUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        await batch.commit();
-        return doc;
-      }
-      const all = LS.get('bsa_sponsor_payments', []).filter(p => p.id !== appId); all.push(doc); LS.set('bsa_sponsor_payments', all);
-      const apps = LS.get('bsa_sponsor_apps', []); const i = apps.findIndex(a => a.id === appId);
-      if (i >= 0) { apps[i].paymentStatus = 'Verification Pending'; apps[i].utr = pay.utr; apps[i].txnRef = pay.txnRef || ''; LS.set('bsa_sponsor_apps', apps); }
-      return doc;
-    },
-    async listSponsorPayments() {
-      if (await this._fb()) {
-        const snap = await fbDb.collection('sponsorPayments').orderBy('createdAt', 'desc').get();
-        return snap.docs.map(d => this._doc(d));
-      }
-      return LS.get('bsa_sponsor_payments', []);
-    },
-    /* Admin bypass: mark payment Successful/Failed even when no UTR was submitted
-       (e.g. sponsor paid but the UTR never reached the site). */
-    async bypassSponsorPayment(appId, status, meta) {
-      meta = meta || {};
-      if (await this._fb()) {
-        const batch = fbDb.batch();
-        batch.set(fbDb.collection('sponsorPayments').doc(appId), {
-          id: appId,
-          uid: meta.uid || '',
-          status: status,
-          utr: meta.utr || '',
-          amount: meta.amount || 0,
-          txnRef: meta.txnRef || '',
-          gateway: 'upi',
-          bypass: true,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-        batch.update(fbDb.collection('sponsorStatus').doc(appId), { paymentStatus: status, paymentUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        await batch.commit();
-        return;
-      }
-      const all = LS.get('bsa_sponsor_payments', []); const i = all.findIndex(p => p.id === appId);
-      const rec = { id: appId, uid: meta.uid || '', status: status, utr: meta.utr || '', amount: meta.amount || 0, txnRef: meta.txnRef || '', bypass: true, createdAt: new Date().toISOString() };
-      if (i >= 0) Object.assign(all[i], rec); else all.push(rec);
-      LS.set('bsa_sponsor_payments', all);
-      const apps = LS.get('bsa_sponsor_apps', []); const j = apps.findIndex(a => a.id === appId);
-      if (j >= 0) { apps[j].paymentStatus = status; LS.set('bsa_sponsor_apps', apps); }
-    },
-    async updateSponsorPayment(appId, status) {
-      if (await this._fb()) {
-        const batch = fbDb.batch();
-        batch.update(fbDb.collection('sponsorPayments').doc(appId), { status: status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        batch.update(fbDb.collection('sponsorStatus').doc(appId), { paymentStatus: status, paymentUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        await batch.commit();
-        return;
-      }
-      const all = LS.get('bsa_sponsor_payments', []); const i = all.findIndex(p => p.id === appId);
-      if (i >= 0) { all[i].status = status; LS.set('bsa_sponsor_payments', all); }
-      const apps = LS.get('bsa_sponsor_apps', []); const j = apps.findIndex(a => a.id === appId);
-      if (j >= 0) { apps[j].paymentStatus = status; LS.set('bsa_sponsor_apps', apps); }
-    },
-    async findMySponsorApplication() {
-      if (await this._fb()) {
-        const u = fbAuth && fbAuth.currentUser;
-        if (!u) return null;
-        const m = await fbDb.collection('sponsorApplicationsByUid').doc(u.uid).get();
-        if (!m.exists) return null;
-        const appId = m.data() && m.data().appId;
-        if (!appId) return { id: null };
-        const doc = await fbDb.collection('sponsorApplications').doc(appId).get();
-        return doc.exists ? this._doc(doc) : { id: appId };
-      }
-      const u = this.currentUser();
-      return u ? (LS.get('bsa_sponsor_apps', []).find(a => a.uid === u.uid) || null) : null;
-    },
-    async listSponsorApplications() {
-      if (await this._fb()) {
-        const snap = await fbDb.collection('sponsorApplications').orderBy('createdAt', 'desc').get();
-        return snap.docs.map(d => this._doc(d));
-      }
-      return LS.get('bsa_sponsor_apps', []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    },
-    async updateSponsorApplication(id, patch) {
-      if (await this._fb()) {
-        await fbDb.collection('sponsorApplications').doc(id).update(Object.assign({}, patch, { updatedAt: firebase.firestore.FieldValue.serverTimestamp() }));
-        if (patch && patch.status) { try { await fbDb.collection('sponsorStatus').doc(id).set({ status: patch.status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); } catch (e) {} }
-        return;
-      }
-      const all = LS.get('bsa_sponsor_apps', []); const i = all.findIndex(a => a.id === id);
-      if (i >= 0) { all[i] = Object.assign({}, all[i], patch, { updatedAt: new Date().toISOString() }); LS.set('bsa_sponsor_apps', all); }
-    },
-    async deleteSponsorApplication(id) {
-      if (await this._fb()) {
-        const ref = fbDb.collection('sponsorApplications').doc(id);
-        const doc = await ref.get();
-        const uid = doc.exists ? doc.data().uid : null;
-        await ref.delete();
-        try { await fbDb.collection('sponsorStatus').doc(id).delete(); } catch (e) {}
-        if (uid) { try { await fbDb.collection('sponsorApplicationsByUid').doc(uid).delete(); } catch (e) {} }
-        return;
-      }
-      LS.set('bsa_sponsor_apps', LS.get('bsa_sponsor_apps', []).filter(a => a.id !== id));
-    },
-    async listSponsors() {
-      if (await this._fb()) {
-        const snap = await fbDb.collection('sponsors').orderBy('createdAt', 'desc').get();
-        return snap.docs.map(d => this._doc(d));
-      }
-      return LS.get('bsa_sponsors', []);
-    },
-    async createSponsor(sp) {
-      if (await this._fb()) {
-        const ref = await fbDb.collection('sponsors').add(Object.assign({}, sp, { createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
-        return Object.assign({ id: ref.id }, sp);
-      }
-      return this._demoUpsert('bsa_sponsors', Object.assign({}, sp, { id: this._newId('spon'), createdAt: new Date().toISOString() }));
-    },
-    async deleteSponsor(id) {
-      if (await this._fb()) { await fbDb.collection('sponsors').doc(id).delete(); return; }
-      this._demoRemove('bsa_sponsors', id);
-    },
 
     _ignSlug(ign) { return String(ign || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); },
     async approvePlayerApplication(app) {
@@ -1290,7 +1093,7 @@
     { key: 'legal', label: 'Legal', href: 'legal.html' },
     { key: 'account', label: 'Account Check', href: 'account-check.html' }
   ];
-  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true, account: true };
+  const DEFAULT_PAGES = { home: true, players: true, player: true, verify: true, news: true, organization: true, about: true, contact: true, dashboard: true, legal: true, account: true };
   window.BSA.PAGE_DEFS = PAGE_DEFS;
   window.BSA.DEFAULT_PAGES = DEFAULT_PAGES;
   function currentPageKey() {
@@ -1311,7 +1114,7 @@
   function showPageOff(pages) {
     document.body.dataset.bsaGateOff = '1';
     document.documentElement.style.visibility = '';
-    const on = PAGE_DEFS.filter(p => pages[p.key] !== false && ['players','verify','about'].includes(p.key));
+    const on = PAGE_DEFS.filter(p => pages[p.key] !== false && ['home','news','account','players','verify','about'].includes(p.key));
     const links = on.map(p => '<a class="btn btn-ghost" href="' + p.href + '">' + p.label.replace(' (Player Cards)','') + '</a>').join('');
     document.title = 'BOSS ARISE — Page Unavailable';
     document.body.innerHTML =

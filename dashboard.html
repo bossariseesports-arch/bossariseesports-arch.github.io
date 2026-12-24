@@ -4,22 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Dashboard — BOSS ARISE</title>
-<meta name="description" content="Track your player application, partner team status and BSA Player ID card.">
+<meta name="description" content="Track your partner team status and BSA Player ID card.">
 <meta property="og:title" content="My Dashboard — BOSS ARISE">
-<meta property="og:description" content="Track your player application, partner team status and BSA Player ID card.">
+<meta property="og:description" content="Track your partner team status and BSA Player ID card.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bossariseesports-arch.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20261219n">
-<script src="firebase-config.js"></script>
-<script src="assets/logo.js"></script>
+<link rel="icon" href="og-image.jpg" type="image/jpeg">
+<link rel="stylesheet" href="assets/styles.css?v=20261224i">
+<script src="firebase-config.js?v=20261224i"></script>
+<script src="assets/logo.js?v=20261224i"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261224h" defer></script>
+<script src="assets/app.js?v=20261224i" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -83,7 +84,7 @@
       </div>
 
       <div class="dash-card mb">
-        <h3>🎮 My player application</h3>
+        <h3>🎮 My BSA profile</h3>
         <div id="myApp"><p class="muted"><span class="spinner"></span>Loading…</p></div>
       </div>
 
@@ -123,7 +124,7 @@
       </div>
       <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="news.html">News &amp; Media</a></div>
       <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
-      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
+      <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram DM</a><a href="contact.html">Discord — Coming Soon</a></div>
       <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
     </div>
     <div class="footer-bottom">© 2026 BOSS ARISE ESPORTS &amp; ORGANIZATION. All rights reserved.</div>
@@ -152,7 +153,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let app = null;
     try { app = await Store.findMyApplication(); } catch (e) { app = null; }
     if (!app || !app.id) {
-      el.innerHTML = '<p class="muted">No player application found for this account.</p>';
+      el.innerHTML = '<p class="muted">No BSA profile found for this account.</p>';
       return;
     }
     el.innerHTML = timeline(app.status) +
@@ -191,7 +192,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let p = null;
     try { p = await Store.getMyPlayerProfile(); } catch (e) { p = null; }
     if (!p) {
-      el.innerHTML = '<p class="muted">Your digital BSA Player ID card appears here after your player application is approved.</p>';
+      el.innerHTML = '<p class="muted">Your digital BSA Player ID card appears here once your BSA profile is created by the team.</p>';
       return;
     }
     const verifyUrl = location.origin + location.pathname.replace(/dashboard\.html$/, '') + 'verify.html?id=' + encodeURIComponent(p.bsaId);
