@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Dashboard — BOSS ARISE</title>
-<meta name="description" content="Track your player application, partner team status, sponsorship inquiry and BSA Player ID card.">
+<meta name="description" content="Track your player application, partner team status and BSA Player ID card.">
 <meta property="og:title" content="My Dashboard — BOSS ARISE">
-<meta property="og:description" content="Track your player application, partner team status, sponsorship inquiry and BSA Player ID card.">
+<meta property="og:description" content="Track your player application, partner team status and BSA Player ID card.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bossariseesports-arch.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261224f" defer></script>
+<script src="assets/app.js?v=20261224h" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -40,9 +40,7 @@
         <a href="about.html">About</a>
         <a href="players.html">Teams</a>
         <a href="organization.html">Organization</a>
-        <a href="tournaments.html">Tournaments</a>
         <a href="news.html">News</a>
-        <a href="sponsors.html">Sponsors</a>
         <a href="contact.html">Contact</a>
         <a href="dashboard.html">Dashboard</a>
       </div>
@@ -94,10 +92,6 @@
           <h3>🤝 My partner team application</h3>
           <div id="myPartner"><p class="muted"><span class="spinner"></span>Loading…</p></div>
         </div>
-        <div class="dash-card">
-          <h3>💼 My sponsorship inquiry</h3>
-          <div id="mySponsor"><p class="muted"><span class="spinner"></span>Loading…</p></div>
-        </div>
       </div>
 
       <div class="dash-card mt">
@@ -127,8 +121,8 @@
         <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA ESPORTS</a>
         <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
       </div>
-      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
-      <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
       <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
       <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
     </div>
@@ -192,21 +186,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       (app.status === 'Approved' ? '<p class="mt">🎉 Your team is an official BOSS ARISE partner and appears in the partner directory.</p>' : '');
   }
 
-  async function renderSponsor() {
-    const el = $('#mySponsor');
-    let app = null;
-    try { app = await Store.findMySponsorApplication(); } catch (e) { app = null; }
-    if (!app || !app.id) {
-      el.innerHTML = '<p class="muted">No sponsorship inquiry yet.</p><p class="mt"><a class="btn btn-purple btn-sm" href="sponsors.html#apply">Become a Sponsor</a></p>';
-      return;
-    }
-    el.innerHTML = '<dl class="kv">' +
-      '<dt>Brand</dt><dd>' + esc(app.brandName) + '</dd>' +
-      '<dt>Package</dt><dd>' + esc(app.packageInterest) + '</dd>' +
-      '<dt>Status</dt><dd>' + window.BSA.statusPill(app.status) + '</dd>' +
-      '<dt>Submitted</dt><dd>' + esc(window.BSA.fmtDate(app.createdAt)) + '</dd></dl>';
-  }
-
   async function renderIdCard() {
     const el = $('#myIdCard');
     let p = null;
@@ -263,7 +242,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const role = await Store.getMyRole();
     $('#dashWho').innerHTML = 'Signed in as <b>' + esc(user.email) + '</b> · Role: <b>' + esc(role) + '</b>';
     if (['Super Admin', 'Management', 'Team Manager', 'Coach'].includes(role)) $('#adminLink').classList.remove('hidden');
-    renderApp(); renderPartner(); renderSponsor(); renderIdCard(); renderAnnouncements(); renderAttendance();
+    renderApp(); renderPartner(); renderIdCard(); renderAnnouncements(); renderAttendance();
   }
 
   if (window.BSA.FIREBASE_READY) {

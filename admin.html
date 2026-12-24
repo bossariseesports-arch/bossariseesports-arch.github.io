@@ -17,7 +17,7 @@
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261224g" defer></script>
+<script src="assets/app.js?v=20261224h" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -35,9 +35,7 @@
         <a href="about.html">About</a>
         <a href="players.html">Teams</a>
         <a href="organization.html">Organization</a>
-        <a href="tournaments.html">Tournaments</a>
         <a href="news.html">News</a>
-        <a href="sponsors.html">Sponsors</a>
         <a href="contact.html">Contact</a>
         <a href="dashboard.html">Dashboard</a>
       </div>
@@ -89,15 +87,12 @@
         <div class="card"><div class="stat" style="color:var(--gold)" id="stPending">0</div><p>Pending Review</p></div>
         <div class="card"><div class="stat" style="color:var(--green)" id="stAccepted">0</div><p>Approved Players</p></div>
         <div class="card"><div class="stat" id="stPartners">0</div><p>Partner Applications</p></div>
-        <div class="card"><div class="stat" id="stSponsors">0</div><p>Sponsor Inquiries</p></div>
       </div>
 
       <div class="admin-tabs" id="adminTabs">
         <button class="admin-tab active" data-tab="apps" type="button">Player Applications</button>
         <button class="admin-tab" data-tab="partners" type="button">Partner Teams</button>
-        <button class="admin-tab" data-tab="sponsors" type="button">Sponsors</button>
         <button class="admin-tab" data-tab="announce" data-role="mgmt" type="button">Announcements</button>
-        <button class="admin-tab" data-tab="tours" data-role="mgmt" type="button">Tournaments</button>
         <button class="admin-tab" data-tab="roster" data-role="super" type="button">Roster</button>
         <button class="admin-tab" data-tab="roles" data-role="super" type="button">Roles</button>
         <button class="admin-tab" data-tab="attendance" type="button">Attendance</button>
@@ -140,22 +135,6 @@
         </div>
       </div>
 
-      <!-- Sponsor applications -->
-      <div class="admin-section" id="tab-sponsors">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Brand</th><th>Contact</th><th>Package</th><th>Applied</th><th>Status</th><th></th></tr></thead>
-            <tbody id="sponsorsBody"></tbody>
-          </table>
-          <div class="empty-state" id="sponsorsEmpty" style="display:none">No sponsorship inquiries yet.</div>
-        </div>
-        <h3 class="mt">Active sponsors (public showcase)</h3>
-        <div class="table-wrap mt">
-          <table><thead><tr><th>Brand</th><th>Package</th><th></th></tr></thead><tbody id="activeSponsorsBody"></tbody></table>
-          <div class="empty-state" id="activeSponsorsEmpty" style="display:none">No active sponsors yet.</div>
-        </div>
-      </div>
-
       <!-- Announcements -->
       <div class="admin-section" id="tab-announce">
         <div class="form-card" style="max-width:760px;margin:0 0 24px">
@@ -174,30 +153,6 @@
         <div class="table-wrap">
           <table><thead><tr><th>Title</th><th>Tag</th><th>Date</th><th></th></tr></thead><tbody id="annListBody"></tbody></table>
           <div class="empty-state" id="annEmpty" style="display:none">No announcements yet. Default announcements show on the site until you publish one.</div>
-        </div>
-      </div>
-
-      <!-- Tournaments -->
-      <div class="admin-section" id="tab-tours">
-        <div class="form-card" style="max-width:760px;margin:0 0 24px">
-          <h3 id="tourFormTitle">New tournament</h3>
-          <div class="form-grid mt">
-            <div class="field"><label for="tourName">Name *</label><input id="tourName" type="text" placeholder="Tournament name"></div>
-            <div class="field"><label for="tourDate">Date</label><input id="tourDate" type="text" placeholder="e.g. 12 Jan 2027"></div>
-            <div class="field"><label for="tourStatus">Status</label><select id="tourStatus"><option>Upcoming</option><option>Ongoing</option><option>Completed</option></select></div>
-            <div class="field"><label for="tourMvp">MVP</label><input id="tourMvp" type="text" placeholder="MVP IGN (verified results only)"></div>
-            <div class="field"><label for="tourPrize">Prize Pool (optional)</label><input id="tourPrize" type="text" placeholder="Only if officially confirmed"></div>
-            <div class="field full"><label for="tourDesc">Description</label><textarea id="tourDesc" rows="2" placeholder="Format, prize, registration details…"></textarea></div>
-            <div class="field full"><label for="tourResults">Results (verified)</label><textarea id="tourResults" rows="2" placeholder="Points table / winners — publish only after manual verification"></textarea></div>
-          </div>
-          <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn btn-sky btn-sm" id="tourSave" type="button">Save Tournament</button>
-            <button class="btn btn-ghost btn-sm hidden" id="tourCancel" type="button">Cancel Edit</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table><thead><tr><th>Name</th><th>Date</th><th>Status</th><th>MVP</th><th></th></tr></thead><tbody id="toursBody"></tbody></table>
-          <div class="empty-state" id="toursEmpty" style="display:none">No tournaments yet.</div>
         </div>
       </div>
 
@@ -276,12 +231,6 @@
           <p style="color:var(--muted);font-size:.92rem;margin:0 0 8px">OFF pages show visitors an “unavailable” screen and disappear from the menu. Admin always stays open. Changes apply immediately.</p>
           <div id="pageAccessList"></div>
           <p id="pageAccessState" style="color:var(--muted);font-size:.9rem;margin-top:10px">Loading…</p>
-        </div>
-        <div class="form-card" style="max-width:760px;margin:0">
-          <h3>Scrim schedule text</h3>
-          <p style="color:var(--muted);font-size:.92rem;margin:8px 0 14px">Shown on the Tournaments page. Leave blank for the default Instagram note.</p>
-          <div class="field"><label for="scrimsInput">Scrim schedule</label><textarea id="scrimsInput" rows="3" placeholder="e.g. Scrims Mon/Wed/Fri 7 PM IST — lobby details on Instagram"></textarea></div>
-          <div class="mt"><button class="btn btn-sky btn-sm" id="scrimsSave" type="button">Save Scrim Schedule</button></div>
         </div>
         <div class="card mb" style="margin-top:18px">
           <h3 style="margin:0 0 6px">Paid Scrims account</h3>
@@ -363,33 +312,6 @@
   </div>
 </div>
 
-<!-- Sponsor application modal -->
-<div class="modal-bg" data-lenis-prevent id="sponsorModal">
-  <div class="modal">
-    <button class="modal-close" data-close>✕ Close</button>
-    <h2 style="font-size:1.3rem" id="smTitle">Sponsorship inquiry</h2>
-    <p id="smStatusLine"></p>
-    <div class="detail-grid" id="smDetails"></div>
-    <div class="field hidden" id="smPhotoWrap"><label>Brand photo / logo</label><img id="smPhoto" alt="Sponsor brand photo" style="max-width:260px;max-height:260px;border-radius:12px;border:1px solid rgba(255,255,255,.18)"></div>
-    <div class="field"><label>Message</label><textarea id="smMessage" rows="4" readonly></textarea></div>
-    <div class="field mt"><label for="smStatus">Status</label><select id="smStatus"><option>Submitted</option><option>Under Review</option><option>Approved</option><option>Rejected</option></select></div>
-    <div class="field mt"><label for="smAmount">Sponsorship Amount (₹)</label><input id="smAmount" type="number" min="1" step="1" placeholder="e.g. 5000"><span class="hint">Approved hone par sponsor ko isi amount ka UPI QR dikhega.</span></div>
-    <div class="field mt" id="smPayWrap"><label>Payment</label><div id="smPayInfo" style="color:var(--muted)">No payment submitted yet.</div>
-      <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-green btn-sm" id="smPayOk" type="button">✓ Payment Successful</button>
-        <button class="btn btn-danger btn-sm" id="smPayFail" type="button">✕ Payment Failed</button>
-        <button class="btn btn-sky btn-sm" id="smBypass" type="button">⚡ Bypass Approve (bina UTR)</button>
-      </div>
-      <span class="hint">Sponsor ne pay kar diya lekin UTR yahan nahi dikh raha? Bypass Approve dabao — payment bina UTR ke Successful ho jayega.</span></div>
-    <div class="field mt"><label for="smNotes">Private admin notes</label><textarea id="smNotes" rows="2" placeholder="Deal notes, follow-ups…"></textarea></div>
-    <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-sky btn-sm" id="smSave" type="button">Save Status</button>
-      <button class="btn btn-green btn-sm" id="smApprove" type="button">✓ Approve &amp; Publish Sponsor</button>
-      <button class="btn btn-danger btn-sm" id="smDelete" type="button">🗑 Delete</button>
-    </div>
-  </div>
-</div>
-
 <!-- Player edit modal -->
 <div class="modal-bg" data-lenis-prevent id="playerModal">
   <div class="modal">
@@ -436,8 +358,8 @@
         <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA ESPORTS</a>
         <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
       </div>
-      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
-      <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
       <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
       <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
     </div>
@@ -457,8 +379,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
   const { Store, $, $$, esc, toast } = window.BSA;
-  let apps = [], players = [], partnerApps = [], partnerTeams = [], sponsorApps = [], sponsorPayments = [], sponsors = [], announcements = [], tournaments = [], roles = [], attendance = [], messages = [], audit = [];
-  let currentApp = null, currentPartner = null, currentSponsor = null, editingPlayerId = null, editingAnnId = null, editingTourId = null;
+  let apps = [], players = [], partnerApps = [], partnerTeams = [], announcements = [], roles = [], attendance = [], messages = [], audit = [];
+  let currentApp = null, currentPartner = null, editingPlayerId = null, editingAnnId = null;
   let myRole = 'Member', isSuper = false, isMgmt = false, isAuthed = false;
 
   /* ---------- gate ---------- */
@@ -529,22 +451,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     players = await safe(() => Store.listPlayers(), []);
     partnerApps = await safe(() => Store.listPartnerApplications(), []);
     partnerTeams = await safe(() => Store.listPartnerTeams(), []);
-    sponsorApps = await safe(() => Store.listSponsorApplications(), []);
-    sponsorPayments = await safe(() => Store.listSponsorPayments(), []);
-    for (const sa of sponsorApps) { await Store.syncSponsorStatus(sa); }
-    sponsors = await safe(() => Store.listSponsors(), []);
     announcements = await safe(() => Store.listAnnouncements(50), []);
-    tournaments = await safe(() => Store.listTournaments(), []);
     roles = isSuper ? await safe(() => Store.listUserRoles(), []) : [];
     attendance = await safe(() => Store.listRecentAttendance(30), []);
     messages = isSuper ? await safe(() => Store.listMessages(), []) : [];
-    renderStats(); renderApps(); renderPartners(); renderSponsors(); renderAnnouncements(); renderTournaments(); renderPlayers(); renderRoles(); renderAttendance(); renderMessages();
+    renderStats(); renderApps(); renderPartners(); renderAnnouncements(); renderPlayers(); renderRoles(); renderAttendance(); renderMessages();
     const settings = await Store.getSettings();
     $('#siteToggle').checked = settings.siteOpen !== false;
     $('#siteStateTxt').textContent = settings.siteOpen !== false ? 'Website is ON — all public pages are live.' : 'Website is OFF — visitors see the closed message. Admin page stays open.';
     $('#closedMsgInput').value = settings.closedMessage || '';
     renderPageAccess(settings.pages || {});
-    $('#scrimsInput').value = settings.scrimsText || '';
     renderScrimsAccount();
   }
   /* ---------- live auto-refresh (no manual refresh needed) ---------- */
@@ -557,34 +473,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const safe = async (fn, dflt) => { try { return await fn(); } catch (e) { return dflt; } };
     try {
       const prevAppIds = new Set(apps.map(a => a.id));
-      const prevSponsorIds = new Set(sponsorApps.map(a => a.id));
-      const prevPay = {}; sponsorPayments.forEach(p => { prevPay[p.id] = p.status; });
-      const [nApps, nPartners, nSponsors, nPayments, nShowcase] = await Promise.all([
+      const [nApps, nPartners] = await Promise.all([
         safe(() => Store.listApplications(), apps),
-        safe(() => Store.listPartnerApplications(), partnerApps),
-        safe(() => Store.listSponsorApplications(), sponsorApps),
-        safe(() => Store.listSponsorPayments(), sponsorPayments),
-        safe(() => Store.listSponsors(), sponsors)
+        safe(() => Store.listPartnerApplications(), partnerApps)
       ]);
-      apps = nApps; partnerApps = nPartners; sponsorApps = nSponsors; sponsorPayments = nPayments; sponsors = nShowcase;
-      for (const sa of sponsorApps) { await Store.syncSponsorStatus(sa); }
-      renderStats(); renderApps(); renderPartners(); renderSponsors();
+      apps = nApps; partnerApps = nPartners;
+      renderStats(); renderApps(); renderPartners();
       /* change alerts */
       apps.forEach(a => { if (!prevAppIds.has(a.id)) toast('🆕 Nayi player application: ' + (a.ign || a.fullName || a.id)); });
-      sponsorApps.forEach(a => { if (!prevSponsorIds.has(a.id)) toast('🆕 Nayi sponsor inquiry: ' + (a.brandName || a.id)); });
-      sponsorPayments.forEach(p => {
-        if (!(p.id in prevPay)) toast('💳 UTR submit hua: ' + p.id + ' (₹' + (p.amount || '') + ')');
-        else if (prevPay[p.id] !== p.status) toast('💳 Payment update: ' + p.id + ' → ' + p.status);
-      });
-      /* if sponsor modal is open, refresh its payment info live (inputs untouched) */
-      if (currentSponsor && $('#sponsorModal').classList.contains('open')) {
-        const st = await Store.getSponsorStatus(currentSponsor.id).catch(() => null);
-        const pay = sponsorPayments.find(p => p.id === currentSponsor.id);
-        const payStatus = (st && st.paymentStatus) || (pay && pay.status) || 'Not Paid';
-        $('#smPayInfo').innerHTML = pay
-          ? 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b><br>UTR: <b style="color:#fff">' + esc(pay.utr || '') + '</b> · Amount: <b style="color:#fff">₹' + esc(String(pay.amount || '')) + '</b> · Ref: ' + esc(pay.txnRef || '') + '<br>Submitted: ' + esc(window.BSA.fmtDate(pay.createdAt))
-          : 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b> — sponsor ne abhi UTR submit nahi kiya.';
-      }
       const lu = $('#liveUpdated');
       if (lu) lu.textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       if (manual) toast('Refresh ho gaya ✅');
@@ -605,7 +501,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#stPending').textContent = apps.filter(a => ['Pending', 'Under Review'].includes(a.status)).length;
     $('#stAccepted').textContent = apps.filter(a => a.status === 'Approved' || a.status === 'Accepted').length;
     $('#stPartners').textContent = partnerApps.length;
-    $('#stSponsors').textContent = sponsorApps.length;
   }
   function pill(s) { return window.BSA.statusPill(s); }
 
@@ -768,124 +663,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     toast('Partner application deleted 🗑');
   });
 
-  /* ---------- sponsor applications ---------- */
-  function renderSponsors() {
-    $('#sponsorsBody').innerHTML = sponsorApps.map(a => '<tr><td><b>' + esc(a.brandName) + '</b><br><span style="color:var(--muted2);font-size:.8rem">' + esc(a.id) + '</span></td><td>' + esc(a.contactName) + '</td><td>' + esc(a.packageInterest) + '</td><td>' + esc(window.BSA.fmtDate(a.createdAt)) + '</td><td>' + pill(a.status) + '</td><td><button class="btn btn-ghost btn-sm" data-sview="' + esc(a.id) + '">View</button></td></tr>').join('');
-    $('#sponsorsEmpty').style.display = sponsorApps.length ? 'none' : 'block';
-    $$('#sponsorsBody [data-sview]').forEach(b => b.addEventListener('click', () => openSponsor(b.dataset.sview)));
-    $('#activeSponsorsBody').innerHTML = sponsors.map(s => '<tr><td><b>' + esc(s.brandName) + '</b></td><td>' + esc(s.packageInterest || '') + '</td><td>' + (isSuper ? '<button class="btn btn-danger btn-sm" data-sdel="' + esc(s.id) + '">Remove</button>' : '') + '</td></tr>').join('');
-    $('#activeSponsorsEmpty').style.display = sponsors.length ? 'none' : 'block';
-    $$('#activeSponsorsBody [data-sdel]').forEach(b => b.addEventListener('click', async () => {
-      if (!(await askConfirm('Remove this sponsor from the public showcase?'))) return;
-      await Store.deleteSponsor(b.dataset.sdel);
-      await Store.logAudit('sponsor.delete', b.dataset.sdel);
-      sponsors = sponsors.filter(s => s.id !== b.dataset.sdel);
-      renderSponsors(); toast('Sponsor removed');
-    }));
-  }
-  async function openSponsor(id) {
-    currentSponsor = sponsorApps.find(a => a.id === id);
-    if (!currentSponsor) return;
-    const a = currentSponsor;
-    $('#smTitle').textContent = a.brandName;
-    $('#smStatusLine').innerHTML = pill(a.status) + ' <span style="color:var(--muted);font-size:.88rem">' + esc(a.id) + '</span>';
-    const rows = [['Contact', a.contactName], ['Gmail', a.email], ['Package', a.packageInterest], ['Applied', window.BSA.fmtDate(a.createdAt)]];
-    $('#smDetails').innerHTML = rows.map(r => '<div><div class="d-lbl">' + esc(r[0]) + '</div><div class="d-val">' + esc(r[1]) + '</div></div>').join('');
-    if (a.photoData) { $('#smPhoto').src = a.photoData; $('#smPhotoWrap').classList.remove('hidden'); }
-    else { $('#smPhotoWrap').classList.add('hidden'); }
-    $('#smMessage').value = a.message || '';
-    $('#smStatus').value = window.BSA.SPONSOR_STATUSES.includes(a.status) ? a.status : 'Submitted';
-    $('#smNotes').value = a.adminNotes || '';
-    const st = await Store.getSponsorStatus(a.id).catch(() => null);
-    $('#smAmount').value = (st && st.amount != null) ? st.amount : '';
-    const pay = sponsorPayments.find(p => p.id === a.id);
-    const payStatus = (st && st.paymentStatus) || (pay && pay.status) || 'Not Paid';
-    $('#smPayInfo').innerHTML = pay
-      ? 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b><br>UTR: <b style="color:#fff">' + esc(pay.utr || '') + '</b> · Amount: <b style="color:#fff">₹' + esc(String(pay.amount || '')) + '</b> · Ref: ' + esc(pay.txnRef || '') + '<br>Submitted: ' + esc(window.BSA.fmtDate(pay.createdAt))
-      : 'Payment Status: <b style="color:#fff">' + esc(payStatus) + '</b> — sponsor ne abhi UTR submit nahi kiya.';
-    $('#sponsorModal').classList.add('open');
-  }
-  async function saveSponsorAmount() {
-    const v = $('#smAmount').value.trim();
-    if (v === '') return;
-    const amt = Number(v);
-    if (!amt || amt < 1) { toast('Amount sahi daalein (₹1 ya zyada).'); return; }
-    await Store.setSponsorAmount(currentSponsor.id, amt);
-  }
-  $('#smSave').addEventListener('click', async () => {
-    if (!currentSponsor) return;
-    const patch = { status: $('#smStatus').value, adminNotes: $('#smNotes').value };
-    await Store.updateSponsorApplication(currentSponsor.id, patch);
-    Object.assign(currentSponsor, patch);
-    await saveSponsorAmount();
-    await Store.logAudit('sponsor.status', currentSponsor.id + ' -> ' + patch.status);
-    renderSponsors(); openSponsor(currentSponsor.id);
-    toast('Sponsor inquiry updated ✅');
-  });
-  async function markPayment(status) {
-    if (!currentSponsor) return;
-    const pay = sponsorPayments.find(p => p.id === currentSponsor.id);
-    if (!pay) {
-      /* Bypass: sponsor paid but no UTR reached the site — admin can still approve. */
-      if (!(await askConfirm('UTR submit nahi hua hai. Bypass karke payment ko "' + status + '" mark karein for ' + currentSponsor.id + '?'))) return;
-      const amt = Number($('#smAmount').value) || 0;
-      await Store.bypassSponsorPayment(currentSponsor.id, status, { uid: currentSponsor.uid || '', amount: amt });
-      sponsorPayments.push({ id: currentSponsor.id, status: status, utr: '', amount: amt, txnRef: '', bypass: true, createdAt: new Date().toISOString() });
-      await Store.logAudit('sponsor.payment.bypass', currentSponsor.id + ' -> ' + status + ' (bypass, no UTR)');
-      renderSponsors(); openSponsor(currentSponsor.id);
-      toast('Bypass ' + status + ' ✅ Sponsor ko status page par live dikh jayega.');
-      return;
-    }
-    if (!(await askConfirm('Mark payment as ' + status + ' for ' + currentSponsor.id + '?'))) return;
-    await Store.updateSponsorPayment(currentSponsor.id, status);
-    pay.status = status;
-    await Store.logAudit('sponsor.payment', currentSponsor.id + ' -> ' + status);
-    renderSponsors(); openSponsor(currentSponsor.id);
-    toast('Payment ' + status + ' ✅ Sponsor ko status page par live dikh jayega.');
-  }
-  $('#smPayOk').addEventListener('click', () => markPayment('Payment Successful'));
-  $('#smPayFail').addEventListener('click', () => markPayment('Payment Failed'));
-  $('#smBypass').addEventListener('click', async () => {
-    if (!currentSponsor) return;
-    if (!(await askConfirm('Bypass Approve: ' + currentSponsor.id + ' ka payment bina UTR ke "Payment Successful" mark karein?'))) return;
-    const amt = Number($('#smAmount').value) || 0;
-    const pay = sponsorPayments.find(p => p.id === currentSponsor.id);
-    await Store.bypassSponsorPayment(currentSponsor.id, 'Payment Successful', { uid: currentSponsor.uid || '', amount: amt || (pay && pay.amount) || 0, utr: (pay && pay.utr) || '', txnRef: (pay && pay.txnRef) || '' });
-    if (pay) pay.status = 'Payment Successful';
-    else sponsorPayments.push({ id: currentSponsor.id, status: 'Payment Successful', utr: '', amount: amt, txnRef: '', bypass: true, createdAt: new Date().toISOString() });
-    await Store.logAudit('sponsor.payment.bypass', currentSponsor.id + ' -> Payment Successful (bypass)');
-    renderSponsors(); openSponsor(currentSponsor.id);
-    toast('Bypass Approve ho gaya ✅ Sponsor ko Payment Successful live dikh jayega.');
-  });
-  $('#smApprove').addEventListener('click', async () => {
-    if (!currentSponsor || !isSuper) return;
-    const a = currentSponsor;
-    try {
-      await Store.createSponsor({ brandName: a.brandName, logoUrl: a.photoData || '', packageInterest: a.packageInterest, active: true });
-    } catch (e) {
-      await Store.createSponsor({ brandName: a.brandName, logoUrl: '', packageInterest: a.packageInterest, active: true });
-    }
-    const patch = { status: 'Approved', adminNotes: $('#smNotes').value };
-    await Store.updateSponsorApplication(a.id, patch);
-    Object.assign(a, patch);
-    await saveSponsorAmount();
-    await Store.logAudit('sponsor.approve', a.id + ' (' + a.brandName + ')');
-    sponsors = await Store.listSponsors();
-    renderSponsors(); openSponsor(a.id);
-    toast('Sponsor approved and published ✅');
-  });
-  $('#smDelete').addEventListener('click', async () => {
-    if (!currentSponsor) return;
-    if (!(await askConfirm('Delete sponsor inquiry ' + currentSponsor.id + '?'))) return;
-    await Store.deleteSponsorApplication(currentSponsor.id);
-    await Store.logAudit('sponsor.delete', currentSponsor.id);
-    sponsorApps = sponsorApps.filter(a => a.id !== currentSponsor.id);
-    currentSponsor = null;
-    $('#sponsorModal').classList.remove('open');
-    renderSponsors(); renderStats();
-    toast('Sponsor inquiry deleted 🗑');
-  });
-
   /* ---------- announcements ---------- */
   function renderAnnouncements() {
     $('#annListBody').innerHTML = announcements.map(a => '<tr><td><b>' + esc(a.title) + '</b></td><td>' + esc(a.tag || '') + '</td><td>' + esc(window.BSA.fmtDate(a.createdAt)) + '</td><td><button class="btn btn-ghost btn-sm" data-annedit="' + esc(a.id) + '">Edit</button> <button class="btn btn-danger btn-sm" data-anndel="' + esc(a.id) + '">Delete</button></td></tr>').join('');
@@ -922,44 +699,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     announcements = await Store.listAnnouncements(50);
     resetAnnForm(); renderAnnouncements();
     toast('Announcement saved ✅');
-  });
-
-  /* ---------- tournaments ---------- */
-  function renderTournaments() {
-    $('#toursBody').innerHTML = tournaments.map(t => '<tr><td><b>' + esc(t.name) + '</b></td><td>' + esc(t.date || '') + '</td><td>' + pill(t.status) + '</td><td>' + esc(t.mvp || '—') + '</td><td><button class="btn btn-ghost btn-sm" data-touredit="' + esc(t.id) + '">Edit</button> <button class="btn btn-danger btn-sm" data-tourdel="' + esc(t.id) + '">Delete</button></td></tr>').join('');
-    $('#toursEmpty').style.display = tournaments.length ? 'none' : 'block';
-    $$('#toursBody [data-touredit]').forEach(b => b.addEventListener('click', () => {
-      const t = tournaments.find(x => x.id === b.dataset.touredit); if (!t) return;
-      editingTourId = t.id;
-      $('#tourName').value = t.name; $('#tourDate').value = t.date || ''; $('#tourStatus').value = t.status || 'Upcoming';
-      $('#tourMvp').value = t.mvp || ''; $('#tourPrize').value = t.prizePool || ''; $('#tourDesc').value = t.description || ''; $('#tourResults').value = t.resultsText || '';
-      $('#tourFormTitle').textContent = 'Edit tournament';
-      $('#tourCancel').classList.remove('hidden');
-    }));
-    $$('#toursBody [data-tourdel]').forEach(b => b.addEventListener('click', async () => {
-      if (!(await askConfirm('Delete this tournament?'))) return;
-      await Store.deleteTournament(b.dataset.tourdel);
-      await Store.logAudit('tournament.delete', b.dataset.tourdel);
-      tournaments = tournaments.filter(t => t.id !== b.dataset.tourdel);
-      renderTournaments(); toast('Tournament deleted');
-    }));
-  }
-  function resetTourForm() {
-    editingTourId = null;
-    ['tourName', 'tourDate', 'tourMvp', 'tourPrize', 'tourDesc', 'tourResults'].forEach(id => $('#' + id).value = '');
-    $('#tourStatus').value = 'Upcoming';
-    $('#tourFormTitle').textContent = 'New tournament';
-    $('#tourCancel').classList.add('hidden');
-  }
-  $('#tourCancel').addEventListener('click', resetTourForm);
-  $('#tourSave').addEventListener('click', async () => {
-    const name = $('#tourName').value.trim();
-    if (name.length < 2) { toast('Tournament name is required.'); return; }
-    const saved = await Store.saveTournament({ id: editingTourId, name: name, date: $('#tourDate').value.trim(), status: $('#tourStatus').value, description: $('#tourDesc').value.trim(), resultsText: $('#tourResults').value.trim(), mvp: $('#tourMvp').value.trim(), prizePool: $('#tourPrize').value.trim() });
-    await Store.logAudit(editingTourId ? 'tournament.update' : 'tournament.create', saved.id || name);
-    tournaments = await Store.listTournaments();
-    resetTourForm(); renderTournaments();
-    toast('Tournament saved ✅');
   });
 
   /* ---------- roster ---------- */
@@ -1178,11 +917,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await Store.setSettings({ closedMessage: $('#closedMsgInput').value.trim() || 'Website is closed. Come tomorrow.' });
     await Store.logAudit('settings.closedMessage', 'updated');
     toast('Closed message saved ✅');
-  });
-  $('#scrimsSave').addEventListener('click', async () => {
-    await Store.setSettings({ scrimsText: $('#scrimsInput').value.trim() });
-    await Store.logAudit('settings.scrims', 'updated');
-    toast('Scrim schedule saved ✅');
   });
   async function renderScrimsAccount() {
     try {

@@ -1282,8 +1282,6 @@
     { key: 'players', label: 'Players (Player Cards)', href: 'players.html' },
     { key: 'player', label: 'Player Profile', href: 'player.html' },
     { key: 'verify', label: 'BSA ID Card Verify', href: 'verify.html' },
-    { key: 'tournaments', label: 'Tournaments', href: 'tournaments.html' },
-    { key: 'sponsors', label: 'Sponsors', href: 'sponsors.html' },
     { key: 'news', label: 'News', href: 'news.html' },
     { key: 'organization', label: 'Organization', href: 'organization.html' },
     { key: 'about', label: 'About BOSS ARISE', href: 'about.html' },
@@ -1292,7 +1290,7 @@
     { key: 'legal', label: 'Legal', href: 'legal.html' },
     { key: 'account', label: 'Account Check', href: 'account-check.html' }
   ];
-  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, tournaments: false, sponsors: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true, account: true };
+  const DEFAULT_PAGES = { home: false, players: true, player: true, verify: true, news: false, organization: false, about: true, contact: false, dashboard: false, legal: true, account: true };
   window.BSA.PAGE_DEFS = PAGE_DEFS;
   window.BSA.DEFAULT_PAGES = DEFAULT_PAGES;
   function currentPageKey() {
@@ -1313,7 +1311,7 @@
   function showPageOff(pages) {
     document.body.dataset.bsaGateOff = '1';
     document.documentElement.style.visibility = '';
-    const on = PAGE_DEFS.filter(p => pages[p.key] !== false && ['players','verify','sponsors','about'].includes(p.key));
+    const on = PAGE_DEFS.filter(p => pages[p.key] !== false && ['players','verify','about'].includes(p.key));
     const links = on.map(p => '<a class="btn btn-ghost" href="' + p.href + '">' + p.label.replace(' (Player Cards)','') + '</a>').join('');
     document.title = 'BOSS ARISE — Page Unavailable';
     document.body.innerHTML =

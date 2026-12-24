@@ -19,7 +19,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261224f" defer></script>
+<script src="assets/app.js?v=20261224h" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -37,9 +37,7 @@
         <a href="about.html">About</a>
         <a href="players.html">Teams</a>
         <a href="organization.html">Organization</a>
-        <a href="tournaments.html">Tournaments</a>
         <a href="news.html">News</a>
-        <a href="sponsors.html">Sponsors</a>
         <a href="contact.html">Contact</a>
         <a href="dashboard.html">Dashboard</a>
       </div>
@@ -105,18 +103,6 @@
   </div>
 </section>
 
-<section id="tournaments">
-  <div class="wrap">
-    <h2 class="reveal">Tournaments &amp; <span class="grad">the journey</span></h2>
-    <p class="sub reveal">From daily lobbies to official qualifiers — this is only the beginning.</p>
-    <div class="grid">
-      <div class="card tilt reveal"><div class="tag">Completed · Official</div><h3>FFIC Open Qualifiers — #217</h3><p>BOSS ARISE ESP competed in the Free Fire India Championship open qualifiers and finished <b>#217</b>. Our first official credential — and the standard we now grind to beat.</p></div>
-      <div id="homeTournaments" style="display:contents"></div>
-      <div class="card tilt reveal"><div class="tag">Every Week</div><h3>Custom Lobbies &amp; Scrims</h3><p>Team practice runs through custom lobbies and scrims — the same rooms where the squad sharpens its game every week.</p></div>
-    </div>
-  </div>
-</section>
-
 <section id="highlights">
   <div class="wrap">
     <h2 class="reveal">Recent <span class="grad">highlights</span></h2>
@@ -161,20 +147,6 @@
   </div>
 </section>
 
-<section id="partners" class="section-alt">
-  <div class="wrap">
-    <h2 class="reveal">Sponsors &amp; <span class="grad">partners</span></h2>
-    <p class="sub reveal">We're building something real — an official FFIC credential, a growing community, and content that travels.</p>
-    <div class="grid" id="homeSponsors"><p style="color:var(--muted)"><span class="spinner"></span>Loading…</p></div>
-    <div class="join-banner reveal mt">
-      <h2>Partner with <span class="grad">BOSS ARISE</span></h2>
-      <p>Sponsorships, collaborations and community partnerships are open. Reach an engaged Free Fire audience aged 18–24 across India — and be part of the rise from #217 upward.</p>
-      <div class="btns"><a class="btn btn-sky" href="sponsors.html">Become a Sponsor</a><a class="btn btn-ghost" href="organization.html">Partner Your Team</a></div>
-    </div>
-  </div>
-</section>
-
-
 <footer>
   <div class="wrap">
     <div class="footer-grid">
@@ -182,8 +154,8 @@
         <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA ESPORTS</a>
         <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
       </div>
-      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="tournaments.html">Tournaments</a><a href="news.html">News &amp; Media</a></div>
-      <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="sponsors.html">Become a Sponsor</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
+      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
       <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://wa.me/919199596731" target="_blank" rel="noopener">WhatsApp</a><a href="contact.html">Discord — Coming Soon</a></div>
       <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
     </div>
@@ -206,7 +178,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.BSA.initReveals();
   }
   renderFeatured();
-  /* Live homepage roster + sponsors without manual refresh */
+  /* Live homepage roster without manual refresh */
   let homeSig = JSON.stringify(players);
   setInterval(async () => {
     if (document.hidden) return;
@@ -223,24 +195,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#homeAnnounce').innerHTML = ann.map(a => `
     <div class="card news-card reveal"><div class="tag">${esc(a.tag || 'Announcement')}</div><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><div class="news-date">${esc(window.BSA.fmtDate(a.createdAt))}</div></div>`).join('');
   if (ann.length) $('#announceText').textContent = ann[0].title;
-  // Upcoming tournaments preview
-  let tours = [];
-  try { tours = (await Store.listTournaments()).filter(t => t.status === 'Upcoming' || t.status === 'Ongoing').slice(0, 2); } catch (e) { tours = []; }
-  $('#homeTournaments').innerHTML = tours.length ? tours.map(t => `
-    <div class="card tilt reveal"><div class="tag">${esc(t.status)}${t.date ? ' · ' + esc(t.date) : ''}</div><h3>${esc(t.name)}</h3><p>${esc(t.description || '')}</p><p class="mt"><a href="tournaments.html" style="color:var(--red);font-weight:700">Tournament details →</a></p></div>`).join('') : `
-    <div class="card tilt reveal"><div class="tag">Upcoming</div><h3>Next Tournament — To Be Announced</h3><p>We're preparing for the next official season. Dates and brackets will be announced here and on Instagram as soon as they're confirmed. No rumours, only real announcements.</p><p class="mt"><a href="tournaments.html" style="color:var(--red);font-weight:700">Tournaments &amp; scrims →</a></p></div>`;
   // Partner teams preview
   let partners = [];
   try { partners = await Store.listPartnerTeams(); } catch (e) { partners = []; }
   $('#homePartners').innerHTML = partners.length ? partners.slice(0, 3).map(t => `
     <div class="card partner-card reveal">${t.logoUrl ? `<img class="partner-logo" src="${esc(t.logoUrl)}" alt="${esc(t.teamName)} logo" onerror="this.style.display='none'">` : ''}<div class="tag">Official Partner · ${esc(t.partnerTeamId)}</div><h3>${esc(t.teamName)}</h3><p>${esc(t.gameTitle || 'Garena Free Fire')}</p></div>`).join('') : `
     <div class="empty-box reveal"><h3>Partner directory opens soon</h3><p>Be the first team in the BOSS ARISE partner directory.</p><p class="mt"><a class="btn btn-purple btn-sm" href="organization.html#apply">Apply as Partner Team</a></p></div>`;
-  // Sponsors preview
-  let sponsors = [];
-  try { sponsors = (await Store.listSponsors()).filter(x => x.active !== false); } catch (e) { sponsors = []; }
-  $('#homeSponsors').innerHTML = sponsors.length ? sponsors.slice(0, 3).map(x => `
-    <div class="card reveal" style="text-align:center">${x.logoUrl ? `<img class="sponsor-logo" src="${esc(x.logoUrl)}" alt="${esc(x.brandName)} logo" onerror="this.style.display='none'">` : ''}<div class="tag">${esc(x.packageInterest || 'Partner')}</div><h3>${esc(x.brandName)}</h3></div>`).join('') : `
-    <div class="empty-box reveal"><h3>Sponsor showcase opens soon</h3><p>Your brand could be the first name here.</p></div>`;
   window.BSA.initReveals();
 });
 </script>
