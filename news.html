@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
 <title>News & Media — BOSS ARISE</title>
 <meta name="description" content="Official BOSS ARISE announcements, esports news, match highlights and achievements.">
 <meta property="og:title" content="News & Media — BOSS ARISE">
@@ -13,14 +14,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="og-image.jpg" type="image/jpeg">
-<link rel="stylesheet" href="assets/styles.css?v=20261224i">
-<script src="firebase-config.js?v=20261224i"></script>
-<script src="assets/logo.js?v=20261224i"></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261224j">
+<script src="firebase-config.js?v=20261224j"></script>
+<script src="assets/logo.js?v=20261224j"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="assets/app.js?v=20261224i" defer></script>
+<script src="assets/app.js?v=20261224j" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -57,6 +58,12 @@
 <section style="padding-top:36px">
   <div class="wrap">
     <h2 class="reveal">Latest <span class="grad">announcements</span></h2>
+    <div class="news-tools reveal">
+      <label class="sr-only" for="newsSearch">Search news</label>
+      <input id="newsSearch" type="search" placeholder="News search karo…" autocomplete="off">
+      <label class="sr-only" for="newsTag">Filter by tag</label>
+      <select id="newsTag"><option value="">Sab tags</option></select>
+    </div>
     <div class="grid" id="newsList"><p style="color:var(--muted)"><span class="spinner"></span>Loading announcements…</p></div>
   </div>
 </section>
@@ -94,7 +101,7 @@
         <a class="logo" href="index.html" style="margin-bottom:14px"><img data-logo alt="BOSS ARISE logo">BSA ESPORTS</a>
         <p><b>BOSS ARISE ESPORTS &amp; ORGANIZATION</b><br>BUILD. COMPETE. DOMINATE.<br>Free Fire competitive team and esports organization. FFIC OPEN QLY #217.</p>
       </div>
-      <div><h4>EXPLORE</h4><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="news.html">News &amp; Media</a></div>
+      <div><h4>EXPLORE</h4><a href="index.html">Home</a><a href="about.html">About Us</a><a href="players.html">Teams</a><a href="organization.html">Organization</a><a href="news.html">News &amp; Media</a><a href="account-check.html">Account Check</a></div>
       <div><h4>CONNECT</h4><a href="organization.html#apply">Partner Teams</a><a href="dashboard.html">My Dashboard</a><a href="verify.html">Verify BSA ID</a></div>
       <div><h4>FOLLOW</h4><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram @bsa_esports_</a><a href="https://www.youtube.com/@bossariseesp" target="_blank" rel="noopener">YouTube @bossariseesp</a><a href="https://www.instagram.com/bsa_esports_/" target="_blank" rel="noopener">Instagram DM</a><a href="contact.html">Discord — Coming Soon</a></div>
       <div><h4>LEGAL</h4><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms &amp; Conditions</a><a href="legal.html#conduct">Code of Conduct</a><a href="contact.html">Contact</a></div>
@@ -108,15 +115,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   let items = [];
   try { items = await Store.listAnnouncements(30); } catch (e) { items = []; }
   if (!items.length) items = window.BSA.DEFAULT_ANNOUNCEMENTS;
-  $('#newsList').innerHTML = items.map(a => `
+  const tagSel = $('#newsTag'), search = $('#newsSearch');
+  [...new Set(items.map(a => a.tag).filter(Boolean))].forEach(t => {
+    const o = document.createElement('option'); o.value = t; o.textContent = t; tagSel.appendChild(o);
+  });
+  function render() {
+    const q = (search.value || '').toLowerCase(), tag = tagSel.value;
+    const list = items.filter(a => (!tag || a.tag === tag) &&
+      (!q || ((a.title || '') + ' ' + (a.body || '')).toLowerCase().includes(q)));
+    $('#newsList').innerHTML = list.length ? list.map(a => `
     <div class="card news-card reveal">
       ${a.image ? `<img class="news-img" src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onerror="this.remove()">` : ''}
       <div class="tag">${esc(a.tag || 'Announcement')}</div>
       <h3>${esc(a.title)}</h3>
       <p>${esc(a.body)}</p>
-      <div class="news-date">${esc(window.BSA.fmtDate(a.createdAt))}</div>
-    </div>`).join('');
-  window.BSA.initReveals();
+      <div class="news-foot"><span class="news-date">${esc(window.BSA.relDate(a.createdAt))} · ${esc(window.BSA.fmtDate(a.createdAt))}</span>
+      <button class="share-mini" type="button" data-share data-share-title="${esc(a.title)}" aria-label="Share: ${esc(a.title)}">🔗 Share</button></div>
+    </div>`).join('') : '<div class="empty-box"><h3>Kuch nahi mila</h3><p>Search ya tag badal kar phir try karo.</p></div>';
+    window.BSA.initReveals();
+  }
+  search.addEventListener('input', render);
+  tagSel.addEventListener('change', render);
+  render();
 });
 </script>
 </body>

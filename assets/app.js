@@ -121,6 +121,34 @@
     return isNaN(d) ? String(v) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
+  window.BSA.relDate = function (v) {
+    if (!v) return '';
+    const d = v && v.toDate ? v.toDate() : new Date(v);
+    if (isNaN(d)) return '';
+    const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+    if (days <= 0) return 'Aaj';
+    if (days === 1) return 'Kal';
+    if (days < 30) return days + ' din pehle';
+    const m = Math.floor(days / 30);
+    return m === 1 ? '1 mahina pehle' : m + ' mahine pehle';
+  };
+  window.BSA.copyText = async function (text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+      ta.remove(); return ok;
+    }
+  };
+  window.BSA.sharePage = async function (title) {
+    const data = { title: title || document.title, text: 'BOSS ARISE ESP — BUILD. COMPETE. DOMINATE.', url: location.href };
+    if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const ok = await window.BSA.copyText(location.href);
+    window.BSA.toast(ok ? 'Link copy ho gaya 🔗' : 'Link copy nahi hua');
+  };
+
   /* ---------------- logo + favicon injection ---------------- */
   function injectLogo() {
     if (!window.BSA_LOGO) return;
@@ -147,7 +175,17 @@
   /* ---------------- nav ---------------- */
   function initNav() {
     const burger = $('#burger'), links = $('#navLinks');
-    if (burger && links) burger.addEventListener('click', () => links.classList.toggle('open'));
+    if (burger && links) {
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-controls', 'navLinks');
+      burger.addEventListener('click', () => {
+        const open = links.classList.toggle('open');
+        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      links.addEventListener('click', e => {
+        if (e.target.closest('a')) { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
+      });
+    }
     if (links && !links.querySelector('a[href="account-check.html"]')) {
       const ac = document.createElement('a');
       ac.href = 'account-check.html'; ac.textContent = 'Account Check';
@@ -157,7 +195,7 @@
     const page = location.pathname.split('/').pop() || 'index.html';
     $$('.nav-links a').forEach(a => {
       const href = (a.getAttribute('href') || '').split('#')[0];
-      if (href === page) a.classList.add('active');
+      if (href === page) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
     });
   }
 
@@ -1165,6 +1203,154 @@
       '</div>';
   }
 
+
+  /* ---------------- small polish + BSA Assistant ---------------- */
+  function initPolish() {
+    const page = location.pathname.split('/').pop() || 'index.html';
+    const isAdmin = page === 'admin.html' || page === 'dashboard.html';
+    /* footer year + line */
+    $$('.footer-bottom').forEach(el => {
+      el.innerHTML = '© ' + new Date().getFullYear() + ' BOSS ARISE ESPORTS &amp; ORGANIZATION. All rights reserved.<br><span class="footer-made">Made for BOSS ARISE ESP · BUILD. COMPETE. DOMINATE.</span>';
+    });
+    /* lazy images (not logo/hero) */
+    $$('img:not([data-logo]):not(.hero-logo)').forEach(img => { if (!img.loading) img.loading = 'lazy'; });
+    /* share + copy buttons (delegated, works for dynamic cards) */
+    document.addEventListener('click', async e => {
+      const sh = e.target.closest('[data-share]');
+      if (sh) { window.BSA.sharePage(sh.dataset.shareTitle); return; }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) {
+        const ok = await window.BSA.copyText(cp.dataset.copy);
+        window.BSA.toast(ok ? 'BSA ID copy ho gaya: ' + cp.dataset.copy : 'Copy nahi hua');
+      }
+    });
+    if (isAdmin) return;
+    /* back to top */
+    const top = document.createElement('button');
+    top.type = 'button'; top.id = 'backTop'; top.textContent = '↑';
+    top.setAttribute('aria-label', 'Back to top');
+    top.addEventListener('click', () => {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(top);
+    const onScroll = () => top.classList.toggle('show', scrollY > 600);
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    initAssistant();
+  }
+
+  function initAssistant() {
+    if ($('#bsaAssistantBtn')) return;
+    const IG = 'https://www.instagram.com/bsa_esports_/';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'bsaAssistantBtn';
+    btn.setAttribute('aria-label', 'BSA Assistant se baat karo');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span aria-hidden="true">💬</span><span class="asst-label">BSA Assistant</span><span class="asst-dot" aria-hidden="true"></span>';
+    const panel = document.createElement('div');
+    panel.id = 'bsaAssistant'; panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'BSA Assistant chat'); panel.hidden = true;
+    panel.innerHTML =
+      '<div class="asst-head"><div><strong>BSA Assistant</strong><small>Players ki help ke liye</small></div>' +
+      '<button type="button" class="asst-close" aria-label="Chat band karo">✕</button></div>' +
+      '<div class="asst-msgs" aria-live="polite"></div>' +
+      '<div class="asst-chips"></div>' +
+      '<form class="asst-form"><label class="sr-only" for="asstInput">Apna sawal likho</label>' +
+      '<input id="asstInput" type="text" placeholder="Sawal likho… e.g. players kaun hain?" autocomplete="off" maxlength="300">' +
+      '<button type="submit" aria-label="Message bhejo">➤</button></form>';
+    document.body.appendChild(btn);
+    document.body.appendChild(panel);
+    const msgs = panel.querySelector('.asst-msgs');
+    const chipsBox = panel.querySelector('.asst-chips');
+    const input = panel.querySelector('#asstInput');
+    const CHIPS = ['Team ke baare me', 'Players', 'Scrims / Account Check', 'Latest News', 'Contact'];
+    let greeted = false;
+    function addMsg(text, who, links) {
+      const m = document.createElement('div');
+      m.className = 'asst-msg ' + who;
+      const p = document.createElement('p'); p.textContent = text; m.appendChild(p);
+      (links || []).forEach(l => {
+        const a = document.createElement('a');
+        a.href = l.href; a.textContent = l.label; a.className = 'asst-link';
+        if (/^https:/.test(l.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        m.appendChild(a);
+      });
+      const t = document.createElement('time');
+      t.textContent = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+      m.appendChild(t);
+      msgs.appendChild(m); msgs.scrollTop = msgs.scrollHeight;
+      return m;
+    }
+    function answer(qRaw) {
+      const q = ' ' + String(qRaw || '').toLowerCase() + ' ';
+      const has = (...ws) => ws.some(w => q.includes(w));
+      if (has('pin', 'balance', 'paisa kitna', 'kitna paisa', 'upi', 'mobile number', 'phone number', 'gmail', 'email id'))
+        return { text: 'Ye private details main share nahi kar sakta. Account Check ka PIN aur balance sirf team ke paas hai. Kuch aur help chahiye to Instagram par DM karo.', links: [{ label: 'Instagram DM @bsa_esports_', href: IG }] };
+      if (has('dusri team', 'doosri team', 'other team', 'enemy team'))
+        return { text: 'Main sirf BOSS ARISE aur is website ke baare me help kar sakta hu. Team, players, scrims ya latest news ke baare me pucho — ya neeche diye topic chuno.', links: [{ label: 'Home page', href: 'index.html' }, { label: 'Latest News', href: 'news.html' }] };
+      if (has('join', 'registration', 'register', 'trial', 'apply', 'bharti', 'team me aana', 'player banna'))
+        return { text: 'Abhi player registration website par nahi hai. Agar interest hai to Instagram par DM karke team se baat karo.', links: [{ label: 'Instagram DM @bsa_esports_', href: IG }] };
+      if (has('tournament', 'sponsor', 'sponsorship'))
+        return { text: 'Website par abhi tournament / sponsor section nahi hai. Is baare me baat karni hai to Instagram par DM karo.', links: [{ label: 'Instagram DM @bsa_esports_', href: IG }] };
+      if (has('cheeta')) return { text: 'BSA Cheeta team ke Owner aur Allrounder hain. Instagram: @bsa_cheeta. Unki profile Teams page par hai.', links: [{ label: 'Teams page', href: 'players.html' }] };
+      if (has('falcon')) return { text: 'BSA Falcon Sniper / Rusher hain. Instagram: @ig.bsa_falcon.', links: [{ label: 'Teams page', href: 'players.html' }] };
+      if (has('rafter')) return { text: 'BSA Rafter team ke Rusher hain.', links: [{ label: 'Teams page', href: 'players.html' }] };
+      if (has('secure')) return { text: 'BSA Secure team ke Leader / Assaulter hain. Instagram: @securee.01.', links: [{ label: 'Teams page', href: 'players.html' }] };
+      if (has('player', 'roster', 'squad', 'kaun kaun', 'members'))
+        return { text: 'Core roster: BSA Cheeta (Team Owner, Allrounder), BSA Falcon (Sniper/Rusher), BSA Rafter (Rusher) aur BSA Secure (Leader/Assaulter).', links: [{ label: 'Players dekho', href: 'players.html' }] };
+      if (has('scrim', 'account check', 'account', 'fund'))
+        return { text: 'Account Check page par team ke paid-scrims fund ka balance dikhta hai. Page PIN se khulta hai — PIN sirf team ke paas hai, main balance ya PIN nahi bata sakta.', links: [{ label: 'Account Check page', href: 'account-check.html' }] };
+      if (has('news', 'khabar', 'latest', 'update'))
+        return { text: 'Latest Free Fire esports news website ke News page par milti hai. Wahan search aur tag filter bhi hai.', links: [{ label: 'Latest News', href: 'news.html' }] };
+      if (has('contact', 'sampark', 'baat', 'dm', 'instagram', 'message'))
+        return { text: 'Team se baat karne ka sabse fast tareeka Instagram DM hai — @bsa_esports_.', links: [{ label: 'Instagram DM karo', href: IG }, { label: 'Contact page', href: 'contact.html' }] };
+      if (has('verify', 'bsa id', 'id check', 'id card'))
+        return { text: 'Kisi player ki BSA ID asli hai ya nahi, ye Verify page par ID daal kar check kar sakte ho.', links: [{ label: 'Verify BSA ID', href: 'verify.html' }] };
+      if (has('partner', 'organization', 'org'))
+        return { text: 'Partner team ke liye Organization page par details aur apply option hai.', links: [{ label: 'Organization page', href: 'organization.html' }] };
+      if (has('team', 'boss arise', 'bsa', 'about', 'ffic', '217'))
+        return { text: 'BOSS ARISE ESP ek Indian Free Fire competitive team hai. Official credential: FFIC Open Qualifiers #217. BUILD. COMPETE. DOMINATE.', links: [{ label: 'Home page', href: 'index.html' }, { label: 'About page', href: 'about.html' }] };
+      if (has('hello', 'hi ', 'hey', 'namaste', 'hii'))
+        return { text: 'Hello! Main BSA Assistant hu. Team, players, scrims ya news — kya jaanna hai?' };
+      return { text: 'Main sirf BOSS ARISE aur is website ke baare me help kar sakta hu. Team, players, scrims ya latest news ke baare me pucho — ya neeche diye topic chuno.', links: [{ label: 'Home page', href: 'index.html' }, { label: 'Latest News', href: 'news.html' }] };
+    }
+    function botReply(q) {
+      const typing = addMsg('…', 'bot typing');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => {
+        typing.remove();
+        const a = answer(q);
+        addMsg(a.text, 'bot', a.links);
+      }, reduced ? 60 : 650);
+    }
+    CHIPS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'asst-chip'; b.textContent = c;
+      b.addEventListener('click', () => { addMsg(c, 'user'); botReply(c); });
+      chipsBox.appendChild(b);
+    });
+    panel.querySelector('.asst-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = input.value.trim(); if (!v) return;
+      input.value = ''; addMsg(v, 'user'); botReply(v);
+    });
+    function toggle(open) {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.querySelector('.asst-dot').style.display = 'none';
+      if (open) {
+        if (!greeted) {
+          greeted = true;
+          addMsg('Namaste! Main BSA Assistant hu 🤖 Team, players, scrims ya latest news — jo puchna hai pucho, ya neeche se topic chuno.', 'bot');
+        }
+        input.focus();
+      }
+    }
+    btn.addEventListener('click', () => toggle(panel.hidden));
+    panel.querySelector('.asst-close').addEventListener('click', () => { toggle(false); btn.focus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
+  }
+
   /* ---------------- boot ---------------- */
   document.addEventListener('DOMContentLoaded', () => {
     applySiteGate();
@@ -1173,6 +1359,7 @@
     initLoader();
     injectLogo();
     initNav();
+    initPolish();
     initParticles();
     initReveals();
     initTilt();
