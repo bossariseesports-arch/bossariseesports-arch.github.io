@@ -17,7 +17,7 @@
 <script src="assets/logo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=20261222a" defer></script>
+<script src="assets/app.js?v=20261224a" defer></script>
 <meta property="og:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
@@ -290,6 +290,17 @@
           <div class="field"><label for="scrimsInput">Scrim schedule</label><textarea id="scrimsInput" rows="3" placeholder="e.g. Scrims Mon/Wed/Fri 7 PM IST — lobby details on Instagram"></textarea></div>
           <div class="mt"><button class="btn btn-sky btn-sm" id="scrimsSave" type="button">Save Scrim Schedule</button></div>
         </div>
+        <div class="card mb" style="margin-top:18px">
+          <h3 style="margin:0 0 6px">Paid Scrims account</h3>
+          <p style="color:var(--muted);font-size:.92rem;margin:0 0 8px">Shown publicly on the About page (Paid Scrims section). Entry ₹25 · 6 matches · winner gets double (₹50).</p>
+          <p style="margin:0 0 4px">Account ID: <b id="scrimsAccountIdTxt">BSA-SCRIM-Y2NBYA</b></p>
+          <p style="margin:0 0 14px">Current balance: <b id="scrimsBalanceTxt">Loading…</b> <span id="scrimsUpdatedTxt" style="color:var(--muted);font-size:.88rem"></span></p>
+          <div class="field" style="max-width:320px"><label for="scrimsAmountInput">Amount (₹)</label><input id="scrimsAmountInput" type="number" min="0" step="1" placeholder="e.g. 25"></div>
+          <div class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-sky btn-sm" id="scrimsAddBtn" type="button">Add Amount to Balance</button>
+            <button class="btn btn-ghost btn-sm" id="scrimsSetBtn" type="button">Set Balance to Amount</button>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -531,6 +542,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderPageAccess(settings.pages || {});
     $('#recruitStateTxt').textContent = settings.open ? 'Recruitment is OPEN — the JOIN BSA form accepts applications.' : 'Recruitment is CLOSED — the JOIN BSA form is hidden.';
     $('#scrimsInput').value = settings.scrimsText || '';
+    renderScrimsAccount();
   }
   /* ---------- live auto-refresh (no manual refresh needed) ---------- */
   let liveTimer = null, liveBusy = false;
@@ -1175,6 +1187,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     await Store.logAudit('settings.scrims', 'updated');
     toast('Scrim schedule saved ✅');
   });
+  async function renderScrimsAccount() {
+    try {
+      const a = await Store.getScrimsAccount();
+      $('#scrimsAccountIdTxt').textContent = a.accountId;
+      $('#scrimsBalanceTxt').textContent = '₹' + Number(a.balance || 0).toLocaleString('en-IN');
+      const d = a.updatedAt && a.updatedAt.toDate ? a.updatedAt.toDate() : (a.updatedAt ? new Date(a.updatedAt) : null);
+      $('#scrimsUpdatedTxt').textContent = d && !isNaN(d) ? '(updated ' + d.toLocaleString('en-IN') + ')' : '';
+    } catch (e) { $('#scrimsBalanceTxt').textContent = 'Could not load'; }
+  }
+  async function scrimsBalanceAction(mode) {
+    const amt = Number($('#scrimsAmountInput').value);
+    if (!isFinite(amt) || amt < 0 || (mode === 'add' && amt === 0)) { toast('Enter a valid amount in ₹'); return; }
+    try {
+      const a = mode === 'add' ? await Store.addScrimsBalance(amt) : await Store.setScrimsBalance(amt);
+      await Store.logAudit('settings.scrimsBalance', mode + ' ₹' + amt + ' → balance ₹' + a.balance);
+      $('#scrimsAmountInput').value = '';
+      await renderScrimsAccount();
+      toast('Scrims balance updated: ₹' + Number(a.balance).toLocaleString('en-IN') + ' ✅');
+    } catch (err) { toast('Save failed — try again'); }
+  }
+  $('#scrimsAddBtn').addEventListener('click', () => scrimsBalanceAction('add'));
+  $('#scrimsSetBtn').addEventListener('click', () => scrimsBalanceAction('set'));
 });
 </script>
 </body>

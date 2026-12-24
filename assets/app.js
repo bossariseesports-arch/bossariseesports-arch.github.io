@@ -716,6 +716,31 @@
       LS.set('bsa_settings', s);
     },
 
+    /* ----- paid scrims account (public balance, admin-updated) ----- */
+    async getScrimsAccount() {
+      if (await this._fb()) {
+        const doc = await fbDb.collection('settings').doc('scrims').get();
+        const d = doc.exists ? doc.data() : {};
+        return { accountId: d.accountId || 'BSA-SCRIM-Y2NBYA', balance: typeof d.balance === 'number' ? d.balance : 0, updatedAt: d.updatedAt || null };
+      }
+      const s = LS.get('bsa_scrims_account', {});
+      return { accountId: s.accountId || 'BSA-SCRIM-Y2NBYA', balance: typeof s.balance === 'number' ? s.balance : 0, updatedAt: s.updatedAt || null };
+    },
+    async setScrimsBalance(balance) {
+      const cur = await this.getScrimsAccount();
+      const value = Math.max(0, Math.round(Number(balance) || 0));
+      if (await this._fb()) {
+        await fbDb.collection('settings').doc('scrims').set({ accountId: cur.accountId, balance: value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        return this.getScrimsAccount();
+      }
+      LS.set('bsa_scrims_account', { accountId: cur.accountId, balance: value, updatedAt: new Date().toISOString() });
+      return this.getScrimsAccount();
+    },
+    async addScrimsBalance(amount) {
+      const cur = await this.getScrimsAccount();
+      return this.setScrimsBalance(cur.balance + (Number(amount) || 0));
+    },
+
     async logAudit(action, target) {
       const u = this.currentUser();
       const rec = { actorEmail: u && u.email ? u.email.toLowerCase() : 'demo-admin', action: String(action || ''), target: String(target || '') };
