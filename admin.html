@@ -256,6 +256,101 @@ footer{border-top-color:rgba(34,211,238,.28);background:rgba(13,6,32,.88);color:
 input[type=checkbox],input[type=radio]{accent-color:var(--cyan)!important}
 a{color:var(--cyan)}
 @media(prefers-reduced-motion:reduce){#liveBadge{animation:none}}
+
+/* ===== ADMIN SPREAD LAYOUT v4 (26 Dec 2026) — admin.html only =====
+   BSA: "sab ko alag alag jagah stack karo, ek jagah sab achha nahi lag
+   raha" — everything gets its own separated area with generous gaps.
+   CSS only: IDs, JS, auth, Neon Orbit colours and functions untouched. */
+.wrap{max-width:1240px;padding-left:28px;padding-right:28px}
+.page-head{padding:130px 0 34px}
+.page-head p{margin-top:20px;padding:18px 22px;line-height:1.65}
+section{padding:10px 0 120px}
+/* --- Zone 1: topbar, own band --- */
+.dash-top{margin:10px 0 44px;padding:24px 28px;gap:20px}
+.dash-top>div{gap:14px!important}
+/* --- Zone 2: overview stats, spaced grid with heading --- */
+.admin-stats{gap:30px;margin:0 0 52px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.admin-stats::before{content:'◉ OVERVIEW — TEAM NUMBERS';grid-column:1/-1;font-family:Anton,Inter,sans-serif;font-size:1rem;letter-spacing:.34em;color:var(--cyan);padding-bottom:16px;border-bottom:1px solid rgba(34,211,238,.30)}
+.admin-stats .card{padding:36px 30px 30px;min-height:168px}
+.admin-stats .stat{font-size:3.4rem}
+.admin-stats .card p{margin-top:14px;line-height:1.5}
+/* --- Zone 3: navigation, separated groups --- */
+.admin-tabs{gap:12px;padding:20px;margin:0 0 44px}
+.admin-tab{padding:16px 20px;font-size:.98rem}
+@media(min-width:1180px){
+ #dash{padding-left:292px}
+ .admin-tabs{width:252px;left:max(24px,calc(50% - 596px));top:316px;max-height:calc(100vh - 346px);gap:10px}
+ .admin-tabs::before{padding:8px 12px 16px;margin-bottom:10px}
+ /* group breaks: Team / Content / System */
+ .admin-tab[data-tab="roster"]{margin-top:22px;box-shadow:0 -14px 0 -13px rgba(34,211,238,.45)}
+ .admin-tab[data-tab="messages"]{margin-top:22px;box-shadow:0 -14px 0 -13px rgba(163,230,53,.45)}
+}
+@media(max-width:1179px){.admin-tabs{gap:12px;padding:16px}.admin-tab{padding:15px 22px}}
+/* --- Zone 4: each section = its own big panel --- */
+.admin-section.active{background:rgba(22,11,52,.58);border:1px solid rgba(167,139,250,.26);border-radius:16px 44px 16px 44px;padding:44px 42px 48px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.admin-section.active::before{display:block;font-family:Anton,Inter,sans-serif;font-size:1.45rem;letter-spacing:.14em;color:#fff;padding-bottom:18px;margin-bottom:34px;border-bottom:2px solid rgba(34,211,238,.35)}
+#tab-apps.active::before{content:'◆ PLAYER APPLICATIONS'}
+#tab-partners.active::before{content:'⬢ PARTNER TEAMS'}
+#tab-announce.active::before{content:'✦ ANNOUNCEMENTS'}
+#tab-roster.active::before{content:'◉ TEAM ROSTER'}
+#tab-roles.active::before{content:'⬡ STAFF ROLES'}
+#tab-attendance.active::before{content:'◐ ATTENDANCE'}
+#tab-messages.active::before{content:'✉ MESSAGES'}
+#tab-audit.active::before{content:'▤ AUDIT LOG'}
+#tab-settings.active::before{content:'⚙ SETTINGS'}
+.admin-section .sub{margin-bottom:30px!important;line-height:1.7;max-width:760px}
+.admin-section h3{margin:38px 0 20px;font-size:1.2rem;letter-spacing:.06em}
+/* forms: own card, fields as separate labelled blocks */
+.admin-section .form-card{max-width:none!important;margin:0 0 40px!important;padding:36px 34px}
+.form-grid{gap:26px}
+.form-card .field,.modal .field{background:rgba(34,211,238,.05);border:1px solid rgba(167,139,250,.22);border-radius:10px 22px 10px 22px;padding:18px}
+.field label{display:block;margin-bottom:10px}
+.field input,.field select,.field textarea{padding:14px 16px;width:100%}
+.form-card .mt{margin-top:30px}
+/* toolbar: own strip, spaced controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:22px;margin:0 0 34px}
+.toolbar input,.toolbar select{padding:14px 16px;flex:1 1 200px}
+.toolbar .btn{flex:none}
+/* tables: own card, roomy rows */
+.table-wrap{margin:0 0 14px;overflow-x:auto}
+th{padding:19px 20px}
+td{padding:18px 20px;line-height:1.55}
+.empty-state{padding:56px 28px}
+/* settings: each control block far apart */
+#tab-settings .card{padding:40px 38px;margin:0 0 38px!important}
+#tab-settings .card h3{margin:0 0 14px}
+#tab-settings .toggle-row{gap:24px;padding-bottom:8px}
+#pageAccessList>div{padding:16px 4px}
+#tab-settings .field{margin-top:26px}
+/* login gate breathing room */
+#gateCard{margin:44px auto;padding:56px 44px}
+#gateCard .tf{margin:30px auto 14px}
+/* modals: fields separated too */
+.modal{padding:44px;max-height:92vh;overflow-y:auto}
+.modal .detail-grid{gap:18px;margin:26px 0}
+.modal .detail-grid>div{padding:18px}
+.modal .field{margin-top:22px}
+.modal .form-grid .field{margin-top:0}
+/* mobile: one thing per row, clear stacking */
+@media(max-width:760px){
+ .wrap{padding-left:18px;padding-right:18px}
+ .page-head{padding-top:112px}
+ .dash-top{flex-direction:column;align-items:stretch;margin-bottom:36px;padding:22px}
+ .dash-top>div{justify-content:flex-start}
+ .admin-stats{grid-template-columns:1fr;gap:22px;margin-bottom:40px}
+ .admin-stats .card{min-height:0;padding:30px 26px}
+ .admin-tabs{margin-bottom:34px}
+ .admin-section.active{padding:30px 20px 36px;border-radius:12px 30px 12px 30px}
+ .admin-section.active::before{font-size:1.15rem;margin-bottom:26px}
+ .admin-section .form-card{padding:26px 20px;margin-bottom:32px!important}
+ .form-grid{grid-template-columns:1fr;gap:18px}
+ .toolbar{flex-direction:column;align-items:stretch;padding:18px;margin-bottom:28px}
+ .toolbar input,.toolbar select,.toolbar .btn{width:100%}
+ #tab-settings .card{padding:30px 22px;margin-bottom:30px!important}
+ #gateCard{padding:42px 22px}
+ .modal{padding:30px 20px}
+ section{padding-bottom:80px}
+}
 </style>
 <script src="firebase-config.js?v=20261224j"></script>
 <script src="assets/logo.js?v=20261224j"></script>
