@@ -66,6 +66,104 @@
 .btn-google.failed{border-color:#E50914;animation:tfShake .4s ease}
 .btn-google:disabled{cursor:wait}
 @media (prefers-reduced-motion:reduce){.tf-half,.tf-dash,.tf-tick path,.tf-bang,.btn-google,.btn-google::after,.btn-google .g-icon,.btn-google .g-label,.btn-google .g-spin,.btn-google .g-check{transition:none}.tf.shake,.btn-google.failed,.btn-google.morphing .g-spin,.btn-google .g-ripple{animation:none}.btn-google:hover:not(:disabled),.btn-google:active:not(:disabled){transform:none}}
+
+/* ===== ADMIN COMMAND CENTER v2 (26 Dec 2026) — admin.html only ===== */
+:root{--gold:#f5c518;--adm-panel:rgba(16,16,20,.78);--adm-line:rgba(255,255,255,.10)}
+body{background:#040405}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(900px 480px at 85% -10%,rgba(229,9,20,.20),transparent 60%),
+ radial-gradient(700px 420px at -10% 30%,rgba(245,197,24,.07),transparent 60%),
+ linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+ background-size:auto,auto,44px 44px,44px 44px}
+header{background:rgba(4,4,6,.82);border-bottom:1px solid rgba(229,9,20,.28);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.logo img{box-shadow:0 0 0 2px rgba(229,9,20,.55),0 0 22px rgba(229,9,20,.45)}
+.page-head{padding:118px 0 8px}
+.page-head h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:.03em}
+.page-head h1::before{content:'⬢ COMMAND CENTER';display:block;font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;letter-spacing:.48em;color:var(--gold);margin-bottom:10px}
+.page-head p{max-width:760px}
+section{padding:26px 0 90px}
+.wrap{max-width:1320px}
+/* gate */
+#gateCard{margin:34px auto;background:linear-gradient(165deg,rgba(28,10,12,.88),rgba(10,10,14,.92) 55%);border:1px solid rgba(229,9,20,.38);border-radius:30px;padding:44px 36px;box-shadow:0 40px 100px rgba(0,0,0,.65),0 0 60px rgba(229,9,20,.16),inset 0 1px 0 rgba(255,255,255,.14);position:relative;overflow:hidden}
+#gateCard::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,transparent,var(--red),var(--gold),transparent)}
+#gateCard img[data-logo]{box-shadow:0 0 0 3px rgba(245,197,24,.5),0 0 44px rgba(229,9,20,.55)}
+#gateCard h2{letter-spacing:.06em}
+/* dash topbar */
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;background:var(--adm-panel);border:1px solid var(--adm-line);border-radius:20px;padding:16px 20px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10)}
+#adminWho{color:#fff!important;font-weight:700}
+#liveBadge{background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);padding:6px 14px;border-radius:999px;animation:livePulse 2s ease-in-out infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.35)}50%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
+/* stat cards */
+.admin-stats{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.admin-stats .card{border-radius:24px;padding:26px 24px 22px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--adm-line);overflow:hidden}
+.admin-stats .card::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold));opacity:.85}
+.admin-stats .card::before{position:absolute;top:14px;right:18px;font-size:1.5rem;opacity:.9;background:none}
+.admin-stats .card:nth-child(1)::before{content:'◆';color:#fff}
+.admin-stats .card:nth-child(2)::before{content:'◐';color:var(--gold)}
+.admin-stats .card:nth-child(3)::before{content:'✓';color:var(--green);font-weight:900}
+.admin-stats .card:nth-child(4)::before{content:'⬢';color:#ff6b6b}
+.admin-stats .stat{font-family:Anton,Inter,sans-serif;font-size:3rem;line-height:1;color:#fff;background:none;border:none;padding:0;text-align:left}
+.admin-stats .card p{font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+/* tabs -> sidebar desktop / scroll bar mobile */
+.admin-tabs{gap:8px;background:var(--adm-panel);border:1px solid var(--adm-line);border-radius:22px;padding:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.admin-tab{border-radius:14px;padding:13px 18px;text-align:left;border:1px solid transparent;background:transparent;color:#c9c9c9;position:relative;transition:all .25s}
+.admin-tab:hover{color:#fff;background:rgba(255,255,255,.06);transform:translateX(3px)}
+.admin-tab.active{background:linear-gradient(120deg,#E50914,#8f060d);color:#fff;border-color:rgba(245,197,24,.45);box-shadow:0 10px 30px rgba(229,9,20,.42)}
+@media(min-width:1180px){
+ #dash{padding-left:248px}
+ .admin-tabs{position:fixed;left:max(24px,calc(50% - 636px));top:300px;width:224px;flex-direction:column;flex-wrap:nowrap;z-index:60;max-height:calc(100vh - 330px);overflow-y:auto}
+ .admin-tabs::before{content:'⬢ BSA CONTROL';font-family:Anton,Inter,sans-serif;letter-spacing:.22em;font-size:.8rem;color:var(--gold);padding:6px 10px 12px;border-bottom:1px solid var(--adm-line);margin-bottom:6px}
+ .admin-tab{width:100%}
+}
+@media(max-width:1179px){.admin-tabs{flex-wrap:nowrap;overflow-x:auto;padding:10px;scrollbar-width:none}.admin-tabs::-webkit-scrollbar{display:none}.admin-tab{white-space:nowrap;flex:none}.admin-tab:hover{transform:none}}
+.admin-section.active{animation:secIn .45s cubic-bezier(.22,1,.36,1)}
+@keyframes secIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.admin-section h3{color:#fff;letter-spacing:.04em}
+.sub{color:#c4c4c4}
+/* panels, forms, tables */
+.card,.form-card{background:var(--adm-panel);border:1px solid var(--adm-line);border-radius:24px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)}
+.form-card h3{font-size:1.15rem}
+.field label{color:#e8e8e8;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);border-radius:14px;color:#fff}
+.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,24,.16);outline:none}
+.toolbar{background:var(--adm-panel);border:1px solid var(--adm-line);border-radius:18px;padding:14px}
+.table-wrap{border-radius:20px;border:1px solid var(--adm-line);background:rgba(10,10,14,.82);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);background:rgba(229,9,20,.10);padding:15px 16px;text-align:left;border-bottom:1px solid rgba(229,9,20,.30)}
+td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06);color:#ededed;vertical-align:middle}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(229,9,20,.07)}
+.empty-state{padding:42px 24px;color:#bdbdbd}
+.empty-state::before{content:'⬢';display:block;font-size:1.8rem;color:rgba(245,197,24,.55);margin-bottom:8px}
+/* buttons */
+.btn{border-radius:14px}
+.btn-sky,.btn-purple{background:linear-gradient(120deg,#E50914,#a50710);box-shadow:0 10px 30px rgba(229,9,20,.38)}
+.btn-sky:hover,.btn-purple:hover{background:linear-gradient(120deg,#ff1a26,#c10812)}
+.btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
+.btn-green{background:linear-gradient(120deg,#34d399,#059669);color:#fff}
+.btn-sm{padding:10px 18px;min-height:42px}
+/* settings */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.switch{width:64px;height:34px}
+.switch .track{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18)}
+.switch .track::after{width:27px;height:27px}
+.switch input:checked + .track{background:linear-gradient(120deg,#E50914,#f5c518)}
+.switch input:checked + .track::after{transform:translateX(30px)}
+#pageAccessList>div{border-bottom:1px solid rgba(255,255,255,.07);padding:6px 2px}
+#scrimsBalanceTxt{color:var(--gold);font-size:1.25rem}
+/* modals */
+.modal-bg{background:rgba(0,0,0,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.modal{background:linear-gradient(165deg,#171017,#0b0b10 55%);border:1px solid rgba(229,9,20,.35);border-radius:28px;box-shadow:0 40px 110px rgba(0,0,0,.7),0 0 50px rgba(229,9,20,.14);padding:36px}
+.modal h2{letter-spacing:.05em}
+.modal-close{width:auto;height:auto;padding:9px 16px;border-radius:999px;font-weight:700}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.detail-grid>div{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px}
+.d-lbl{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.d-val{color:#fff;font-weight:600;word-break:break-word}
+footer{border-top:1px solid rgba(229,9,20,.25);background:rgba(4,4,6,.85)}
+@media(max-width:640px){.page-head{padding-top:104px}#gateCard{padding:34px 20px}.admin-stats{grid-template-columns:1fr 1fr}.admin-stats .stat{font-size:2.2rem}.modal{padding:26px 20px}section{padding-bottom:60px}}
+@media(max-width:420px){.admin-stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.admin-section.active,#liveBadge{animation:none}.admin-tab:hover{transform:none}}
 </style>
 <script src="firebase-config.js?v=20261224j"></script>
 <script src="assets/logo.js?v=20261224j"></script>
@@ -76,7 +174,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bossariseesports-arch.github.io/og-image.jpg">
 </head>
-<body>
+<body class="admin-v2">
 <div class="blob blob1"></div><div class="blob blob2"></div>
 
 <header>
@@ -130,7 +228,7 @@
 
     <!-- Dashboard -->
     <div id="dash" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px">
+      <div class="dash-top">
         <p style="color:var(--muted)" id="adminWho"></p>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <span id="liveBadge" style="color:var(--green);font-weight:700;font-size:.9rem">● Live</span>
