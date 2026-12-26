@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#120826">
-<title>Admin Dashboard — BOSS ARISE</title>
+<title>BSA Control Room — Admin App</title>
 <meta name="description" content="BOSS ARISE Super Admin dashboard. Authorized administrators and staff only.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Admin Dashboard — BOSS ARISE">
@@ -351,6 +351,12 @@ td{padding:18px 20px;line-height:1.55}
  .modal{padding:30px 20px}
  section{padding-bottom:80px}
 }
+
+/* ===== ADMIN AS SEPARATE APP (26 Dec 2026) ===== */
+.admin-app-logo{font-family:'Courier New',monospace!important;letter-spacing:.18em;color:var(--lime)!important}
+.admin-app-badge{font-family:'Courier New',monospace;font-size:.68rem;font-weight:800;letter-spacing:.3em;color:#0b0620;background:linear-gradient(90deg,var(--cyan),var(--lime));padding:5px 12px;border-radius:4px 14px 4px 14px;margin-right:14px;vertical-align:middle}
+body.admin-v2 header{border-bottom:2px solid var(--lime)}
+body.admin-v2 .page-head h1::before{content:'◉ BSA CONTROL ROOM — SEPARATE ADMIN APP'}
 </style>
 <script src="firebase-config.js?v=20261224j"></script>
 <script src="assets/logo.js?v=20261224j"></script>
@@ -367,16 +373,11 @@ td{padding:18px 20px;line-height:1.55}
 <header>
   <div class="wrap">
     <nav>
-      <a class="logo" href="index.html"><img data-logo alt="BOSS ARISE logo">BSA ESPORTS</a>
-      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <a class="logo admin-app-logo" href="admin.html"><img data-logo alt="BOSS ARISE logo">BSA CONTROL ROOM</a>
+      <button class="burger" id="burger" aria-label="Menu" style="display:none">☰</button>
       <div class="nav-links" id="navLinks">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="players.html">Teams</a>
-        <a href="organization.html">Organization</a>
-        <a href="news.html">News</a>
-        <a href="contact.html">Contact</a>
-        <a href="dashboard.html">Dashboard</a>
+        <span class="admin-app-badge">ADMIN APP</span>
+        <a href="index.html">← View Website</a>
       </div>
     </nav>
   </div>
