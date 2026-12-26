@@ -15,6 +15,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="og-image.jpg" type="image/jpeg">
 <link rel="stylesheet" href="assets/styles.css?v=20261224j">
+<style>
+/* Twofold sign-in effect (inspired by otp-twofold): halves join while checking,
+   fold into a green tick on success, red "!" stands up on failure. */
+.tf{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:74px;margin:18px auto 4px;max-width:340px;perspective:600px}
+.tf-half{min-width:104px;padding:12px 10px;border:2px solid #fff;border-radius:12px;background:#000;color:#fff;font-family:Anton,Inter,sans-serif;font-size:1.25rem;letter-spacing:.28em;text-indent:.28em;text-align:center;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .4s,border-color .3s;will-change:transform}
+.tf-dash{width:18px;height:3px;background:#fff;border-radius:2px;transition:all .45s ease;flex:none}
+.tf-tick{position:absolute;width:104px;height:62px;overflow:visible;pointer-events:none}
+.tf-tick path{fill:none;stroke:#22c55e;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:130;stroke-dashoffset:130;transition:stroke-dashoffset .6s ease .25s}
+.tf-bang{position:absolute;font-family:Anton,Inter,sans-serif;font-size:3.4rem;line-height:1;color:#E50914;transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.34,1.8,.64,1) .15s;pointer-events:none;text-shadow:0 0 22px rgba(229,9,20,.55)}
+.tf.checking .tf-half{border-color:#A1A1A1}
+.tf.checking .tf-left{transform:translateX(14px) rotate(-2.5deg)}
+.tf.checking .tf-right{transform:translateX(-14px) rotate(2.5deg)}
+.tf.checking .tf-dash{width:6px;opacity:.35}
+.tf.ok .tf-left{transform:translateX(58px) rotateY(82deg);opacity:0}
+.tf.ok .tf-right{transform:translateX(-58px) rotateY(-82deg);opacity:0}
+.tf.ok .tf-dash{width:0;opacity:0}
+.tf.ok .tf-tick path{stroke-dashoffset:0}
+.tf.bad .tf-left{transform:translateX(-16px) rotate(-4deg);border-color:#E50914}
+.tf.bad .tf-right{transform:translateX(16px) rotate(4deg);border-color:#E50914}
+.tf.bad .tf-dash{width:30px;background:#E50914}
+.tf.bad .tf-bang{transform:scaleY(1)}
+.tf.shake{animation:tfShake .4s ease}
+@keyframes tfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.tf-status{min-height:1.2em;color:var(--muted);font-size:.88rem;margin:2px 0 0}
+@media (max-width:420px){.tf-half{min-width:88px;font-size:1.05rem;letter-spacing:.2em}}
+@media (prefers-reduced-motion:reduce){.tf-half,.tf-dash,.tf-tick path,.tf-bang{transition:none}.tf.shake{animation:none}}
+</style>
 <script src="firebase-config.js?v=20261224j"></script>
 <script src="assets/logo.js?v=20261224j"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
@@ -62,11 +89,15 @@
       <div id="gateFirebase" style="display:none">
         <p style="color:var(--muted);margin:12px 0 20px">Sign in with an authorized admin or staff Google account to continue.</p>
         <button class="btn-google" id="adminGoogleBtn" type="button"><span style="font-weight:900;color:#4285F4">G</span> Sign in with Google</button>
-        <p id="gateMsg" style="color:var(--red);margin-top:14px;font-size:.9rem"></p>
+        <div class="tf" id="tfGoogle" aria-hidden="true"><div class="tf-half tf-left">BOSS</div><div class="tf-dash"></div><div class="tf-half tf-right">ARISE</div><svg class="tf-tick" viewBox="0 0 100 60"><path d="M8 34 L38 56 L92 6"/></svg><div class="tf-bang">!</div></div>
+        <p class="tf-status" id="tfGoogleStatus" role="status" aria-live="polite"></p>
+        <p id="gateMsg" style="color:var(--red);margin-top:8px;font-size:.9rem"></p>
       </div>
       <div id="gateDemo" style="display:none">
         <div class="demo-note" style="text-align:left">⚙️ <b>Demo mode:</b> Firebase is not configured, so this dashboard is protected by a demo passcode only and data lives on this device. Configure Firebase (SETUP.md) for real admin security.</div>
-        <div class="field" style="text-align:left"><label for="passInput">Admin passcode</label><input id="passInput" type="password" placeholder="Enter demo passcode"></div>
+        <div class="field" style="text-align:left"><label for="passInput">Admin passcode</label><input id="passInput" type="password" autocomplete="current-password" placeholder="Enter demo passcode"></div>
+        <div class="tf" id="tfPass" aria-hidden="true"><div class="tf-half tf-left" id="tfPassL">•••</div><div class="tf-dash"></div><div class="tf-half tf-right" id="tfPassR">•••</div><svg class="tf-tick" viewBox="0 0 100 60"><path d="M8 34 L38 56 L92 6"/></svg><div class="tf-bang">!</div></div>
+        <p class="tf-status" id="tfPassStatus" role="status" aria-live="polite"></p>
         <button class="btn btn-sky mt" id="passBtn" type="button" style="width:100%">Unlock Dashboard</button>
         <p id="passMsg" style="color:var(--red);margin-top:12px;font-size:.9rem"></p>
       </div>
@@ -386,7 +417,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   let myRole = 'Member', isSuper = false, isMgmt = false, isAuthed = false;
 
   /* ---------- gate ---------- */
+  /* Twofold effect: animation only mirrors the real sign-in result. */
+  const tfReduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tfWait = ms => new Promise(r => setTimeout(r, tfReduced ? 0 : ms));
+  function twofold(id, statusId) {
+    const el = document.getElementById(id), st = document.getElementById(statusId);
+    const set = (cls, msg) => { if (el) { el.classList.remove('checking', 'ok', 'bad', 'shake'); if (cls) el.classList.add(cls); } if (st) st.textContent = msg || ''; };
+    return {
+      checking: msg => set('checking', msg || 'Checking…'),
+      ok: async msg => { set('ok', msg || 'Verified ✓'); await tfWait(950); },
+      bad: msg => { set('bad', msg || ''); if (el && !tfReduced) { void el.offsetWidth; el.classList.add('shake'); } },
+      reset: () => set('', '')
+    };
+  }
+  const tfGoogle = twofold('tfGoogle', 'tfGoogleStatus');
+  const tfPass = twofold('tfPass', 'tfPassStatus');
+  let dashShown = false;
   async function showDash(who) {
+    if (dashShown) return;
+    dashShown = true;
     isAuthed = true;
     $('#gateCard').style.display = 'none';
     $('#dash').style.display = 'block';
@@ -405,19 +454,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (window.BSA.FIREBASE_READY) {
     $('#gateFirebase').style.display = 'block';
     $('#adminGoogleBtn').addEventListener('click', async () => {
+      $('#gateMsg').textContent = '';
+      tfGoogle.checking('Google sign-in khul raha hai…');
       try {
         const u = await Store.signInGoogle();
-        if (await Store.isStaffUser()) showDash('Signed in as ' + u.email);
-        else { $('#gateMsg').textContent = 'This Google account (' + u.email + ') has no admin/staff role.'; await Store.signOut(); }
-      } catch (e) { $('#gateMsg').textContent = 'Sign-in was cancelled or failed.'; }
+        tfGoogle.checking('Admin role check ho raha hai…');
+        if (await Store.isStaffUser()) { await tfGoogle.ok('Verified ✓ Welcome, Admin'); showDash('Signed in as ' + u.email); }
+        else { tfGoogle.bad('Is account ko admin access nahi hai'); $('#gateMsg').textContent = 'This Google account (' + u.email + ') has no admin/staff role.'; await Store.signOut(); }
+      } catch (e) { tfGoogle.bad('Sign-in pura nahi hua'); $('#gateMsg').textContent = 'Sign-in was cancelled or failed.'; }
     });
-    Store.onAuth(async u => { if (u && await Store.isStaffUser()) showDash('Signed in as ' + u.email); });
+    Store.onAuth(async u => { if (u && !dashShown && await Store.isStaffUser()) { await tfGoogle.ok('Verified ✓ Welcome back'); showDash('Signed in as ' + u.email); } });
   } else {
     $('#gateDemo').style.display = 'block';
     if (Store.demoAdminUnlocked()) showDash('Demo mode — unlocked on this device');
-    $('#passBtn').addEventListener('click', () => {
-      if (Store.demoAdminUnlock($('#passInput').value)) showDash('Demo mode — unlocked on this device');
-      else $('#passMsg').textContent = 'Wrong passcode. (Demo passcode is set in firebase-config.js)';
+    $('#passInput').addEventListener('input', e => {
+      const n = e.target.value.length, half = Math.ceil(n / 2);
+      $('#tfPassL').textContent = '•'.repeat(Math.max(half, 1)) || '•••';
+      $('#tfPassR').textContent = '•'.repeat(Math.max(n - half, 1)) || '•••';
+      tfPass.reset();
+    });
+    $('#passBtn').addEventListener('click', async () => {
+      $('#passMsg').textContent = '';
+      tfPass.checking('Passcode check ho raha hai…');
+      await tfWait(500);
+      if (Store.demoAdminUnlock($('#passInput').value)) { await tfPass.ok('Verified ✓'); showDash('Demo mode — unlocked on this device'); }
+      else { tfPass.bad('Galat passcode'); $('#passMsg').textContent = 'Wrong passcode. (Demo passcode is set in firebase-config.js)'; }
     });
     $('#passInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#passBtn').click(); });
   }
