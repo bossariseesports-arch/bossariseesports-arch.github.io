@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#120826">
 <title>Admin Dashboard — BOSS ARISE</title>
 <meta name="description" content="BOSS ARISE Super Admin dashboard. Authorized administrators and staff only.">
 <meta name="robots" content="noindex, nofollow">
@@ -164,6 +164,98 @@ footer{border-top:1px solid rgba(229,9,20,.25);background:rgba(4,4,6,.85)}
 @media(max-width:640px){.page-head{padding-top:104px}#gateCard{padding:34px 20px}.admin-stats{grid-template-columns:1fr 1fr}.admin-stats .stat{font-size:2.2rem}.modal{padding:26px 20px}section{padding-bottom:60px}}
 @media(max-width:420px){.admin-stats{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.admin-section.active,#liveBadge{animation:none}.admin-tab:hover{transform:none}}
+
+/* ===== ADMIN NEON ORBIT v3 (26 Dec 2026) — admin.html only, total re-theme =====
+   Deep violet + electric cyan + lime. Nothing red/gold. CSS only: IDs, JS,
+   auth, roles and every admin function are untouched. */
+:root{--red:#8b5cf6;--darkred:#4c1d95;--gold:#a3e635;--green:#22d3ee;--muted:#b8b3d9;
+ --violet:#7c3aed;--violet2:#a78bfa;--cyan:#22d3ee;--lime:#a3e635;--ink:#0d0620;
+ --adm-panel:rgba(30,16,66,.72);--adm-line:rgba(167,139,250,.28)}
+::selection{background:var(--cyan);color:#081018}
+body{background:radial-gradient(1200px 700px at 50% -20%,#2a1060 0%,#150a36 45%,#0a0518 100%) fixed;color:#f1efff}
+body::before{background:
+ radial-gradient(760px 420px at 92% 4%,rgba(34,211,238,.20),transparent 62%),
+ radial-gradient(680px 460px at -8% 42%,rgba(124,58,237,.34),transparent 62%),
+ radial-gradient(520px 340px at 70% 108%,rgba(163,230,53,.10),transparent 60%),
+ repeating-radial-gradient(circle at 88% -6%,rgba(167,139,250,.10) 0 1px,transparent 1px 92px)}
+.blob{display:none}
+header{background:rgba(16,7,40,.78);border-bottom:1px solid rgba(34,211,238,.30);box-shadow:0 14px 44px rgba(0,0,0,.45),0 1px 0 rgba(163,230,53,.18)}
+.logo{color:#fff}.logo img{border-radius:14px!important;box-shadow:0 0 0 2px rgba(34,211,238,.65),0 0 26px rgba(124,58,237,.75)}
+.nav-links a{color:#cdc6f5}.nav-links a:hover{color:var(--lime)}
+.page-head h1{color:#fff;text-transform:uppercase}
+.page-head h1::before{content:'◉ NEON ORBIT CONSOLE';color:var(--cyan)}
+.page-head h1 .grad{background:linear-gradient(120deg,var(--violet),#2563eb 55%,var(--cyan));border-radius:6px 22px 6px 22px;box-shadow:0 12px 38px rgba(124,58,237,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.page-head p{background:rgba(24,12,56,.62);border:1px solid rgba(167,139,250,.30);border-radius:6px 20px 6px 20px;color:#d9d4f7}
+/* gate / login */
+#gateCard{background:linear-gradient(160deg,rgba(49,24,102,.92),rgba(15,8,38,.95) 58%);border:1px solid rgba(34,211,238,.45);border-radius:14px 44px 14px 44px;box-shadow:0 44px 110px rgba(0,0,0,.65),0 0 70px rgba(124,58,237,.42),inset 0 1px 0 rgba(255,255,255,.18)}
+#gateCard::before{height:5px;background:linear-gradient(90deg,transparent,var(--cyan),var(--lime),var(--violet2),transparent)}
+#gateCard img[data-logo]{border-radius:22px!important;box-shadow:0 0 0 3px rgba(163,230,53,.55),0 0 48px rgba(34,211,238,.55)}
+#gateCard h2{color:#fff}
+.tf-half{background:#150a36;border-color:var(--cyan);border-radius:6px 18px 6px 18px;box-shadow:0 0 22px rgba(34,211,238,.28)}
+.tf-dash{background:var(--lime)}
+.tf.checking .tf-half{border-color:var(--violet2)}
+.tf.bad .tf-half{border-color:#f472b6}.tf.bad .tf-dash{background:#f472b6}
+.tf-bang{color:#f472b6;text-shadow:0 0 24px rgba(244,114,182,.65)}
+.tf-status{color:#c9c2ef}
+#gateMsg{color:#f9a8d4!important}
+.btn-google{border-radius:18px 999px 18px 999px;border-color:rgba(34,211,238,.55);background:linear-gradient(180deg,#ffffff,#e6fbff);box-shadow:0 16px 44px rgba(0,0,0,.5),0 0 0 1px rgba(124,58,237,.35),0 0 28px rgba(34,211,238,.28),inset 0 1px 0 #fff}
+.btn-google::after{background:linear-gradient(105deg,transparent,rgba(34,211,238,.28),rgba(163,230,53,.5),transparent)}
+.btn-google:hover:not(:disabled){box-shadow:0 22px 52px rgba(0,0,0,.55),0 0 34px rgba(34,211,238,.5),inset 0 1px 0 #fff}
+.btn-google:focus-visible{outline-color:var(--lime)}
+.btn-google .g-spin{border-top-color:var(--cyan);border-right-color:var(--lime)}
+.btn-google .g-ripple{background:radial-gradient(circle,rgba(34,211,238,.45) 0%,rgba(34,211,238,0) 68%)}
+.btn-google.morphing{background:rgba(21,10,54,.92);border-color:rgba(34,211,238,.8);box-shadow:0 0 0 5px rgba(34,211,238,.16),0 0 40px rgba(124,58,237,.65)}
+.btn-google.done{background:linear-gradient(145deg,#34d399,#059669);border-color:#34d399;box-shadow:0 0 0 5px rgba(52,211,153,.18),0 0 40px rgba(52,211,153,.55)}
+.btn-google.failed{border-color:#f472b6}
+/* topbar + stats */
+.dash-top{border-radius:10px 30px 10px 30px;border-color:rgba(34,211,238,.32);box-shadow:0 20px 54px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+#liveBadge{background:rgba(163,230,53,.14);border-color:rgba(163,230,53,.55);color:var(--lime)!important;animation-name:livePulseV3}
+@keyframes livePulseV3{0%,100%{box-shadow:0 0 0 0 rgba(163,230,53,.38)}50%{box-shadow:0 0 0 8px rgba(163,230,53,0)}}
+.admin-stats .card{border-radius:10px 34px 10px 34px;background:linear-gradient(155deg,rgba(124,58,237,.30),rgba(34,211,238,.08) 60%,rgba(163,230,53,.06));border-color:rgba(167,139,250,.34)}
+.admin-stats .card::after{height:4px;background:linear-gradient(90deg,var(--cyan),var(--lime))}
+.admin-stats .card:nth-child(1)::before{content:'◉';color:var(--cyan)}
+.admin-stats .card:nth-child(2)::before{content:'⬡';color:var(--violet2)}
+.admin-stats .card:nth-child(3)::before{content:'✦';color:var(--lime)}
+.admin-stats .card:nth-child(4)::before{content:'⬢';color:#f472b6}
+.admin-stats .stat{color:#fff;text-shadow:0 0 26px rgba(34,211,238,.45)}
+.admin-stats .card p{color:#c9c2ef}
+/* tabs / sidebar */
+.admin-tabs{border-radius:12px 32px 12px 32px;border-color:rgba(34,211,238,.30)}
+.admin-tab{border-radius:8px 20px 8px 20px;color:#cdc6f5}
+.admin-tab:hover{background:rgba(34,211,238,.12);color:#fff}
+.admin-tab.active{background:linear-gradient(120deg,var(--violet),#2563eb 60%,#0891b2);border-color:rgba(163,230,53,.55);box-shadow:0 12px 34px rgba(124,58,237,.55),0 0 22px rgba(34,211,238,.35)}
+@media(min-width:1180px){.admin-tabs::before{content:'◉ ORBIT CONTROL';color:var(--lime)}}
+.admin-section h3{color:#fff}.sub{color:#cdc6f5}
+/* panels, forms, tables */
+.card,.form-card{border-radius:12px 32px 12px 32px;border-color:rgba(167,139,250,.30);box-shadow:0 20px 54px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10)}
+.field label{color:#e6e1ff}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{background:rgba(10,5,28,.66);border-color:rgba(167,139,250,.36);border-radius:8px 18px 8px 18px;color:#fff}
+.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.22)}
+.toolbar{border-radius:10px 26px 10px 26px;border-color:rgba(34,211,238,.28)}
+.table-wrap{border-radius:10px 28px 10px 28px;border-color:rgba(167,139,250,.30);background:rgba(18,9,44,.88)}
+th{color:var(--lime);background:rgba(124,58,237,.22);border-bottom-color:rgba(34,211,238,.40)}
+td{color:#efeaff;border-bottom-color:rgba(167,139,250,.14)}
+tbody tr:hover{background:rgba(34,211,238,.09)}
+.empty-state{color:#cdc6f5}.empty-state::before{content:'◉';color:rgba(34,211,238,.65)}
+/* buttons + switches */
+.btn{border-radius:8px 20px 8px 20px}
+.btn-sky,.btn-purple{background:linear-gradient(120deg,var(--violet),#2563eb);box-shadow:0 12px 34px rgba(124,58,237,.5)}
+.btn-sky:hover,.btn-purple:hover{background:linear-gradient(120deg,#9333ea,#0891b2)}
+.btn-ghost{background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.32);color:#e6fbff}
+.btn-green{background:linear-gradient(120deg,var(--lime),#22c55e);color:#0a1a05}
+.switch .track{background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.4)}
+.switch input:checked + .track{background:linear-gradient(120deg,var(--cyan),var(--lime))}
+#pageAccessList>div{border-bottom-color:rgba(167,139,250,.16)}
+#scrimsBalanceTxt{color:var(--lime)}
+/* modals + footer */
+.modal-bg{background:rgba(8,3,24,.86)}
+.modal{background:linear-gradient(160deg,#2a1460,#120826 58%);border-color:rgba(34,211,238,.42);border-radius:14px 40px 14px 40px;box-shadow:0 44px 116px rgba(0,0,0,.72),0 0 60px rgba(124,58,237,.42)}
+.detail-grid>div{background:rgba(34,211,238,.06);border-color:rgba(167,139,250,.26);border-radius:8px 18px 8px 18px}
+.d-lbl{color:var(--cyan)}
+footer{border-top-color:rgba(34,211,238,.28);background:rgba(13,6,32,.88);color:#cdc6f5}
+input[type=checkbox],input[type=radio]{accent-color:var(--cyan)!important}
+a{color:var(--cyan)}
+@media(prefers-reduced-motion:reduce){#liveBadge{animation:none}}
 </style>
 <script src="firebase-config.js?v=20261224j"></script>
 <script src="assets/logo.js?v=20261224j"></script>
