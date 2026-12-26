@@ -40,7 +40,32 @@
 @keyframes tfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
 .tf-status{min-height:1.2em;color:var(--muted);font-size:.88rem;margin:2px 0 0}
 @media (max-width:420px){.tf-half{min-width:88px;font-size:1.05rem;letter-spacing:.2em}}
-@media (prefers-reduced-motion:reduce){.tf-half,.tf-dash,.tf-tick path,.tf-bang{transition:none}.tf.shake{animation:none}}
+/* Premium Google sign-in button: full-width glass pill that morphs into a
+   circle spinner on press, green tick circle on success, back to pill on fail. */
+.page-head h1 .grad{color:#fff;background:linear-gradient(135deg,#E50914,#8f060d);padding:2px 18px 4px;border-radius:14px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:0 2px 10px rgba(0,0,0,.55);box-shadow:0 10px 34px rgba(229,9,20,.38)}
+.page-head p{background:rgba(5,5,5,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px 18px}
+.btn-google{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:420px;min-height:66px;margin:0 auto;padding:16px 28px;border-radius:999px;border:1px solid rgba(255,255,255,.65);background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.86));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#111;font-family:Inter,sans-serif;font-size:1.06rem;font-weight:800;letter-spacing:.01em;cursor:pointer;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px rgba(229,9,20,.18),inset 0 1px 0 #fff;transition:width .55s cubic-bezier(.34,1.4,.64,1),border-radius .55s cubic-bezier(.34,1.4,.64,1),background .4s,box-shadow .35s,transform .18s,border-color .3s;-webkit-tap-highlight-color:transparent}
+.btn-google::after{content:'';position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(105deg,transparent,rgba(229,9,20,.20),rgba(255,255,255,.75),transparent);transform:skewX(-18deg);transition:left .65s ease;pointer-events:none}
+.btn-google:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 20px 48px rgba(0,0,0,.55),0 0 26px rgba(229,9,20,.35),inset 0 1px 0 #fff}
+.btn-google:hover:not(:disabled)::after{left:120%}
+.btn-google:active:not(:disabled){transform:scale(.965)}
+.btn-google:focus-visible{outline:3px solid #E50914;outline-offset:3px}
+.btn-google .g-icon{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:opacity .25s,transform .35s}
+.btn-google .g-label{white-space:nowrap;transition:opacity .22s,transform .3s}
+.btn-google .g-spin{position:absolute;width:30px;height:30px;border-radius:50%;border:3.5px solid rgba(255,255,255,.22);border-top-color:#E50914;border-right-color:#f5c518;opacity:0;transform:scale(.5);transition:opacity .3s .12s,transform .35s .12s;pointer-events:none}
+.btn-google .g-check{position:absolute;font-size:1.7rem;font-weight:900;color:#fff;opacity:0;transform:scale(.3) rotate(-30deg);transition:opacity .3s,transform .45s cubic-bezier(.34,1.8,.64,1);pointer-events:none}
+.btn-google .g-ripple{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,.38) 0%,rgba(229,9,20,0) 68%);transform:translate(-50%,-50%) scale(0);animation:gRipple .65s ease-out forwards;pointer-events:none}
+@keyframes gRipple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes gSpin{to{transform:rotate(360deg)}}
+.btn-google.morphing,.btn-google.done{width:66px;min-height:66px;padding:0;border-radius:50%;cursor:wait}
+.btn-google.morphing{background:rgba(12,12,14,.82);border-color:rgba(229,9,20,.65);box-shadow:0 0 0 5px rgba(229,9,20,.14),0 0 34px rgba(229,9,20,.45)}
+.btn-google.morphing .g-icon,.btn-google.morphing .g-label,.btn-google.done .g-icon,.btn-google.done .g-label{opacity:0;transform:scale(.4);position:absolute}
+.btn-google.morphing .g-spin{opacity:1;transform:scale(1);animation:gSpin .8s linear infinite}
+.btn-google.done{background:linear-gradient(145deg,#22c55e,#15803d);border-color:#22c55e;box-shadow:0 0 0 5px rgba(34,197,94,.16),0 0 36px rgba(34,197,94,.5)}
+.btn-google.done .g-check{opacity:1;transform:scale(1) rotate(0)}
+.btn-google.failed{border-color:#E50914;animation:tfShake .4s ease}
+.btn-google:disabled{cursor:wait}
+@media (prefers-reduced-motion:reduce){.tf-half,.tf-dash,.tf-tick path,.tf-bang,.btn-google,.btn-google::after,.btn-google .g-icon,.btn-google .g-label,.btn-google .g-spin,.btn-google .g-check{transition:none}.tf.shake,.btn-google.failed,.btn-google.morphing .g-spin,.btn-google .g-ripple{animation:none}.btn-google:hover:not(:disabled),.btn-google:active:not(:disabled){transform:none}}
 </style>
 <script src="firebase-config.js?v=20261224j"></script>
 <script src="assets/logo.js?v=20261224j"></script>
@@ -88,7 +113,7 @@
       <h2 style="font-size:1.35rem">Administrator sign-in</h2>
       <div id="gateFirebase" style="display:none">
         <p style="color:var(--muted);margin:12px 0 20px">Sign in with an authorized admin or staff Google account to continue.</p>
-        <button class="btn-google" id="adminGoogleBtn" type="button"><span style="font-weight:900;color:#4285F4">G</span> Sign in with Google</button>
+        <button class="btn-google" id="adminGoogleBtn" type="button" aria-label="Sign in with Google"><span class="g-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></span><span class="g-label">Sign in with Google</span><span class="g-spin" aria-hidden="true"></span><span class="g-check" aria-hidden="true">✓</span></button>
         <div class="tf" id="tfGoogle" aria-hidden="true"><div class="tf-half tf-left">BOSS</div><div class="tf-dash"></div><div class="tf-half tf-right">ARISE</div><svg class="tf-tick" viewBox="0 0 100 60"><path d="M8 34 L38 56 L92 6"/></svg><div class="tf-bang">!</div></div>
         <p class="tf-status" id="tfGoogleStatus" role="status" aria-live="polite"></p>
         <p id="gateMsg" style="color:var(--red);margin-top:8px;font-size:.9rem"></p>
@@ -451,19 +476,42 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadAll();
     startLive();
   }
+  /* Google button shape morph: pill -> circle spinner -> green tick / back to pill.
+     Animation only mirrors the real Firebase sign-in result. */
+  const gBtn = $('#adminGoogleBtn');
+  function gState(state) {
+    if (!gBtn) return;
+    gBtn.classList.remove('morphing', 'done', 'failed');
+    if (state) { void gBtn.offsetWidth; gBtn.classList.add(state); }
+    gBtn.disabled = state === 'morphing' || state === 'done';
+    gBtn.setAttribute('aria-busy', state === 'morphing' ? 'true' : 'false');
+  }
+  if (gBtn && !tfReduced) gBtn.addEventListener('pointerdown', e => {
+    if (gBtn.disabled) return;
+    const r = gBtn.getBoundingClientRect(), s = document.createElement('span');
+    s.className = 'g-ripple';
+    const d = Math.max(r.width, r.height) * 2.2;
+    s.style.width = s.style.height = d + 'px';
+    s.style.left = (e.clientX - r.left) + 'px';
+    s.style.top = (e.clientY - r.top) + 'px';
+    gBtn.appendChild(s);
+    setTimeout(() => s.remove(), 700);
+  });
   if (window.BSA.FIREBASE_READY) {
     $('#gateFirebase').style.display = 'block';
-    $('#adminGoogleBtn').addEventListener('click', async () => {
+    gBtn.addEventListener('click', async () => {
+      if (gBtn.disabled) return;
       $('#gateMsg').textContent = '';
+      gState('morphing');
       tfGoogle.checking('Google sign-in khul raha hai…');
       try {
         const u = await Store.signInGoogle();
         tfGoogle.checking('Admin role check ho raha hai…');
-        if (await Store.isStaffUser()) { await tfGoogle.ok('Verified ✓ Welcome, Admin'); showDash('Signed in as ' + u.email); }
-        else { tfGoogle.bad('Is account ko admin access nahi hai'); $('#gateMsg').textContent = 'This Google account (' + u.email + ') has no admin/staff role.'; await Store.signOut(); }
-      } catch (e) { tfGoogle.bad('Sign-in pura nahi hua'); $('#gateMsg').textContent = 'Sign-in was cancelled or failed.'; }
+        if (await Store.isStaffUser()) { gState('done'); await tfGoogle.ok('Verified ✓ Welcome, Admin'); showDash('Signed in as ' + u.email); }
+        else { gState('failed'); tfGoogle.bad('Is account ko admin access nahi hai'); $('#gateMsg').textContent = 'This Google account (' + u.email + ') has no admin/staff role.'; await Store.signOut(); setTimeout(() => gState(''), 900); }
+      } catch (e) { gState('failed'); tfGoogle.bad('Sign-in pura nahi hua'); $('#gateMsg').textContent = 'Sign-in was cancelled or failed.'; setTimeout(() => gState(''), 900); }
     });
-    Store.onAuth(async u => { if (u && !dashShown && await Store.isStaffUser()) { await tfGoogle.ok('Verified ✓ Welcome back'); showDash('Signed in as ' + u.email); } });
+    Store.onAuth(async u => { if (u && !dashShown && await Store.isStaffUser()) { gState('done'); await tfGoogle.ok('Verified ✓ Welcome back'); showDash('Signed in as ' + u.email); } });
   } else {
     $('#gateDemo').style.display = 'block';
     if (Store.demoAdminUnlocked()) showDash('Demo mode — unlocked on this device');
